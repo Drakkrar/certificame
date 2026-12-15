@@ -1,0 +1,238 @@
+{
+  "exam": "aws-sap-c02",
+  "domain": "Diseño de soluciones para complejidad organizacional",
+  "questions": [
+    {
+      "id": "sap-d1-001",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["AWS Organizations", "SCP", "IAM"],
+      "stem": "Una empresa usa AWS Organizations con todas las funciones habilitadas y cerca de 200 cuentas repartidas en varias OU. El equipo de seguridad exige que ninguna carga de trabajo pueda crear recursos fuera de eu-west-1 y eu-central-1, salvo los servicios globales (IAM, Route 53, CloudFront, Support). Los equipos de cada cuenta siguen siendo administradores de sus propias cuentas y no se quiere depender de que apliquen políticas IAM correctamente.\n\n¿Qué solución cumple el requisito con el menor esfuerzo operativo continuo?",
+      "options": [
+        { "key": "A", "text": "Adjuntar a la raíz de la organización una SCP con un Deny sobre todas las acciones cuando aws:RequestedRegion no esté en la lista permitida, usando una condición NotAction para los espacios de nombres de los servicios globales." },
+        { "key": "B", "text": "Crear un límite de permisos (permissions boundary) en cada cuenta que restrinja las regiones y exigir por política que todos los roles se creen con ese límite." },
+        { "key": "C", "text": "Activar AWS Config con la regla gestionada que detecta recursos fuera de las regiones aprobadas y una remediación automática que los elimine." },
+        { "key": "D", "text": "Desactivar las regiones no aprobadas desde la cuenta de gestión en Account Settings y conceder a los administradores de cada cuenta permiso para reactivarlas si lo necesitan." }
+      ],
+      "correct": ["A"],
+      "explanation": "Las SCP son el único control que limita de forma efectiva lo que puede hacer el usuario raíz y los administradores de una cuenta miembro: definen el máximo de permisos disponible, no conceden permisos. Una SCP de Deny con la condición aws:RequestedRegion y NotAction para los espacios de nombres globales (iam:*, route53:*, cloudfront:*, support:*, organizations:*…) bloquea la creación de recursos en cualquier otra región, se hereda automáticamente por todas las cuentas presentes y futuras y no requiere trabajo por cuenta. Es el patrón de 'data residency' recomendado por AWS.",
+      "distractors": {
+        "B": "Un permissions boundary solo acota los permisos de las identidades IAM a las que se adjunta: no afecta al usuario raíz ni impide que un administrador de la cuenta cree roles sin ese límite. Además hay que mantenerlo cuenta por cuenta, que es justo lo que se quiere evitar.",
+        "C": "AWS Config es detectivo, no preventivo: el recurso se crea fuera de la región aprobada y solo después se elimina, lo que puede implicar que datos regulados ya hayan aterrizado donde no deben. También supone coste y mantenimiento de reglas y remediaciones en cada cuenta y región.",
+        "D": "Desactivar regiones a nivel de organización es una medida válida, pero el enunciado requiere que el control no dependa de los equipos: si se les da permiso para reactivarlas, el requisito deja de cumplirse. Además las regiones habilitadas por defecto no se pueden desactivar de esa manera."
+      },
+      "references": [
+        { "label": "SCP: denegar acceso a regiones no aprobadas", "url": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps_examples_general.html" }
+      ]
+    },
+    {
+      "id": "sap-d1-002",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Transit Gateway", "Salida centralizada a Internet", "Inspección"],
+      "stem": "Una organización tiene 60 VPC de aplicación en tres regiones y una VPC de red compartida por región. Todo el tráfico saliente a Internet debe pasar por un punto único de inspección por región, con registro completo y filtrado por dominio. Las VPC de aplicación no deben tener NAT gateways propios ni Internet Gateway.\n\n¿Qué arquitectura satisface el requisito de forma escalable?",
+      "options": [
+        { "key": "A", "text": "Conectar las VPC de aplicación a un Transit Gateway por región; en la VPC de inspección desplegar AWS Network Firewall con endpoints por AZ y NAT gateways por AZ, y publicar la ruta 0.0.0.0/0 desde la VPC de inspección en la tabla de rutas del TGW asociada a las VPC de aplicación." },
+        { "key": "B", "text": "Emparejar (VPC peering) cada VPC de aplicación con la VPC de red de su región y apuntar 0.0.0.0/0 al NAT gateway de la VPC de red a través de la conexión de peering." },
+        { "key": "C", "text": "Desplegar un NAT gateway en cada VPC de aplicación y centralizar el análisis enviando los VPC Flow Logs a un bucket de S3 común con Athena para consultarlos." },
+        { "key": "D", "text": "Crear un Gateway Load Balancer en cada VPC de aplicación con appliances de terceros y enrutar el tráfico saliente hacia el GWLB endpoint local." }
+      ],
+      "correct": ["A"],
+      "explanation": "El patrón de referencia para salida centralizada es: TGW como hub, una VPC de inspección con endpoints de Network Firewall y NAT gateways por zona de disponibilidad, y segmentación mediante tablas de rutas del TGW (una para las VPC de aplicación con 0.0.0.0/0 hacia el adjunto de inspección, y otra para la VPC de inspección con las rutas de retorno). Escala a cientos de VPC sin crecimiento cuadrático, elimina la necesidad de IGW/NAT por VPC y da inspección con reglas de dominio (Stateful rules) y logging.",
+      "distractors": {
+        "B": "VPC peering no es transitivo y, aunque lo fuera, no se puede enrutar tráfico a Internet a través de un NAT gateway de otra VPC mediante peering: AWS no permite que el tráfico de peering atraviese un NAT gateway, IGW o VPN de la VPC remota. Además 60 VPC exigirían mantener decenas de emparejamientos por región.",
+        "C": "Un NAT gateway por VPC rompe el requisito de punto único de inspección y encarece la solución. Los Flow Logs no filtran por dominio ni bloquean nada: solo registran metadatos de las conexiones.",
+        "D": "GWLB es la pieza correcta cuando se usan appliances de terceros, pero desplegarlo en cada VPC de aplicación vuelve a descentralizar la inspección. El patrón correcto es colocar el GWLB (o Network Firewall) en la VPC de inspección central y llevar el tráfico allí por el Transit Gateway."
+      },
+      "references": [
+        { "label": "Salida centralizada a Internet con Transit Gateway", "url": "https://docs.aws.amazon.com/whitepapers/latest/building-scalable-secure-multi-vpc-network-infrastructure/centralized-egress-to-internet.html" }
+      ]
+    },
+    {
+      "id": "sap-d1-003",
+      "type": "multiple",
+      "difficulty": "media",
+      "topics": ["Route 53 Resolver", "DNS híbrido", "Direct Connect"],
+      "stem": "Una empresa conecta su centro de datos a AWS con Direct Connect y una VPN de respaldo. Las instancias EC2 deben resolver los nombres del dominio interno corp.example.local alojado en servidores DNS on-premises, y los servidores on-premises deben resolver los nombres privados de Route 53 (zonas privadas) y los endpoints de los servicios de AWS.\n\n¿Qué dos acciones permiten la resolución DNS bidireccional? (Elige DOS)",
+      "options": [
+        { "key": "A", "text": "Crear un endpoint de salida (outbound) de Route 53 Resolver y una regla de reenvío para corp.example.local que apunte a las IP de los servidores DNS on-premises, asociándola a las VPC." },
+        { "key": "B", "text": "Crear un endpoint de entrada (inbound) de Route 53 Resolver en la VPC y configurar los servidores DNS on-premises para que reenvíen las consultas de los dominios de AWS a las IP de ese endpoint." },
+        { "key": "C", "text": "Crear una zona alojada privada para corp.example.local en Route 53 y replicar manualmente los registros desde el DNS on-premises." },
+        { "key": "D", "text": "Habilitar el atributo enableDnsHostnames en la VPC y usar el servidor DNS de Amazon en la base de la VPC +2 desde on-premises." },
+        { "key": "E", "text": "Desplegar instancias EC2 con BIND como reenviadores condicionales en una VPC compartida y cambiar el conjunto de opciones DHCP de todas las VPC para que apunten a ellas." }
+      ],
+      "correct": ["A", "B"],
+      "explanation": "Route 53 Resolver resuelve el DNS híbrido en ambos sentidos: el endpoint de salida (outbound) más una regla de reenvío envía las consultas de corp.example.local desde las VPC hacia los resolutores on-premises, y el endpoint de entrada (inbound) expone IP dentro de la VPC a las que los servidores on-premises pueden reenviar consultas para resolver zonas privadas y nombres de servicios de AWS. Ambos endpoints se despliegan en al menos dos AZ y el tráfico viaja por Direct Connect o la VPN.",
+      "distractors": {
+        "C": "Duplicar la zona en Route 53 crea dos fuentes de verdad que se desincronizan en cuanto cambia un registro on-premises, y no resuelve el sentido AWS → on-premises de forma dinámica. El reenvío condicional es el mecanismo correcto.",
+        "D": "El resolutor de Amazon (VPC CIDR +2) solo es accesible desde dentro de la propia VPC: no responde a consultas que llegan por VPN, Direct Connect o peering. Precisamente para eso existe el endpoint de entrada.",
+        "E": "Era el patrón clásico antes de Route 53 Resolver y sigue funcionando, pero exige gestionar, parchear y escalar instancias BIND: no es la solución recomendada ni la de menor esfuerzo operativo."
+      },
+      "references": [
+        { "label": "Resolución DNS híbrida con Route 53 Resolver", "url": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver.html" }
+      ]
+    },
+    {
+      "id": "sap-d1-004",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["S3", "KMS", "Acceso entre cuentas"],
+      "stem": "La cuenta A guarda objetos en un bucket de S3 cifrado con una clave KMS gestionada por el cliente de la propia cuenta A. Un rol de la cuenta B debe poder leer esos objetos. El administrador ya añadió una política de bucket que permite s3:GetObject al rol de la cuenta B y el rol tiene permisos s3:GetObject e kms:Decrypt en su política de identidad, pero las descargas fallan con AccessDenied.\n\n¿Cuál es la causa más probable y su corrección?",
+      "options": [
+        { "key": "A", "text": "Falta añadir al rol de la cuenta B como principal en la política de clave (key policy) de la clave KMS de la cuenta A con permiso kms:Decrypt." },
+        { "key": "B", "text": "La clave KMS debe replicarse a la cuenta B como clave multi-Región para que el rol pueda descifrar los objetos." },
+        { "key": "C", "text": "El bucket necesita tener desactivado S3 Block Public Access para permitir el acceso entre cuentas." },
+        { "key": "D", "text": "Hay que cambiar el cifrado del bucket a SSE-S3, porque SSE-KMS con clave de cliente no admite acceso entre cuentas." }
+      ],
+      "correct": ["A"],
+      "explanation": "En el acceso entre cuentas a objetos cifrados con SSE-KMS se necesitan permisos en los dos lados y sobre los dos recursos: la política de bucket y la política de identidad cubren S3, pero la clave KMS vive en la cuenta A y su política de clave es autoritativa. Ninguna política de identidad de la cuenta B puede otorgar acceso a una clave de otra cuenta si la key policy no lo permite explícitamente. Añadir el rol (o la cuenta B, delegando después con IAM) como principal con kms:Decrypt en la key policy resuelve el AccessDenied.",
+      "distractors": {
+        "B": "Las claves multi-Región replican material de clave entre regiones, no entre cuentas; el problema aquí es de autorización, no de ubicación geográfica de la clave.",
+        "C": "Block Public Access solo afecta a concesiones públicas (principal *, ACL públicas). El acceso con un principal IAM concreto de otra cuenta no es acceso público y no se ve bloqueado.",
+        "D": "SSE-KMS con claves gestionadas por el cliente es precisamente el modo recomendado para compartir entre cuentas, porque permite auditar y revocar el descifrado desde la key policy. Degradar a SSE-S3 pierde ese control."
+      },
+      "references": [
+        { "label": "Acceso entre cuentas a objetos cifrados con KMS", "url": "https://repost.aws/knowledge-center/cross-account-access-denied-error-s3" }
+      ]
+    },
+    {
+      "id": "sap-d1-005",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Direct Connect", "Resiliencia", "VPN"],
+      "stem": "Una compañía depende de una conexión Direct Connect de 10 Gbps con una VIF privada desde un único centro de datos hacia una VPC. Un corte del proveedor dejó la carga de trabajo sin conectividad durante seis horas. Se requiere un SLA de alta resiliencia que tolere la pérdida de un dispositivo o de una ubicación completa de Direct Connect, manteniendo el máximo rendimiento posible durante el fallo.\n\n¿Qué diseño debe recomendarse?",
+      "options": [
+        { "key": "A", "text": "Dos conexiones Direct Connect desde dos centros de datos distintos, cada una terminando en una ubicación de Direct Connect diferente y en dispositivos separados, usando BGP para el failover." },
+        { "key": "B", "text": "Dos conexiones Direct Connect en la misma ubicación y el mismo router del proveedor, con una VIF privada en cada una y balanceo con LAG." },
+        { "key": "C", "text": "Mantener la conexión actual y añadir una Site-to-Site VPN sobre Internet como respaldo con una preferencia BGP menor." },
+        { "key": "D", "text": "Sustituir Direct Connect por varias Site-to-Site VPN con ECMP sobre un Transit Gateway para agregar ancho de banda." }
+      ],
+      "correct": ["A"],
+      "explanation": "El modelo de 'máxima resiliencia' de AWS para cargas críticas consiste en conexiones redundantes terminadas en dispositivos distintos, en ubicaciones de Direct Connect distintas y desde ubicaciones de cliente distintas, de modo que ningún dispositivo, ubicación ni proveedor sea punto único de fallo. Es la única opción que mantiene rendimiento de Direct Connect durante un fallo de ubicación completa, requisito explícito del enunciado.",
+      "distractors": {
+        "B": "Dos circuitos en la misma ubicación y sobre el mismo dispositivo comparten el dominio de fallo: un corte de esa ubicación o del router deja todo sin servicio. Un LAG además exige que ambas conexiones terminen en el mismo dispositivo de AWS, lo que agrava la dependencia.",
+        "C": "Una VPN de respaldo mejora la disponibilidad y es una buena práctica económica, pero su rendimiento está limitado (alrededor de 1,25 Gbps por túnel) y depende de Internet, así que no mantiene 'el máximo rendimiento posible' frente a un circuito de 10 Gbps.",
+        "D": "ECMP con varias VPN sobre TGW puede agregar ancho de banda, pero el tráfico sigue atravesando Internet con latencia y jitter variables; no sustituye a Direct Connect para una carga que exige rendimiento predecible."
+      },
+      "references": [
+        { "label": "Modelos de resiliencia de AWS Direct Connect", "url": "https://docs.aws.amazon.com/directconnect/latest/UserGuide/high_resiliency_selftest.html" }
+      ]
+    },
+    {
+      "id": "sap-d1-006",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["AWS RAM", "VPC compartida", "Multi-cuenta"],
+      "stem": "Una empresa quiere que varios equipos desplieguen sus aplicaciones en cuentas separadas (para aislar permisos y facturación) pero compartiendo una misma red: un conjunto reducido de subredes con direccionamiento IP controlado por el equipo central de red, que debe seguir siendo el único que gestione tablas de rutas, NAT y endpoints.\n\n¿Qué enfoque cumple estos requisitos con menos recursos de red duplicados?",
+      "options": [
+        { "key": "A", "text": "Usar AWS Resource Access Manager para compartir subredes concretas de la VPC de la cuenta propietaria con las cuentas participantes de la organización (VPC compartida)." },
+        { "key": "B", "text": "Crear una VPC por cuenta y conectarlas todas a un Transit Gateway compartido con RAM." },
+        { "key": "C", "text": "Crear una VPC por cuenta con CIDR idénticos y conectarlas mediante AWS PrivateLink para evitar solapamientos." },
+        { "key": "D", "text": "Desplegar todas las aplicaciones en una única cuenta y separarlas por VPC y etiquetas de asignación de costes." }
+      ],
+      "correct": ["A"],
+      "explanation": "La VPC compartida (compartir subredes con AWS RAM) permite exactamente este modelo: la cuenta propietaria conserva el control de la VPC, las subredes, las tablas de rutas, los NAT gateways y los endpoints, mientras las cuentas participantes crean instancias, bases de datos y balanceadores en esas subredes dentro de sus propias cuentas. Evita duplicar NAT gateways, endpoints de interfaz y adjuntos de TGW, y conserva el aislamiento de IAM y la facturación por cuenta.",
+      "distractors": {
+        "B": "Es un patrón válido para interconectar equipos, pero multiplica recursos: cada cuenta tiene su VPC, sus NAT gateways y sus endpoints, y cada equipo gestiona su propia red. No cumple el requisito de centralizar la gestión ni el de minimizar recursos duplicados, y añade coste por adjunto y por GB procesado en el TGW.",
+        "C": "PrivateLink expone servicios concretos, no conectividad de red general, y no permite que los equipos desplieguen en una red común gestionada centralmente. Los CIDR idénticos complicarían cualquier evolución futura.",
+        "D": "Una sola cuenta rompe el requisito de aislamiento de permisos y facturación; las etiquetas no sustituyen el límite de seguridad que aporta una cuenta."
+      },
+      "references": [
+        { "label": "Compartir una VPC con AWS RAM", "url": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-sharing.html" }
+      ]
+    },
+    {
+      "id": "sap-d1-007",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["IAM Identity Center", "ABAC", "Federación"],
+      "stem": "Una organización con 150 cuentas usa AWS IAM Identity Center federado con un proveedor de identidad externo. Cada proyecto tiene decenas de usuarios y crece cada mes. Se quiere que un usuario solo pueda administrar las instancias EC2 cuya etiqueta Project coincida con el proyecto al que pertenece, sin crear un conjunto de permisos (permission set) distinto por proyecto.\n\n¿Qué solución escala mejor?",
+      "options": [
+        { "key": "A", "text": "Habilitar los atributos de acceso en Identity Center, propagar el atributo Project del IdP como etiqueta de sesión y usar un único permission set cuya política compare aws:PrincipalTag/Project con ec2:ResourceTag/Project." },
+        { "key": "B", "text": "Crear un permission set por proyecto con una política que filtre por el valor concreto de la etiqueta Project y asignarlo al grupo correspondiente." },
+        { "key": "C", "text": "Crear en cada cuenta un rol IAM por proyecto y pedir a los usuarios que hagan AssumeRole indicando el nombre del proyecto." },
+        { "key": "D", "text": "Usar SCP por OU que denieguen ec2:* cuando la etiqueta Project del recurso no coincida con la OU de la cuenta." }
+      ],
+      "correct": ["A"],
+      "explanation": "Esto es control de acceso basado en atributos (ABAC). Identity Center puede propagar atributos del directorio o del IdP como etiquetas de sesión (aws:PrincipalTag) y una sola política que compare PrincipalTag con ResourceTag cubre todos los proyectos presentes y futuros: añadir un proyecto es añadir un valor de atributo, sin tocar políticas ni crear permission sets. Es el patrón que AWS recomienda cuando el número de equipos crece de forma continua.",
+      "distractors": {
+        "B": "Funciona, pero el número de permission sets crece linealmente con los proyectos y cada alta exige modificar la configuración de Identity Center y volver a aprovisionar: es justo el esfuerzo que el enunciado quiere evitar (y existe un límite de permission sets por cuenta).",
+        "C": "Gestionar roles por proyecto en 150 cuentas multiplica el problema de B, pierde la experiencia de inicio de sesión único de Identity Center y traslada la complejidad a los usuarios.",
+        "D": "Las SCP no conceden permisos y operan a nivel de cuenta u OU, no por usuario: no pueden distinguir qué usuario administra qué instancia dentro de una misma cuenta."
+      },
+      "references": [
+        { "label": "ABAC con IAM Identity Center", "url": "https://docs.aws.amazon.com/singlesignon/latest/userguide/abac.html" }
+      ]
+    },
+    {
+      "id": "sap-d1-008",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["CloudTrail", "Auditoría", "Organizations"],
+      "stem": "Auditoría necesita un registro inmutable y centralizado de todas las llamadas a la API de management y de datos de S3 de las 200 cuentas de la organización, incluidas las cuentas que se creen en el futuro. Los administradores de las cuentas miembro no deben poder detener ni alterar ese registro, y los logs deben conservarse siete años.",
+      "options": [
+        { "key": "A", "text": "Crear un trail de organización desde la cuenta de gestión (o el administrador delegado de CloudTrail) que escriba en un bucket de S3 de la cuenta de archivado de logs con Object Lock en modo compliance y una regla de ciclo de vida a Glacier Deep Archive." },
+        { "key": "B", "text": "Pedir a cada equipo que cree un trail en su cuenta apuntando a un bucket central y auditar trimestralmente que siga activo." },
+        { "key": "C", "text": "Habilitar CloudTrail Lake en cada cuenta con un almacén de datos de eventos de 2.555 días y consolidar los resultados con Athena." },
+        { "key": "D", "text": "Activar AWS Config en todas las cuentas con un agregador en la cuenta de auditoría y exportar el historial de configuración a S3." }
+      ],
+      "correct": ["A"],
+      "explanation": "Un trail de organización se crea una sola vez desde la cuenta de gestión o el administrador delegado, se aplica automáticamente a todas las cuentas miembro actuales y futuras y no puede ser modificado ni detenido desde las cuentas miembro. Escribir en un bucket de la cuenta de archivado con S3 Object Lock en modo compliance aporta inmutabilidad (WORM) frente al borrado incluso por el usuario raíz, y el ciclo de vida a Glacier Deep Archive cubre los siete años al menor coste. Los eventos de datos de S3 se habilitan en el propio trail.",
+      "distractors": {
+        "B": "Depende de la buena voluntad de cada equipo, no cubre las cuentas nuevas automáticamente y un administrador local puede detener su trail; la auditoría trimestral deja meses de huecos.",
+        "C": "CloudTrail Lake por cuenta es caro y fragmentado; además lo correcto sería un almacén de eventos de organización. La opción tampoco aborda la inmutabilidad ni impide que un administrador local lo desactive.",
+        "D": "AWS Config registra cambios de configuración de recursos, no las llamadas a la API ni los eventos de datos de S3. Es complementario a CloudTrail, no un sustituto."
+      },
+      "references": [
+        { "label": "Trails de organización en CloudTrail", "url": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html" }
+      ]
+    },
+    {
+      "id": "sap-d1-009",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["PrivateLink", "CIDR solapados", "NLB"],
+      "stem": "Un proveedor de software debe exponer una API HTTPS a 300 clientes, cada uno en su propia cuenta y VPC de AWS. Muchos clientes usan el mismo rango 10.0.0.0/16 que el proveedor y no están dispuestos a renumerar. El tráfico no debe atravesar Internet y los clientes no deben tener acceso de red al resto de la VPC del proveedor.\n\n¿Qué solución cumple los requisitos?",
+      "options": [
+        { "key": "A", "text": "Publicar la API detrás de un Network Load Balancer y crear un servicio de endpoint de AWS PrivateLink; cada cliente crea un endpoint de interfaz en su VPC." },
+        { "key": "B", "text": "Establecer VPC peering con cada cliente y usar reglas de NAT en las tablas de rutas para resolver el solapamiento de CIDR." },
+        { "key": "C", "text": "Conectar todas las VPC a un Transit Gateway compartido con tablas de rutas separadas por cliente." },
+        { "key": "D", "text": "Exponer la API en un Application Load Balancer público restringido por grupos de seguridad con las IP públicas de cada cliente y cifrado TLS mutuo." }
+      ],
+      "correct": ["A"],
+      "explanation": "PrivateLink está diseñado exactamente para este caso: el consumidor crea un endpoint de interfaz con una ENI y una IP de su propio espacio de direcciones, por lo que los CIDR solapados son irrelevantes (no hay enrutamiento entre las VPC). La conectividad es unidireccional hacia el servicio publicado, así que el cliente no alcanza nada más de la VPC del proveedor, y el tráfico permanece en la red de AWS. Escala a miles de consumidores sin añadir rutas.",
+      "distractors": {
+        "B": "VPC peering no admite CIDR solapados y AWS no ofrece NAT en las tablas de rutas de peering. Además 300 emparejamientos darían a cada cliente visibilidad de red hacia la VPC del proveedor.",
+        "C": "El Transit Gateway tampoco resuelve el solapamiento de direcciones (necesitaría NAT intermedio) y, al ser enrutamiento de red, concede más alcance del necesario. Es una solución de interconexión, no de publicación de servicios.",
+        "D": "Incumple el requisito de no atravesar Internet y mantener una lista de IP públicas de 300 clientes es frágil; además los grupos de seguridad tienen límites de reglas."
+      },
+      "references": [
+        { "label": "Servicios de endpoint con AWS PrivateLink", "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/privatelink-share-your-services.html" }
+      ]
+    },
+    {
+      "id": "sap-d1-010",
+      "type": "multiple",
+      "difficulty": "media",
+      "topics": ["Costes", "Savings Plans", "Organizations"],
+      "stem": "Dirección financiera quiere reducir el gasto de una organización con 80 cuentas y visibilidad por unidad de negocio. Las cargas de trabajo son estables en EC2 (varias familias y regiones) y en Fargate, con picos puntuales. Pide además que los descuentos se aprovechen al máximo aunque la carga se mueva entre familias de instancias.\n\n¿Qué dos medidas son más adecuadas? (Elige DOS)",
+      "options": [
+        { "key": "A", "text": "Comprar Compute Savings Plans desde la cuenta de gestión, con el uso compartido de descuentos (discount sharing) activado para toda la organización." },
+        { "key": "B", "text": "Definir una política de etiquetas en AWS Organizations, activar las etiquetas de asignación de costes y construir informes con AWS Cost Explorer y los informes de uso y coste (CUR)." },
+        { "key": "C", "text": "Comprar Reserved Instances estándar de EC2 en cada cuenta para cada familia de instancias concreta." },
+        { "key": "D", "text": "Mover todas las cargas estables a instancias Spot con grupos de capacidad mixtos." },
+        { "key": "E", "text": "Separar cada unidad de negocio en su propia organización de AWS para facturarlas por separado." }
+      ],
+      "correct": ["A", "B"],
+      "explanation": "Los Compute Savings Plans ofrecen hasta un 66 % de descuento y son flexibles: se aplican a EC2 de cualquier familia, tamaño, sistema operativo y región, y también a Fargate y Lambda, por lo que el descuento sigue a la carga aunque cambie de familia. Comprarlos desde la cuenta de gestión con el discount sharing activado permite que cualquier cuenta de la organización consuma el compromiso. Para la visibilidad, una política de etiquetas garantiza una taxonomía coherente y, con las etiquetas de asignación de costes activadas, Cost Explorer y el CUR permiten repartir el gasto por unidad de negocio.",
+      "distractors": {
+        "C": "Las RI estándar fijan familia y región (solo se pueden modificar dentro de ciertos límites) y no cubren Fargate; comprarlas por cuenta además impide aprovechar el pool común de la organización. Es lo contrario de la flexibilidad que pide el enunciado.",
+        "D": "Spot es adecuado para cargas tolerantes a interrupciones (batch, procesamiento asíncrono), no para cargas estables en producción que no toleran que se reclame la capacidad con dos minutos de aviso.",
+        "E": "Separar organizaciones elimina la facturación consolidada, el pool compartido de Savings Plans y los descuentos por volumen agregado, y multiplica el trabajo de gobernanza. La visibilidad se logra con etiquetas, no partiendo la organización."
+      },
+      "references": [
+        { "label": "Savings Plans compartidos en una organización", "url": "https://docs.aws.amazon.com/savingsplans/latest/userguide/sp-applying.html" }
+      ]
+    }
+  ]
+}

@@ -1,23 +1,60 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import '../styles/global.css';
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+interface Props {
+  title: string;
+  description?: string;
+  /** Color de acento del examen activo; tiñe toda la página. */
+  accent?: string;
+  wide?: boolean;
+}
+
+const {
+  title,
+  description = 'Portal de exámenes de simulación para certificaciones cloud: modo con límite de tiempo, modo libre y justificación de cada respuesta.',
+  accent,
+} = Astro.props;
+
+const year = new Date().getFullYear();
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+  </head>
+  <body data-accent={accent} style={accent ? `--accent: ${accent};` : undefined}>
+    <header class="site-header">
+      <div class="wrap">
+        <a class="brand" href="/">
+          <span class="brand-mark">C</span>
+          <span>Certifícame</span>
+        </a>
+        <nav class="site-nav">
+          <a href="/">Exámenes</a>
+          <a href="/como-funciona">Cómo funciona</a>
+        </nav>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <slot />
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap">
+        <p style="margin:0">
+          Portal de simulación para estudio personal · {year}. Material de práctica elaborado a partir de
+          documentación pública; no está afiliado ni avalado por AWS ni por Microsoft.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,11 +1,68 @@
 ---
-import Welcome from '../components/Welcome.astro';
 import Layout from '../layouts/Layout.astro';
+import { getCatalog } from '../lib/exams';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+const catalog = await getCatalog();
+const totalQuestions = catalog.reduce((sum, exam) => sum + exam.questionCount, 0);
+
+const providers = [...new Set(catalog.map((exam) => exam.data.provider))];
 ---
 
-<Layout>
-	<Welcome />
+<Layout title="Certifícame · Simuladores de certificación cloud">
+  <section class="hero">
+    <div>
+      <span class="chip chip--accent">{catalog.length} exámenes · {totalQuestions} preguntas</span>
+      <h1 style="margin-top:0.8rem">Simulacros de examen con explicación de cada fallo</h1>
+      <p class="lead">
+        Practica con preguntas de tipo escenario, cronometradas como el examen real o sin presión de tiempo.
+        Al terminar verás qué fallaste, por qué la respuesta correcta lo es y por qué cada distractor no lo es.
+      </p>
+      <p class="small dim">Proveedores disponibles: {providers.join(' · ')}</p>
+    </div>
+    <ul class="hero-points">
+      <li>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5V8l2.5 1.5"/></svg>
+        <span><b>Modo examen.</b> Cronómetro proporcional al examen oficial, entrega automática al agotarse el tiempo y resultado contra la nota de corte.</span>
+      </li>
+      <li>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2.5 3.5h11v9h-11z"/><path d="M5.5 7h5M5.5 9.5h3"/></svg>
+        <span><b>Modo libre.</b> Sin reloj y con la opción de comprobar cada pregunta al instante para estudiar razonando.</span>
+      </li>
+      <li>
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8 1.8 2.3 4.4v3.3c0 3.3 2.4 5.6 5.7 6.5 3.3-.9 5.7-3.2 5.7-6.5V4.4z"/><path d="m5.8 7.9 1.6 1.6 3-3.2"/></svg>
+        <span><b>Repaso dirigido.</b> Filtra por dominio, marca preguntas para revisar y repite solo las que fallaste.</span>
+      </li>
+    </ul>
+  </section>
+
+  <h2>Elige un examen</h2>
+  <div class="exam-grid">
+    {
+      catalog.map((exam) => (
+        <a class="card exam-card" href={`/examenes/${exam.slug}`} style={`--card-accent: ${exam.data.accent}`}>
+          <div class="meta-row">
+            <span class="chip">{exam.data.provider}</span>
+            <span class="chip chip--accent" style={`--accent: ${exam.data.accent}`}>{exam.data.code}</span>
+            <span class="chip">{exam.data.level}</span>
+          </div>
+          <h3>{exam.data.title}</h3>
+          <p class="summary">{exam.data.summary}</p>
+          <div class="facts">
+            <span><b>{exam.questionCount}</b> preguntas en el banco</span>
+            <span><b>{exam.data.durationMinutes}</b> min oficiales</span>
+            <span>Corte <b>{exam.data.passingPercent}%</b></span>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+
+  <section class="card" style="margin-top:2rem">
+    <h3>¿Falta una certificación?</h3>
+    <p class="muted small" style="margin-bottom:0">
+      El portal es una plantilla: cada examen son dos ficheros JSON (metadatos y preguntas) dentro de
+      <code>src/content/</code>. No hay que tocar código para añadir AWS AI, Azure, GCP o cualquier otra.
+      El proceso está descrito en <a href="/como-funciona">cómo funciona</a>.
+    </p>
+  </section>
 </Layout>

@@ -1,0 +1,19 @@
+{
+  "title": "Microsoft Certified: Azure Solutions Architect Expert",
+  "code": "AZ-305",
+  "provider": "Microsoft Azure",
+  "accent": "#38bdf8",
+  "level": "Profesional",
+  "summary": "Diseño de identidad, gobernanza, soluciones de datos, continuidad de negocio e infraestructura en Azure. Banco de ejemplo para demostrar cómo se añaden nuevas certificaciones al portal.",
+  "durationMinutes": 120,
+  "officialQuestionCount": 50,
+  "passingPercent": 70,
+  "domains": [
+    { "name": "Diseño de identidad, gobernanza y supervisión", "weight": 25 },
+    { "name": "Diseño de soluciones de datos", "weight": 25 },
+    { "name": "Diseño de continuidad de negocio", "weight": 15 },
+    { "name": "Diseño de infraestructura", "weight": 35 }
+  ],
+  "officialUrl": "https://learn.microsoft.com/credentials/certifications/azure-solutions-architect/",
+  "order": 20
+}

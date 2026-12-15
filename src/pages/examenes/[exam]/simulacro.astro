@@ -1,0 +1,54 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { getExams, getExamBundle } from '../../../lib/exams';
+
+export async function getStaticPaths() {
+  const exams = await getExams();
+  return exams.map((exam) => ({ params: { exam: exam.id } }));
+}
+
+const { exam: slug } = Astro.params;
+const { exam, questions, secondsPerQuestion } = await getExamBundle(slug!);
+
+// El motor del simulacro recibe todo el banco y filtra en el cliente según
+// los parámetros de la URL (modo, nº de preguntas, dominio o repaso).
+const payload = {
+  slug,
+  exam: {
+    title: exam.title,
+    code: exam.code,
+    passingPercent: exam.passingPercent,
+    durationMinutes: exam.durationMinutes,
+    officialQuestionCount: exam.officialQuestionCount,
+  },
+  questions,
+  secondsPerQuestion,
+};
+---
+
+<Layout title={`${exam.code} · Simulacro en curso`} accent={exam.accent}>
+  <script type="application/json" id="exam-payload" set:html={JSON.stringify(payload)} is:inline></script>
+
+  <noscript>
+    <p class="card">El simulador necesita JavaScript activado. <a href={`/examenes/${slug}`}>Volver al examen</a>.</p>
+  </noscript>
+
+  <div class="quiz-bar" id="quiz-bar">
+    <span class="chip chip--accent" id="mode-chip">—</span>
+    <strong class="small" id="counter">Cargando…</strong>
+    <span class="spacer"></span>
+    <span class="timer" id="timer" hidden>--:--</span>
+    <div class="progress-track" id="progress" style="flex-basis:100%"><i style="width:0"></i></div>
+  </div>
+
+  <div class="quiz-shell" id="quiz-shell">
+    <div id="question-host"></div>
+    <div id="navigator-host"></div>
+  </div>
+
+  <div id="results-host" hidden></div>
+
+  <script>
+    import '../../../scripts/quiz';
+  </script>
+</Layout>

@@ -1,0 +1,238 @@
+{
+  "exam": "aws-sap-c02",
+  "domain": "Diseño de nuevas soluciones",
+  "questions": [
+    {
+      "id": "sap-d2-001",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Recuperación ante desastres", "RTO/RPO", "Aurora Global Database"],
+      "stem": "Una plataforma de pagos ejecuta su aplicación en contenedores sobre ECS y una base de datos Aurora PostgreSQL en us-east-1. El negocio exige un RPO de 1 minuto y un RTO de 15 minutos ante la pérdida completa de la región, manteniendo el coste lo más bajo posible dentro de ese objetivo.\n\n¿Qué estrategia de recuperación ante desastres debe implementarse?",
+      "options": [
+        { "key": "A", "text": "Warm standby: Aurora Global Database con un clúster secundario de solo lectura en otra región y un servicio ECS con capacidad reducida ya desplegado, escalado al tamaño completo y promoción del clúster durante la conmutación." },
+        { "key": "B", "text": "Backup and restore: copias de seguridad automáticas de Aurora replicadas a otra región y despliegue de la infraestructura con CloudFormation cuando ocurra el desastre." },
+        { "key": "C", "text": "Multi-site activo-activo con Aurora Global Database en modo write forwarding y los dos servicios ECS atendiendo tráfico mediante Route 53 con enrutamiento por latencia." },
+        { "key": "D", "text": "Pilot light: snapshots copiados cada hora a la región secundaria y plantillas de ECS registradas pero sin tareas en ejecución." }
+      ],
+      "correct": ["A"],
+      "explanation": "Aurora Global Database replica con un retraso típico inferior a un segundo y permite promover la región secundaria en aproximadamente un minuto, lo que satisface un RPO de 1 minuto. Para cumplir un RTO de 15 minutos hace falta que la capa de cómputo ya exista y esté caliente: warm standby mantiene un ECS reducido que solo necesita escalar, lo que es claramente más barato que un activo-activo completo y mucho más rápido que levantar la infraestructura desde cero.",
+      "distractors": {
+        "B": "Backup and restore tiene el RPO y el RTO más altos (horas): restaurar un clúster Aurora grande y desplegar toda la pila con CloudFormation no cabe en 15 minutos, y el RPO queda atado a la frecuencia de las copias.",
+        "C": "Activo-activo cumpliría de sobra los objetivos, pero duplica el coste de cómputo a plena capacidad y añade complejidad de conflictos de escritura; el enunciado pide el coste más bajo que satisfaga RPO/RTO, no el mejor RTO posible.",
+        "D": "Pilot light con snapshots horarios da un RPO de hasta una hora, que incumple el minuto exigido, y arrancar y escalar la capa de aplicación desde cero suele superar los 15 minutos."
+      },
+      "references": [
+        { "label": "Estrategias de DR en AWS", "url": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html" }
+      ]
+    },
+    {
+      "id": "sap-d2-002",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["SQS", "Lambda", "Desacoplamiento", "Idempotencia"],
+      "stem": "Una tienda online procesa pedidos con una función Lambda que consume de una cola SQS estándar y escribe en DynamoDB. Durante las rebajas se observan pedidos duplicados y algunos mensajes que se reprocesan indefinidamente tras fallar.\n\n¿Qué combinación corrige ambos problemas de forma duradera?",
+      "options": [
+        { "key": "A", "text": "Hacer el procesamiento idempotente usando el identificador de pedido como clave condicional en DynamoDB y configurar una cola de mensajes fallidos (DLQ) con maxReceiveCount en la política de redrive." },
+        { "key": "B", "text": "Migrar a una cola FIFO con deduplicación de 5 minutos y aumentar el tiempo de espera de la función." },
+        { "key": "C", "text": "Aumentar el visibility timeout al máximo de 12 horas para que ningún mensaje se entregue dos veces." },
+        { "key": "D", "text": "Sustituir SQS por SNS con suscripción a la Lambda y activar los reintentos con retroceso exponencial." }
+      ],
+      "correct": ["A"],
+      "explanation": "Las colas estándar garantizan entrega 'al menos una vez', de modo que el consumidor debe ser idempotente: una escritura condicional en DynamoDB con attribute_not_exists sobre el identificador de pedido descarta los duplicados de forma segura. Los mensajes envenenados se controlan con una política de redrive que, tras maxReceiveCount intentos, mueve el mensaje a una DLQ donde puede analizarse sin bloquear el resto de la cola. Ambos mecanismos atacan la causa real y no solo los síntomas.",
+      "distractors": {
+        "B": "FIFO reduce duplicados dentro de la ventana de deduplicación de 5 minutos, pero limita el rendimiento por grupo de mensajes (poco apropiado para un pico de rebajas) y no evita el reprocesamiento infinito de un mensaje que siempre falla; de hecho una cola FIFO bloquea el grupo afectado.",
+        "C": "Un visibility timeout largo solo retrasa la reentrega: si la función falla después de escribir, el duplicado se producirá igualmente, y los mensajes problemáticos quedarán invisibles durante horas, empeorando la latencia de proceso.",
+        "D": "SNS no persiste los mensajes a la espera de consumo ni aporta DLQ de cola: perder la amortiguación de SQS ante un pico es un retroceso, y los duplicados seguirían existiendo porque SNS también entrega al menos una vez."
+      },
+      "references": [
+        { "label": "Colas de mensajes fallidos de Amazon SQS", "url": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html" }
+      ]
+    },
+    {
+      "id": "sap-d2-003",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["S3", "Clases de almacenamiento", "Ciclo de vida"],
+      "stem": "Un servicio clínico genera 40 TB de imágenes al mes. Los primeros 30 días se consultan con frecuencia; después el acceso es impredecible, puede ocurrir en cualquier momento y debe servirse en milisegundos cuando ocurra. Por normativa, los objetos deben conservarse 10 años y no pueden borrarse antes.\n\n¿Qué configuración minimiza el coste cumpliendo todos los requisitos?",
+      "options": [
+        { "key": "A", "text": "Guardar en S3 Standard y, a los 30 días, pasar a S3 Intelligent-Tiering; activar Object Lock en modo compliance con una retención de 10 años." },
+        { "key": "B", "text": "Guardar en S3 Standard y, a los 30 días, pasar a S3 Glacier Flexible Retrieval con recuperaciones aceleradas, aplicando una política de ciclo de vida de expiración a 10 años." },
+        { "key": "C", "text": "Guardar en S3 Standard-IA desde el primer día y replicar a otra región con S3 Replication Time Control." },
+        { "key": "D", "text": "Guardar en S3 One Zone-IA a los 30 días y habilitar el versionado con MFA Delete." }
+      ],
+      "correct": ["A"],
+      "explanation": "El patrón de acceso descrito (impredecible pero con necesidad de acceso en milisegundos) es exactamente el caso de uso de S3 Intelligent-Tiering, que mueve los objetos entre niveles de acceso automáticamente sin cargos de recuperación ni penalización por acceso, incluidos sus niveles de archivado instantáneo. Object Lock en modo compliance impide el borrado o la modificación de los objetos durante los 10 años de retención, incluso por el usuario raíz, que es lo que exige la normativa.",
+      "distractors": {
+        "B": "Glacier Flexible Retrieval no sirve objetos en milisegundos: incluso la recuperación acelerada tarda de 1 a 5 minutos y tiene coste por petición. Además una política de expiración borra los objetos, pero no impide que alguien los elimine antes de tiempo.",
+        "C": "Standard-IA desde el día uno penaliza con cargos de recuperación justo en el periodo de acceso frecuente y cobra un mínimo de 30 días. La replicación entre regiones multiplica el coste de almacenamiento y no era un requisito.",
+        "D": "One Zone-IA guarda los datos en una sola zona de disponibilidad: inaceptable para registros clínicos con 10 años de retención. El versionado con MFA Delete dificulta el borrado, pero no ofrece la garantía WORM que pide el cumplimiento normativo."
+      },
+      "references": [
+        { "label": "Clases de almacenamiento de Amazon S3", "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html" },
+        { "label": "S3 Object Lock", "url": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html" }
+      ]
+    },
+    {
+      "id": "sap-d2-004",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Multi-región", "DynamoDB global tables", "Route 53"],
+      "stem": "Una aplicación SaaS debe ofrecer baja latencia a usuarios de Europa, Norteamérica y Asia, con escrituras desde cualquier región y supervivencia ante la caída de una región completa. El modelo de datos es clave-valor con acceso por identificador de inquilino y el equipo asume que los conflictos de escritura simultánea sobre el mismo elemento son muy poco frecuentes.\n\n¿Qué diseño es el más adecuado?",
+      "options": [
+        { "key": "A", "text": "Tablas globales de DynamoDB en las tres regiones, cómputo regional idéntico y Route 53 con enrutamiento por latencia y comprobaciones de estado hacia los endpoints regionales." },
+        { "key": "B", "text": "Un clúster Aurora PostgreSQL en us-east-1 con réplicas de lectura entre regiones y CloudFront delante de la aplicación." },
+        { "key": "C", "text": "DynamoDB en una sola región con DAX en cada región remota y aceleración mediante AWS Global Accelerator." },
+        { "key": "D", "text": "Amazon RDS Multi-AZ con una réplica en espera en otra región y Route 53 con enrutamiento por geolocalización." }
+      ],
+      "correct": ["A"],
+      "explanation": "Las tablas globales de DynamoDB ofrecen replicación activa-activa multirregión con resolución de conflictos por 'última escritura gana', latencia de un dígito en milisegundos y continuidad si una región falla: encajan con un modelo clave-valor y con conflictos poco frecuentes. Desplegar el mismo cómputo en cada región y repartir el tráfico con Route 53 por latencia, con health checks que retiren la región caída, completa el diseño activo-activo.",
+      "distractors": {
+        "B": "Aurora con réplicas entre regiones solo admite escrituras en la región principal (salvo Aurora Global con write forwarding, que sigue enviando las escrituras a la región primaria y añade latencia): no cumple 'escrituras desde cualquier región' con baja latencia. CloudFront acelera contenido, no escrituras transaccionales.",
+        "C": "DAX es una caché regional para lecturas y no permite escribir localmente; Global Accelerator mejora la ruta de red pero las escrituras seguirían viajando a la única región con la tabla, y su caída dejaría la aplicación sin datos.",
+        "D": "Multi-AZ protege frente al fallo de una zona, no de una región, y una réplica entre regiones de RDS es de solo lectura. La geolocalización reparte usuarios, pero las escrituras seguirían centralizadas."
+      },
+      "references": [
+        { "label": "Tablas globales de DynamoDB", "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html" }
+      ]
+    },
+    {
+      "id": "sap-d2-005",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Secrets Manager", "RDS", "Rotación de credenciales"],
+      "stem": "Una auditoría detecta que la contraseña de la base de datos RDS está codificada en las variables de entorno de varias funciones Lambda y en los manifiestos de ECS. Se exige rotación automática cada 30 días sin interrupciones de servicio y sin que las aplicaciones almacenen credenciales de larga duración.",
+      "options": [
+        { "key": "A", "text": "Guardar la credencial en AWS Secrets Manager con rotación gestionada cada 30 días usando la estrategia de usuario alterno, y que las aplicaciones la recuperen en tiempo de ejecución con su rol de IAM (cacheando con la extensión de Lambda o el agente de Secrets Manager)." },
+        { "key": "B", "text": "Guardar la contraseña en Parameter Store como SecureString y crear una regla de EventBridge que cada 30 días ejecute una Lambda que la cambie y actualice las variables de entorno." },
+        { "key": "C", "text": "Cifrar las variables de entorno de Lambda con una clave KMS gestionada por el cliente y restringir kms:Decrypt al rol de ejecución." },
+        { "key": "D", "text": "Habilitar la autenticación de IAM en RDS para todas las aplicaciones y desactivar la autenticación por contraseña en el motor." }
+      ],
+      "correct": ["A"],
+      "explanation": "Secrets Manager ofrece rotación gestionada nativa para RDS. La estrategia de usuario alterno mantiene dos usuarios y alterna entre ellos, de modo que siempre hay una credencial válida durante la rotación y no hay ventana de interrupción. Las aplicaciones obtienen el secreto en tiempo de ejecución autenticándose con su rol de IAM, así que no persisten credenciales; la extensión de Lambda o el agente de Secrets Manager cachean el valor para no penalizar la latencia ni el coste de llamadas.",
+      "distractors": {
+        "B": "Parameter Store no rota secretos de forma nativa: habría que construir y mantener la lógica de rotación. Actualizar variables de entorno obliga además a redesplegar cada función y cada tarea, con riesgo de ventana sin credencial válida.",
+        "C": "Cifrar las variables de entorno protege el secreto en reposo, pero sigue siendo una credencial estática de larga duración incrustada en la configuración: no cumple ni la rotación ni la eliminación de credenciales persistentes.",
+        "D": "La autenticación de IAM en RDS es una excelente opción cuando se puede adoptar, pero tiene límites de conexiones por segundo, no la soportan todos los motores ni todos los clientes y el enunciado habla de rotar la credencial existente. Desactivar la autenticación por contraseña del motor tampoco es posible en RDS para todos los casos (los usuarios administrativos la siguen necesitando)."
+      },
+      "references": [
+        { "label": "Rotación de secretos en AWS Secrets Manager", "url": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html" }
+      ]
+    },
+    {
+      "id": "sap-d2-006",
+      "type": "multiple",
+      "difficulty": "alta",
+      "topics": ["CloudFront", "WAF", "Shield", "Protección DDoS"],
+      "stem": "Un portal público sufrió un ataque que saturó el Application LoadBalancer con peticiones HTTP desde miles de direcciones IP, además de un intento de inundación volumétrica en la capa de red. El negocio quiere mitigar ambos vectores y recibir soporte especializado durante futuros incidentes.\n\n¿Qué dos medidas debe incluir el diseño? (Elige DOS)",
+      "options": [
+        { "key": "A", "text": "Servir el portal a través de CloudFront con AWS WAF asociado, usando reglas basadas en tasa (rate-based) y los grupos de reglas gestionadas, y restringir el ALB para que solo acepte tráfico procedente de CloudFront." },
+        { "key": "B", "text": "Suscribirse a AWS Shield Advanced para las distribuciones y balanceadores, con protección proactiva y acceso al equipo de respuesta a DDoS (SRT)." },
+        { "key": "C", "text": "Sustituir el ALB por un Network Load Balancer y filtrar las IP atacantes con listas de control de acceso de red (NACL)." },
+        { "key": "D", "text": "Configurar un Auto Scaling agresivo para absorber el tráfico del ataque añadiendo instancias." },
+        { "key": "E", "text": "Publicar el portal únicamente mediante AWS Global Accelerator con comprobaciones de estado de punto de enlace." }
+      ],
+      "correct": ["A", "B"],
+      "explanation": "La defensa en capa 7 se consigue poniendo CloudFront delante (absorbe y distribuye el tráfico en cientos de puntos de presencia) con AWS WAF para aplicar reglas basadas en tasa y los grupos gestionados, y bloqueando el acceso directo al origen para que nadie pueda saltarse esa capa (por ejemplo con el grupo de seguridad gestionado por prefijos de CloudFront o un encabezado secreto). Shield Advanced añade mitigación mejorada en capas 3 y 4, protección proactiva de eventos, protección del coste por escalado durante un ataque y acceso al Shield Response Team, que es el 'soporte especializado' que pide el negocio.",
+      "distractors": {
+        "C": "Un NLB no entiende HTTP, así que no puede filtrar peticiones de capa 7, y mantener NACL con miles de IP cambiantes es inviable (hay límites de reglas y el ataque rota direcciones).",
+        "D": "Escalar para absorber un ataque convierte un problema de disponibilidad en un problema de factura: no mitiga nada y es precisamente lo que la protección de costes de Shield Advanced intenta evitar.",
+        "E": "Global Accelerator mejora el rendimiento y aporta protección estándar de Shield en la capa de red, pero no inspecciona peticiones HTTP ni permite asociar WAF, por lo que deja sin cubrir el vector principal del incidente."
+      },
+      "references": [
+        { "label": "Prácticas recomendadas de resiliencia frente a DDoS", "url": "https://docs.aws.amazon.com/whitepapers/latest/aws-best-practices-ddos-resiliency/welcome.html" }
+      ]
+    },
+    {
+      "id": "sap-d2-007",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Step Functions", "Orquestación", "Procesos de larga duración"],
+      "stem": "Un flujo de procesamiento de siniestros encadena ocho pasos: validaciones, llamadas a servicios externos que pueden tardar horas en responder, una aprobación humana y una escritura final. Hoy está implementado como una cadena de funciones Lambda que se invocan entre sí; el equipo pierde mucho tiempo depurando dónde se quedó cada expediente y gestionando los reintentos a mano.\n\n¿Qué rediseño resuelve el problema con el menor código a medida?",
+      "options": [
+        { "key": "A", "text": "Orquestar el flujo con AWS Step Functions (flujo de trabajo estándar), usando el patrón de token de devolución de llamada (waitForTaskToken) para la espera de servicios externos y la aprobación humana, con reintentos y catch declarativos." },
+        { "key": "B", "text": "Mantener las Lambda pero coordinarlas con una tabla de DynamoDB que almacene el estado de cada expediente y un temporizador de EventBridge que las reactive." },
+        { "key": "C", "text": "Migrar el flujo a una cola SQS FIFO por expediente con una Lambda consumidora que gestione el estado mediante grupos de mensajes." },
+        { "key": "D", "text": "Usar flujos de trabajo exprés (Express) de Step Functions para reducir el coste y conservar la aprobación humana en una aplicación web propia." }
+      ],
+      "correct": ["A"],
+      "explanation": "Step Functions aporta exactamente lo que falta: estado visible por ejecución (se ve en qué paso está cada expediente y por qué falló), reintentos y manejo de errores declarativos, y el patrón waitForTaskToken, que pausa la ejecución hasta un año esperando a un sistema externo o a una persona. Los flujos estándar admiten ejecuciones de hasta un año, que es el requisito de duración, y sustituyen el código de orquestación por definición de máquina de estados.",
+      "distractors": {
+        "B": "Es construir a mano una máquina de estados: hay que programar y mantener el seguimiento, los reintentos, los tiempos de espera y la observabilidad, que es el trabajo que el equipo ya está sufriendo.",
+        "C": "SQS transporta mensajes, no orquesta pasos: no modela ramificaciones, esperas de aprobación ni compensaciones, y el estado del expediente seguiría siendo invisible.",
+        "D": "Los flujos Express están limitados a cinco minutos de duración y no admiten el patrón de token de devolución de llamada, así que no sirven para esperas de horas ni para la aprobación humana."
+      },
+      "references": [
+        { "label": "Patrón de token de devolución de llamada en Step Functions", "url": "https://docs.aws.amazon.com/step-functions/latest/dg/connect-to-resource.html" }
+      ]
+    },
+    {
+      "id": "sap-d2-008",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Kinesis", "Streaming", "Analítica en tiempo real"],
+      "stem": "Una flota de 200.000 dispositivos IoT envía telemetría continua. Se necesita: detección de anomalías con menos de 10 segundos de retardo, varios consumidores independientes del mismo flujo y capacidad de reprocesar los últimos 7 días si se corrige el algoritmo.\n\n¿Qué arquitectura satisface los tres requisitos?",
+      "options": [
+        { "key": "A", "text": "Amazon Kinesis Data Streams con retención ampliada a 7 días y varios consumidores con fan-out mejorado, procesando con Managed Service for Apache Flink y archivando en S3 con Amazon Data Firehose." },
+        { "key": "B", "text": "Amazon Data Firehose directamente a S3 con partición dinámica y análisis posterior con Athena mediante consultas programadas cada minuto." },
+        { "key": "C", "text": "Una cola SQS estándar con varias Lambda consumidoras y retención de mensajes de 14 días." },
+        { "key": "D", "text": "Amazon SNS con varias suscripciones y archivado de los mensajes en S3 mediante una suscripción a Firehose." }
+      ],
+      "correct": ["A"],
+      "explanation": "Kinesis Data Streams es el único servicio de la lista que combina los tres requisitos: latencia de subsegundo (con fan-out mejorado cada consumidor recibe su propio canal de 2 MB/s por partición), varios consumidores independientes que leen el mismo flujo con punteros propios, y retención configurable hasta 365 días que permite reproducir los últimos 7 días desde el principio del flujo. Managed Service for Apache Flink aporta las ventanas y la detección de anomalías en tiempo real y Firehose entrega una copia a S3 para analítica posterior.",
+      "distractors": {
+        "B": "Firehose es de entrega casi en tiempo real con búfer mínimo de alrededor de 60 segundos, y consultar S3 con Athena cada minuto añade más retardo todavía: no se baja de 10 segundos. Tampoco ofrece reproducción del flujo.",
+        "C": "En SQS cada mensaje lo consume un único receptor, así que varios consumidores independientes del mismo dato requerirían duplicar colas, y los mensajes desaparecen al confirmarse: no hay reprocesamiento de una ventana temporal.",
+        "D": "SNS difunde a varios suscriptores, pero no conserva los mensajes (salvo con archivado y reproducción en FIFO, limitado y no pensado para este volumen) ni ofrece procesamiento por particiones ordenado para telemetría de alta frecuencia."
+      },
+      "references": [
+        { "label": "Consumidores con fan-out mejorado en Kinesis", "url": "https://docs.aws.amazon.com/streams/latest/dev/enhanced-consumers.html" }
+      ]
+    },
+    {
+      "id": "sap-d2-009",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["EFS", "Almacenamiento compartido", "Multi-AZ"],
+      "stem": "Una aplicación heredada en un grupo de Auto Scaling de instancias Linux en tres zonas de disponibilidad necesita un sistema de archivos POSIX compartido por todas las instancias, con escrituras simultáneas, crecimiento automático hasta decenas de TB y resistencia a la pérdida de una zona. El equipo no quiere administrar servidores de archivos.",
+      "options": [
+        { "key": "A", "text": "Amazon EFS en modo regional con puntos de montaje en cada zona de disponibilidad y una política de ciclo de vida hacia la clase Infrequent Access." },
+        { "key": "B", "text": "Un volumen EBS io2 Block Express compartido entre las instancias mediante Multi-Attach." },
+        { "key": "C", "text": "Amazon FSx for Lustre con enlace a un bucket de S3 y despliegue scratch." },
+        { "key": "D", "text": "Un bucket de S3 montado en cada instancia con Mountpoint for Amazon S3." }
+      ],
+      "correct": ["A"],
+      "explanation": "EFS es un sistema de archivos NFS totalmente gestionado, con semántica POSIX, acceso concurrente desde miles de clientes, crecimiento y decrecimiento automáticos y, en su configuración regional, datos replicados entre varias zonas de disponibilidad, por lo que sobrevive a la pérdida de una. El ciclo de vida a Infrequent Access reduce el coste de los ficheros poco usados sin intervención.",
+      "distractors": {
+        "B": "EBS Multi-Attach solo funciona dentro de una única zona de disponibilidad (no cumple la resiliencia zonal), está limitado a 16 instancias y requiere un sistema de archivos en clúster: un sistema de archivos normal se corrompería con escrituras simultáneas.",
+        "C": "FSx for Lustre está orientado a computación de alto rendimiento; el tipo de despliegue scratch no replica datos y los pierde si falla un servidor de archivos, y su integración está pensada para procesamiento de datasets, no como almacenamiento compartido de una aplicación heredada.",
+        "D": "Mountpoint for S3 no implementa semántica POSIX completa: no admite escrituras aleatorias ni modificaciones en su sitio, ni bloqueos de fichero, así que una aplicación heredada que espera un sistema de archivos fallará."
+      },
+      "references": [
+        { "label": "Amazon EFS: sistemas de archivos regionales", "url": "https://docs.aws.amazon.com/efs/latest/ug/availability-durability.html" }
+      ]
+    },
+    {
+      "id": "sap-d2-010",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Lambda", "Concurrencia", "Arranques en frío"],
+      "stem": "Una API crítica implementada con API Gateway y Lambda muestra picos de latencia de varios segundos en el percentil 99 al inicio de cada jornada, cuando el tráfico pasa de casi cero a 3.000 peticiones por segundo en dos minutos. El equipo ya optimizó el paquete de despliegue y la inicialización.\n\n¿Qué medida reduce de forma más directa esos picos?",
+      "options": [
+        { "key": "A", "text": "Configurar concurrencia aprovisionada en el alias de producción, con Application Auto Scaling programado para elevarla antes del pico diario." },
+        { "key": "B", "text": "Aumentar la concurrencia reservada de la función hasta el límite de la cuenta." },
+        { "key": "C", "text": "Elevar la memoria asignada a 10 GB para que la función disponga de más vCPU durante la inicialización." },
+        { "key": "D", "text": "Activar el almacenamiento en caché de respuestas en API Gateway con un TTL de 60 segundos." }
+      ],
+      "correct": ["A"],
+      "explanation": "Los picos de latencia al arrancar el tráfico son arranques en frío. La concurrencia aprovisionada mantiene entornos de ejecución ya inicializados y listos para responder, eliminando el arranque en frío de ese número de ejecuciones simultáneas. Como el patrón es predecible (al inicio de la jornada), Application Auto Scaling con una acción programada permite subir la concurrencia aprovisionada justo antes del pico y bajarla después, que es lo que evita pagar por ella las 24 horas.",
+      "distractors": {
+        "B": "La concurrencia reservada solo acota cuánta concurrencia puede usar la función (garantizándola y limitándola a la vez): no preinicializa entornos, así que los arranques en frío siguen ocurriendo exactamente igual.",
+        "C": "Más memoria da más CPU y acorta la inicialización, pero el enunciado dice que ya se optimizó esa fase; subir a 10 GB multiplicaría el coste por invocación sin eliminar el arranque en frío, solo acortándolo.",
+        "D": "La caché de API Gateway solo ayuda si las peticiones se repiten y son cacheables; para una API crítica con respuestas personalizadas no aplica, y no hace nada por la primera petición de cada entorno nuevo."
+      },
+      "references": [
+        { "label": "Concurrencia aprovisionada en Lambda", "url": "https://docs.aws.amazon.com/lambda/latest/dg/provisioned-concurrency.html" }
+      ]
+    }
+  ]
+}

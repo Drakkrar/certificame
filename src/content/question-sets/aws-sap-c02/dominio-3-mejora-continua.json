@@ -1,0 +1,239 @@
+{
+  "exam": "aws-sap-c02",
+  "domain": "Mejora continua de soluciones existentes",
+  "questions": [
+    {
+      "id": "sap-d3-001",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["RDS", "ElastiCache", "Rendimiento de lectura"],
+      "stem": "Un portal de noticias usa una base de datos Amazon RDS for MySQL. Al publicar un artículo viral, la CPU de la instancia principal llega al 100 % y la aplicación se degrada. El análisis con Performance Insights muestra que el 95 % del tiempo se consume en unas pocas consultas SELECT idénticas que se repiten miles de veces por segundo sobre datos que cambian cada 15 minutos.\n\n¿Qué cambio aporta la mayor mejora con el menor cambio arquitectónico?",
+      "options": [
+        { "key": "A", "text": "Introducir Amazon ElastiCache for Redis como caché de resultados delante de la base de datos, con un TTL acorde a la frescura tolerada y el patrón cache-aside." },
+        { "key": "B", "text": "Migrar la base de datos a Aurora MySQL con 15 réplicas de lectura y un endpoint de lector." },
+        { "key": "C", "text": "Aumentar el tamaño de la instancia a la familia de memoria optimizada más grande disponible." },
+        { "key": "D", "text": "Habilitar el almacenamiento io2 con IOPS aprovisionadas y aumentar el tamaño del búfer de InnoDB." }
+      ],
+      "correct": ["A"],
+      "explanation": "Cuando un número reducido de consultas idénticas domina la carga y los datos toleran 15 minutos de desfase, una caché en memoria elimina casi todo el tráfico contra la base de datos. ElastiCache for Redis con el patrón cache-aside responde en microsegundos, absorbe los picos virales y no obliga a reescribir el modelo de datos ni a migrar de motor: solo a añadir la lógica de lectura de caché.",
+      "distractors": {
+        "B": "Migrar a Aurora y añadir réplicas mejora la escalabilidad de lectura, pero es un cambio arquitectónico mucho mayor y cada réplica vuelve a ejecutar las mismas consultas costosas; además no aprovecha que el resultado es idéntico y reutilizable.",
+        "C": "Escalar verticalmente compra tiempo, pero el coste crece de forma lineal mientras el tráfico viral puede crecer un orden de magnitud; la causa (ejecutar miles de veces por segundo la misma consulta) sigue intacta y hay un límite de tamaño de instancia.",
+        "D": "El cuello de botella es de CPU, no de E/S: aumentar las IOPS no reduce el consumo de CPU de un SELECT repetido. Ajustar el búfer de InnoDB ayuda marginalmente si hay lecturas de disco, que aquí no son el problema."
+      },
+      "references": [
+        { "label": "Estrategias de caché con ElastiCache", "url": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/Strategies.html" }
+      ]
+    },
+    {
+      "id": "sap-d3-002",
+      "type": "multiple",
+      "difficulty": "media",
+      "topics": ["Optimización de costes", "Compute Optimizer", "Graviton"],
+      "stem": "La factura de cómputo creció un 40 % en seis meses sin que el tráfico aumente. Un primer vistazo muestra instancias EC2 con una utilización media de CPU del 8 %, volúmenes gp2 antiguos y varias funciones Lambda con 3 GB de memoria que apenas usan 300 MB.\n\n¿Qué dos acciones generan ahorro inmediato sin reducir el rendimiento? (Elige DOS)",
+      "options": [
+        { "key": "A", "text": "Aplicar las recomendaciones de redimensionamiento de AWS Compute Optimizer para EC2 y Lambda, validando el impacto con las métricas de CloudWatch." },
+        { "key": "B", "text": "Migrar los volúmenes gp2 a gp3, que ofrece el mismo o mejor rendimiento base con un coste por GB inferior y IOPS independientes del tamaño." },
+        { "key": "C", "text": "Apagar los entornos de producción fuera del horario laboral mediante un programador de instancias." },
+        { "key": "D", "text": "Comprar Reserved Instances a tres años con pago por adelantado para las instancias actuales." },
+        { "key": "E", "text": "Activar el modo de capacidad bajo demanda en todas las tablas de DynamoDB." }
+      ],
+      "correct": ["A", "B"],
+      "explanation": "Compute Optimizer analiza las métricas reales y recomienda tipos y tamaños concretos (incluido el paso a familias Graviton y el ajuste de memoria de Lambda, donde una función sobredimensionada paga de más por cada milisegundo): es la vía directa para corregir la infrautilización del 8 % y los 3 GB innecesarios. La migración de gp2 a gp3 es prácticamente gratuita en esfuerzo, se hace en caliente y reduce alrededor de un 20 % el coste por GB, con 3.000 IOPS y 125 MB/s de base incluidos, así que no degrada el rendimiento.",
+      "distractors": {
+        "C": "Apagar producción fuera de horario no es aceptable: la medida clásica de programar encendidos y apagados se aplica a entornos de desarrollo y pruebas, no a los productivos.",
+        "D": "Comprometerse a tres años sobre una flota que se sabe sobredimensionada congela el error: primero hay que redimensionar y después comprar Savings Plans o RI sobre la base estable resultante.",
+        "E": "El modo bajo demanda de DynamoDB conviene a cargas imprevisibles; en cargas estables suele ser más caro que el modo aprovisionado con escalado automático, y el enunciado no señala a DynamoDB como origen del incremento."
+      },
+      "references": [
+        { "label": "AWS Compute Optimizer", "url": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html" },
+        { "label": "Migración de gp2 a gp3", "url": "https://docs.aws.amazon.com/ebs/latest/userguide/ebs-volume-types.html" }
+      ]
+    },
+    {
+      "id": "sap-d3-003",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Observabilidad", "X-Ray", "Microservicios"],
+      "stem": "Una arquitectura de 25 microservicios sobre EKS sufre latencias intermitentes. Cada equipo revisa sus propios registros y nadie consigue determinar qué servicio de la cadena introduce el retardo en las peticiones afectadas, que son menos del 2 % del total.\n\n¿Qué enfoque permite localizar la causa raíz?",
+      "options": [
+        { "key": "A", "text": "Instrumentar los servicios con OpenTelemetry (ADOT) y enviar las trazas a AWS X-Ray, usando el mapa de servicios y el muestreo con reglas que capturen las peticiones lentas, correlacionando trazas, métricas y registros en CloudWatch." },
+        { "key": "B", "text": "Centralizar todos los registros en un grupo de CloudWatch Logs y crear filtros de métricas sobre la palabra 'timeout' con alarmas." },
+        { "key": "C", "text": "Habilitar Container Insights y crear paneles con la latencia media por pod." },
+        { "key": "D", "text": "Activar los registros de acceso del Application Load Balancer y analizarlos con Athena para encontrar las peticiones lentas." }
+      ],
+      "correct": ["A"],
+      "explanation": "El problema es de trazabilidad distribuida: hace falta seguir una misma petición a través de todos los saltos para ver dónde se consume el tiempo. OpenTelemetry con el AWS Distro for OpenTelemetry y X-Ray reconstruye la traza completa, el mapa de servicios muestra la latencia por arista y las reglas de muestreo permiten capturar específicamente las peticiones lentas, que son una fracción pequeña. Correlacionar esas trazas con registros y métricas en CloudWatch cierra el diagnóstico.",
+      "distractors": {
+        "B": "Agregar registros ayuda, pero sin un identificador de correlación propagado no se puede reconstruir el recorrido de una petición concreta entre 25 servicios; buscar 'timeout' encuentra la consecuencia, no el servicio que la causa.",
+        "C": "Container Insights da métricas de infraestructura y de pods, y la media oculta precisamente los eventos del 2 % de peticiones; no explica la relación causal entre servicios.",
+        "D": "Los registros del ALB solo cubren el borde (la petición de entrada y el tiempo total): no muestran cuál de las llamadas internas posteriores consumió el tiempo."
+      },
+      "references": [
+        { "label": "AWS X-Ray y trazabilidad distribuida", "url": "https://docs.aws.amazon.com/xray/latest/devguide/aws-xray.html" }
+      ]
+    },
+    {
+      "id": "sap-d3-004",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["DynamoDB", "Partición caliente", "Modelado de datos"],
+      "stem": "Una tabla de DynamoDB en modo aprovisionado con escalado automático sufre errores ProvisionedThroughputExceededException pese a que el consumo total de capacidad está muy por debajo de lo aprovisionado. La clave de partición es la fecha del evento en formato AAAA-MM-DD y la aplicación escribe sobre todo eventos del día en curso.\n\n¿Cuál es la mejor corrección?",
+      "options": [
+        { "key": "A", "text": "Rediseñar la clave de partición para distribuir la carga, por ejemplo añadiendo un sufijo calculado (write sharding) o usando una clave de alta cardinalidad como el identificador del evento, con la fecha en la clave de ordenación o en un índice secundario global." },
+        { "key": "B", "text": "Cambiar la tabla a capacidad bajo demanda para que DynamoDB absorba cualquier volumen de escritura." },
+        { "key": "C", "text": "Aumentar la capacidad de escritura aprovisionada al triple y ampliar los límites del escalado automático." },
+        { "key": "D", "text": "Añadir DynamoDB Accelerator (DAX) delante de la tabla para amortiguar los picos de escritura." }
+      ],
+      "correct": ["A"],
+      "explanation": "El síntoma clásico de una partición caliente es sufrir throttling mientras la capacidad agregada está ociosa: toda la escritura del día cae en la misma clave de partición y cada partición tiene un tope de 1.000 WCU y 3.000 RCU. La solución es de modelado: elevar la cardinalidad de la clave de partición (identificador del evento, o fecha con sufijo aleatorio o calculado) y mover la fecha a la clave de ordenación o a un GSI para conservar las consultas por día.",
+      "distractors": {
+        "B": "El modo bajo demanda elimina la planificación de capacidad, pero los límites por partición siguen existiendo: una clave caliente seguirá siendo estrangulada, y además se pagaría más por el mismo problema.",
+        "C": "Aprovisionar más capacidad no ayuda cuando el consumo real ya está por debajo del límite global: la capacidad extra se reparte entre particiones que están ociosas, mientras la caliente sigue en su tope.",
+        "D": "DAX es una caché de lectura; no participa en la ruta de escritura ni mitiga throttling de escritura."
+      },
+      "references": [
+        { "label": "Diseño de claves de partición en DynamoDB", "url": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/bp-partition-key-design.html" }
+      ]
+    },
+    {
+      "id": "sap-d3-005",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Systems Manager", "Gestión de parches", "Cumplimiento"],
+      "stem": "Una flota de 4.000 instancias EC2 en 12 cuentas debe parchearse mensualmente en ventanas de mantenimiento distintas según el entorno, con informe de cumplimiento centralizado. Hoy un equipo se conecta por SSH y ejecuta scripts manualmente, y la mitad de las instancias no tienen puerto 22 abierto.",
+      "options": [
+        { "key": "A", "text": "Usar AWS Systems Manager con el agente SSM: líneas base de parches por entorno, Patch Manager con ventanas de mantenimiento, grupos de parches por etiqueta y vista de cumplimiento agregada mediante el administrador delegado de Systems Manager en la organización." },
+        { "key": "B", "text": "Crear una imagen dorada mensual con EC2 Image Builder y reemplazar todas las instancias mediante un despliegue azul/verde del Auto Scaling." },
+        { "key": "C", "text": "Abrir el puerto 22 desde un host bastión y programar un trabajo cron central que ejecute los scripts por SSH en todas las instancias." },
+        { "key": "D", "text": "Habilitar las actualizaciones automáticas del sistema operativo en cada instancia y revisar el resultado con Inspector." }
+      ],
+      "correct": ["A"],
+      "explanation": "Patch Manager está diseñado para esto: define líneas base por sistema operativo y entorno, agrupa instancias por etiquetas, ejecuta en ventanas de mantenimiento distintas y produce informes de cumplimiento. Funciona a través del agente SSM sobre HTTPS saliente (o endpoints de VPC), por lo que no necesita el puerto 22 ni bastiones, y con un administrador delegado se obtiene la visión agregada de las 12 cuentas.",
+      "distractors": {
+        "B": "Las imágenes doradas y el reemplazo de instancias son una excelente práctica de infraestructura inmutable, pero no todas las cargas están en Auto Scaling y el enunciado pide parcheo con ventanas por entorno e informe de cumplimiento, no una reconstrucción de la flota; combinar ambas es posible, pero por sí sola no cumple el requisito de reporte.",
+        "C": "Mantiene el enfoque manual que se quiere eliminar, exige abrir SSH en la mitad de la flota (ampliando la superficie de ataque) y no genera datos de cumplimiento.",
+        "D": "Las actualizaciones automáticas no respetan ventanas de mantenimiento ni permiten aprobar parches de forma controlada, y Amazon Inspector evalúa vulnerabilidades: informa, pero no parchea ni mide el cumplimiento de la línea base."
+      },
+      "references": [
+        { "label": "AWS Systems Manager Patch Manager", "url": "https://docs.aws.amazon.com/systems-manager/latest/userguide/patch-manager.html" }
+      ]
+    },
+    {
+      "id": "sap-d3-006",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Security Hub", "GuardDuty", "Remediación automática"],
+      "stem": "Tras un incidente en el que un grupo de seguridad quedó abierto al 0.0.0.0/0 en el puerto 3389 durante tres días sin que nadie lo detectara, se pide un mecanismo que detecte y corrija automáticamente ese tipo de desviaciones en todas las cuentas, con un panel único de hallazgos.",
+      "options": [
+        { "key": "A", "text": "Activar AWS Config con reglas gestionadas y remediación automática mediante documentos de automatización de Systems Manager, y agregar los hallazgos en AWS Security Hub con el estándar de prácticas recomendadas habilitado en toda la organización." },
+        { "key": "B", "text": "Activar Amazon GuardDuty en todas las cuentas y crear reglas de EventBridge que notifiquen al equipo de seguridad por correo." },
+        { "key": "C", "text": "Programar una función Lambda diaria que recorra todas las cuentas con describe-security-groups y revoque las reglas abiertas." },
+        { "key": "D", "text": "Aplicar una SCP que deniegue ec2:AuthorizeSecurityGroupIngress a todos los roles salvo al de la canalización de infraestructura como código." }
+      ],
+      "correct": ["A"],
+      "explanation": "AWS Config evalúa la configuración de los recursos de forma continua (por ejemplo, la regla gestionada que detecta puertos de administración abiertos al mundo) y permite asociar una remediación automática con un documento de automatización de SSM que revoca la regla en cuanto aparece. Security Hub, habilitado para toda la organización, agrega los hallazgos de Config, GuardDuty, Inspector y Macie en un único panel con puntuación de cumplimiento, cubriendo el requisito de visibilidad central.",
+      "distractors": {
+        "B": "GuardDuty detecta actividad maliciosa a partir de registros (DNS, VPC Flow Logs, CloudTrail), no desviaciones de configuración como un grupo de seguridad abierto. Notificar por correo tampoco corrige nada automáticamente.",
+        "C": "Un barrido diario deja hasta 24 horas de exposición, hay que mantener el código y las credenciales entre cuentas, y no aporta panel ni trazabilidad de cumplimiento. Es reinventar AWS Config peor.",
+        "D": "Una SCP así es un control preventivo valioso, pero rompe operaciones legítimas de emergencia y no detecta ni corrige las desviaciones ya existentes ni las introducidas por la propia canalización; además el enunciado pide detección y panel de hallazgos."
+      },
+      "references": [
+        { "label": "Remediación automática con AWS Config", "url": "https://docs.aws.amazon.com/config/latest/developerguide/remediation.html" }
+      ]
+    },
+    {
+      "id": "sap-d3-007",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Resiliencia", "Auto Scaling", "Comprobaciones de estado"],
+      "stem": "Una aplicación detrás de un Application Load Balancer y un grupo de Auto Scaling sufre caídas periódicas: cuando una instancia agota su memoria, deja de responder a las peticiones HTTP pero sigue ejecutándose y el ALB le envía tráfico hasta que un operador la termina manualmente.\n\n¿Qué cambio resuelve la situación?",
+      "options": [
+        { "key": "A", "text": "Configurar el grupo de Auto Scaling para que use las comprobaciones de estado del balanceador (ELB health checks) además de las de EC2, con un periodo de gracia adecuado, de modo que las instancias no saludables se reemplacen automáticamente." },
+        { "key": "B", "text": "Reducir el intervalo de las comprobaciones de estado del grupo de destino del ALB a 5 segundos y el umbral de instancias no saludables a 2." },
+        { "key": "C", "text": "Habilitar la protección de reducción horizontal (scale-in protection) en las instancias para evitar terminaciones inesperadas." },
+        { "key": "D", "text": "Añadir una alarma de CloudWatch sobre la métrica de memoria que notifique al equipo de guardia mediante SNS." }
+      ],
+      "correct": ["A"],
+      "explanation": "Por defecto, un grupo de Auto Scaling solo mira el estado de EC2 (hardware y sistema), y una instancia que responde al hipervisor pero no a HTTP se considera sana. Al añadir el tipo de comprobación del balanceador, el grupo hereda el veredicto del grupo de destino: la instancia que falla las comprobaciones del ALB se marca como no saludable, se termina y se reemplaza sin intervención humana.",
+      "distractors": {
+        "B": "Detectar antes el fallo hace que el ALB deje de enviarle tráfico más rápido, lo cual ayuda, pero la instancia rota permanece en el grupo indefinidamente, la capacidad efectiva se reduce y sigue haciendo falta la intervención manual.",
+        "C": "La protección de reducción horizontal hace justo lo contrario de lo que se necesita: impide que el grupo retire esa instancia.",
+        "D": "Una alarma mejora la visibilidad, pero mantiene a una persona en el bucle de recuperación; el objetivo es que el sistema se cure solo."
+      },
+      "references": [
+        { "label": "Comprobaciones de estado en Auto Scaling", "url": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-health-checks.html" }
+      ]
+    },
+    {
+      "id": "sap-d3-008",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["S3", "Transferencia de datos", "Costes de red"],
+      "stem": "Un equipo descubre que el mayor concepto de su factura es la transferencia de datos. Sus instancias EC2 en subredes privadas leen y escriben 200 TB al mes en S3 y en DynamoDB a través de un NAT gateway, y un cliente externo descarga 50 TB al mes de objetos públicos de uno de los buckets.\n\n¿Qué conjunto de cambios reduce más el coste?",
+      "options": [
+        { "key": "A", "text": "Crear endpoints de gateway de VPC para S3 y DynamoDB, y servir las descargas externas a través de Amazon CloudFront con un control de acceso de origen." },
+        { "key": "B", "text": "Sustituir el NAT gateway por instancias NAT en instancias t4g y habilitar S3 Transfer Acceleration para las descargas del cliente." },
+        { "key": "C", "text": "Habilitar S3 Requester Pays en el bucket público y mover las instancias a subredes públicas con IP elásticas." },
+        { "key": "D", "text": "Agrupar los objetos en archivos mayores antes de subirlos y comprimir las respuestas con gzip en el origen." }
+      ],
+      "correct": ["A"],
+      "explanation": "Los endpoints de gateway para S3 y DynamoDB no tienen coste por hora ni por GB y sacan ese tráfico del NAT gateway, que cobra por hora y por GB procesado: con 200 TB mensuales el ahorro es inmediato y el tráfico deja de salir de la VPC. Para las descargas externas, CloudFront tiene una tarifa de salida inferior a la de S3, cachea en el borde (muchas descargas ni siquiera llegan al origen) y la transferencia de S3 a CloudFront no se factura.",
+      "distractors": {
+        "B": "Las instancias NAT son más baratas por hora pero introducen un recurso que hay que operar, parchear y escalar, y el tráfico hacia S3 seguiría atravesándolas y saliendo de la VPC. Transfer Acceleration encarece la transferencia: está pensado para acelerar subidas de larga distancia, no para abaratar descargas.",
+        "C": "Requester Pays traslada el coste al cliente externo, lo cual puede ser inaceptable contractualmente y no reduce el coste real; mover instancias a subredes públicas con IP elásticas empeora la postura de seguridad y no abarata el tráfico hacia S3.",
+        "D": "Compactar y comprimir reduce algo el volumen y es buena práctica, pero no ataca la causa principal: pagar NAT gateway por un tráfico que puede ir por un endpoint gratuito, ni la tarifa de salida a Internet."
+      },
+      "references": [
+        { "label": "Endpoints de gateway para S3 y DynamoDB", "url": "https://docs.aws.amazon.com/vpc/latest/privatelink/gateway-endpoints.html" }
+      ]
+    },
+    {
+      "id": "sap-d3-009",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Despliegues", "CodeDeploy", "Reducción de riesgo"],
+      "stem": "Cada despliegue de la API provoca una ventana de errores 5xx de unos minutos y, cuando algo va mal, revertir implica volver a ejecutar la canalización completa (unos 25 minutos). Se busca reducir el radio de impacto y poder revertir en segundos.",
+      "options": [
+        { "key": "A", "text": "Adoptar despliegues canary con AWS CodeDeploy sobre los grupos de destino del ALB, desplazando un porcentaje del tráfico y con reversión automática disparada por alarmas de CloudWatch." },
+        { "key": "B", "text": "Añadir más instancias al grupo de Auto Scaling para que el despliegue continuo tenga más capacidad de reserva." },
+        { "key": "C", "text": "Ejecutar los despliegues en la franja de menor tráfico y comunicar una ventana de mantenimiento a los clientes." },
+        { "key": "D", "text": "Guardar la AMI anterior y documentar un procedimiento manual de reversión validado trimestralmente." }
+      ],
+      "correct": ["A"],
+      "explanation": "Un despliegue canary (o azul/verde) mantiene la versión antigua en servicio mientras una fracción del tráfico va a la nueva, de modo que un fallo solo afecta a ese porcentaje. CodeDeploy integra alarmas de CloudWatch como condición de parada: si la tasa de 5xx o la latencia se disparan, el tráfico vuelve al grupo de destino anterior en segundos, sin reejecutar la canalización.",
+      "distractors": {
+        "B": "Más capacidad puede evitar la saturación durante un despliegue continuo, pero no reduce el radio de impacto de una versión defectuosa (todas las instancias acaban actualizadas) ni acelera la reversión.",
+        "C": "Desplazar el problema a una franja horaria tranquila reduce el número de afectados, pero sigue habiendo errores y la reversión sigue tardando 25 minutos; además las ventanas de mantenimiento son un retroceso operativo.",
+        "D": "Un procedimiento manual depende de que haya alguien disponible y entrenado; revertir sigue siendo lento y propenso a errores frente a un cambio de grupo de destino automatizado."
+      },
+      "references": [
+        { "label": "Despliegues azul/verde con CodeDeploy", "url": "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html" }
+      ]
+    },
+    {
+      "id": "sap-d3-010",
+      "type": "multiple",
+      "difficulty": "alta",
+      "topics": ["Aurora", "Escalado", "Conexiones"],
+      "stem": "Una aplicación serverless con cientos de funciones Lambda concurrentes agota el número máximo de conexiones de un clúster Aurora MySQL y empieza a recibir errores 'Too many connections'. Durante los picos, la base de datos también muestra saturación de CPU por consultas de lectura de informes.\n\n¿Qué dos cambios abordan la causa de cada síntoma? (Elige DOS)",
+      "options": [
+        { "key": "A", "text": "Interponer Amazon RDS Proxy entre las funciones Lambda y el clúster para multiplexar y reutilizar las conexiones." },
+        { "key": "B", "text": "Dirigir las consultas de informes al endpoint de lector del clúster y añadir réplicas de Aurora con escalado automático." },
+        { "key": "C", "text": "Aumentar el parámetro max_connections al máximo permitido por la clase de instancia." },
+        { "key": "D", "text": "Migrar la aplicación a Aurora Serverless v1 para que la base de datos escale automáticamente las conexiones." },
+        { "key": "E", "text": "Configurar concurrencia reservada baja en todas las funciones Lambda para limitar las conexiones simultáneas." }
+      ],
+      "correct": ["A", "B"],
+      "explanation": "RDS Proxy está pensado exactamente para cargas serverless: agrupa y reutiliza conexiones, de modo que cientos de invocaciones concurrentes comparten un conjunto reducido de conexiones reales, y además acorta los failover. Para la saturación de CPU por informes, separar las lecturas hacia el endpoint de lector y dejar que las réplicas escalen automáticamente descarga a la instancia de escritura. Cada medida ataca uno de los dos síntomas descritos.",
+      "distractors": {
+        "C": "Subir max_connections consume memoria por conexión y traslada el problema: con miles de conexiones efímeras la base de datos dedica recursos a abrirlas y cerrarlas en lugar de a ejecutar consultas, y hay un tope por clase de instancia.",
+        "D": "Aurora Serverless v1 escala la capacidad en saltos con pausas de escalado y no resuelve el patrón de conexiones efímeras; además está sustituido por la v2, que tampoco elimina la necesidad de un pool para Lambda.",
+        "E": "Limitar la concurrencia de las funciones evita el error de conexiones a costa de estrangular la aplicación: las invocaciones se encolan o fallan por throttling, así que es mitigar el síntoma degradando el servicio."
+      },
+      "references": [
+        { "label": "Amazon RDS Proxy", "url": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html" }
+      ]
+    }
+  ]
+}

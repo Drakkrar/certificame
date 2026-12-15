@@ -1,0 +1,188 @@
+---
+import Layout from '../../../layouts/Layout.astro';
+import { getExams, getExamBundle } from '../../../lib/exams';
+
+export async function getStaticPaths() {
+  const exams = await getExams();
+  return exams.map((exam) => ({ params: { exam: exam.id } }));
+}
+
+const { exam: slug } = Astro.params;
+const bundle = await getExamBundle(slug!);
+const { exam, questions, domains, secondsPerQuestion } = bundle;
+
+const withQuestions = domains.filter((domain) => domain.count > 0);
+const maxWeight = Math.max(...domains.map((domain) => domain.weight), 1);
+const presets = [10, 20, 30, 50].filter((n) => n <= questions.length);
+const defaultCount = presets.at(-1) ?? questions.length;
+const difficulties = ['baja', 'media', 'alta'] as const;
+const byDifficulty = difficulties.map((level) => ({
+  level,
+  count: questions.filter((question) => question.difficulty === level).length,
+}));
+const multiCount = questions.filter((question) => question.correct.length > 1).length;
+---
+
+<Layout title={`${exam.code} · Simulacro`} accent={exam.accent} description={exam.summary}>
+  <p class="small"><a href="/">← Todos los exámenes</a></p>
+
+  <div class="meta-row" style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.75rem">
+    <span class="chip">{exam.provider}</span>
+    <span class="chip chip--accent">{exam.code}</span>
+    <span class="chip">{exam.level}</span>
+  </div>
+
+  <h1 style="margin-bottom:0.4rem">{exam.title}</h1>
+  <p class="muted" style="max-width:70ch">{exam.summary}</p>
+
+  <div class="detail-grid" style="margin-top:2rem">
+    <div class="stack">
+      <section class="card">
+        <h2 style="font-size:1.1rem">Datos del examen oficial</h2>
+        <div class="kv" style="margin-top:1rem">
+          <div><span>Duración</span><b>{exam.durationMinutes} min</b></div>
+          <div><span>Preguntas</span><b>{exam.officialQuestionCount}</b></div>
+          <div><span>Nota de corte</span><b>{exam.passingPercent}%</b></div>
+          <div><span>Ritmo</span><b>{Math.floor(secondsPerQuestion / 60)}:{String(secondsPerQuestion % 60).padStart(2, '0')} /pregunta</b></div>
+        </div>
+        {
+          exam.officialUrl && (
+            <p class="small dim" style="margin:1rem 0 0">
+              Guía oficial del examen: <a href={exam.officialUrl} target="_blank" rel="noreferrer noopener">{exam.officialUrl}</a>
+            </p>
+          )
+        }
+      </section>
+
+      <section class="card">
+        <h2 style="font-size:1.1rem">Dominios y cobertura del banco</h2>
+        <p class="small dim" style="margin-top:-0.3rem">
+          Porcentaje oficial del examen y número de preguntas disponibles aquí.
+        </p>
+        <ul class="domain-list">
+          {
+            domains.map((domain) => (
+              <li>
+                <div class="domain-head">
+                  <span>{domain.name}</span>
+                  <span>{domain.weight > 0 ? `${domain.weight}%` : '—'} · {domain.count} preg.</span>
+                </div>
+                <div class="bar"><i style={`width:${Math.round((domain.weight / maxWeight) * 100)}%`}></i></div>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+
+      <section class="card">
+        <h2 style="font-size:1.1rem">Composición del banco</h2>
+        <div class="kv" style="margin-top:1rem">
+          <div><span>Preguntas</span><b>{questions.length}</b></div>
+          <div><span>Respuesta múltiple</span><b>{multiCount}</b></div>
+          {byDifficulty.map((item) => (
+            <div><span>Dificultad {item.level}</span><b>{item.count}</b></div>
+          ))}
+        </div>
+      </section>
+    </div>
+
+    <aside class="stack">
+      <section class="card">
+        <h2 style="font-size:1.1rem">Configura tu simulacro</h2>
+        <form method="get" action={`/examenes/${slug}/simulacro`}>
+          <div class="field">
+            <label>Modo</label>
+            <div class="mode-options">
+              <label class="mode-option">
+                <input type="radio" name="modo" value="tiempo" checked />
+                <span>
+                  <b>Con límite de tiempo</b>
+                  <span>Cronómetro proporcional al examen real. Las explicaciones se ven al finalizar.</span>
+                </span>
+              </label>
+              <label class="mode-option">
+                <input type="radio" name="modo" value="libre" />
+                <span>
+                  <b>Libre</b>
+                  <span>Sin reloj. Puedes comprobar cada pregunta al momento y leer la justificación.</span>
+                </span>
+              </label>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="n">Número de preguntas</label>
+            <select id="n" name="n">
+              {presets.map((n) => <option value={n} selected={n === defaultCount}>{n} preguntas</option>)}
+              <option value={questions.length} selected={presets.length === 0}>
+                Banco completo ({questions.length})
+              </option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="dominio">Dominio</label>
+            <select id="dominio" name="dominio">
+              <option value="">Todos los dominios</option>
+              {withQuestions.map((domain) => (
+                <option value={domain.name}>{domain.name} ({domain.count})</option>
+              ))}
+            </select>
+          </div>
+
+          <button class="btn btn--primary" type="submit" style="width:100%">Empezar simulacro</button>
+        </form>
+      </section>
+
+      <section class="card" id="history-card" hidden>
+        <h2 style="font-size:1.1rem">Tus intentos</h2>
+        <table class="history-table">
+          <thead>
+            <tr><th>Fecha</th><th>Modo</th><th>Nota</th><th></th></tr>
+          </thead>
+          <tbody id="history-body"></tbody>
+        </table>
+        <button class="btn btn--ghost btn--sm" id="clear-history" style="margin-top:0.9rem">Borrar historial</button>
+      </section>
+    </aside>
+  </div>
+
+  <script define:vars={{ slug, passingPercent: exam.passingPercent }}>
+    const key = `certificame:history:${slug}`;
+    const card = document.getElementById('history-card');
+    const body = document.getElementById('history-body');
+
+    function render() {
+      let entries = [];
+      try {
+        entries = JSON.parse(localStorage.getItem(key) ?? '[]');
+      } catch {
+        entries = [];
+      }
+      if (!Array.isArray(entries) || entries.length === 0) {
+        card.hidden = true;
+        return;
+      }
+      card.hidden = false;
+      body.innerHTML = '';
+      for (const entry of entries.slice(0, 8)) {
+        const row = document.createElement('tr');
+        const date = new Date(entry.at);
+        const passed = entry.percent >= passingPercent;
+        row.innerHTML = `
+          <td>${date.toLocaleDateString('es-ES', { day: '2-digit', month: 'short' })} ${date.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}</td>
+          <td class="dim">${entry.mode === 'tiempo' ? 'Tiempo' : 'Libre'}</td>
+          <td><b>${entry.percent}%</b> <span class="dim">(${entry.correct}/${entry.total})</span></td>
+          <td style="text-align:right">${passed ? '<span class="chip chip--ok">Apto</span>' : '<span class="chip chip--bad">No apto</span>'}</td>`;
+        body.append(row);
+      }
+    }
+
+    document.getElementById('clear-history')?.addEventListener('click', () => {
+      localStorage.removeItem(key);
+      render();
+    });
+
+    render();
+  </script>
+</Layout>

@@ -1,0 +1,20 @@
+{
+  "title": "AWS Certified AI Practitioner",
+  "code": "AIF-C01",
+  "provider": "AWS",
+  "accent": "#a78bfa",
+  "level": "Fundamentos",
+  "summary": "Fundamentos de IA y machine learning en AWS: IA generativa, Amazon Bedrock, ingeniería de prompts, RAG, IA responsable y seguridad de las soluciones de IA. Banco de ejemplo ampliable.",
+  "durationMinutes": 90,
+  "officialQuestionCount": 65,
+  "passingPercent": 70,
+  "domains": [
+    { "name": "Fundamentos de IA y ML", "weight": 20 },
+    { "name": "Fundamentos de IA generativa", "weight": 24 },
+    { "name": "Aplicaciones de modelos fundacionales", "weight": 28 },
+    { "name": "IA responsable", "weight": 14 },
+    { "name": "Seguridad, cumplimiento y gobernanza", "weight": 14 }
+  ],
+  "officialUrl": "https://aws.amazon.com/certification/certified-ai-practitioner/",
+  "order": 10
+}

@@ -1,46 +1,113 @@
-# Astro Starter Kit: Basics
+# Certifícame
+
+Portal de exámenes de simulación para certificaciones cloud, construido con Astro.
+Dos modos de práctica (**con límite de tiempo** y **libre**) y justificación razonada de cada
+respuesta: por qué la correcta lo es y por qué falla cada distractor.
+
+## Exámenes incluidos
+
+| Examen | Código | Preguntas | Estado |
+| --- | --- | --- | --- |
+| AWS Certified Solutions Architect – Professional | SAP-C02 | 40 | Banco principal, 10 por dominio |
+| AWS Certified AI Practitioner | AIF-C01 | 6 | Banco de ejemplo, ampliable |
+| Azure Solutions Architect Expert | AZ-305 | 6 | Banco de ejemplo, ampliable |
+
+Las preguntas son originales, redactadas a partir de la documentación pública y de las guías de
+examen de cada proveedor. No reproducen preguntas reales ni están avaladas por AWS ni por Microsoft.
+
+## Desarrollo
 
 ```sh
-pnpm create astro@latest -- --template basics
+pnpm install
+astro dev --background    # astro dev status | astro dev logs | astro dev stop
+pnpm run validar          # coherencia de los bancos de preguntas
+pnpm run build            # genera el sitio estático en dist/
 ```
 
-> 🧑‍🚀 **Seasoned astronaut?** Delete this file. Have fun!
+## Cómo se añade un examen nuevo
 
-## 🚀 Project Structure
+No hace falta tocar código: el motor del simulacro lee las colecciones de contenido.
 
-Inside of your Astro project, you'll see the following folders and files:
+**1. Metadatos** en `src/content/exams/<slug>.json`. El nombre del fichero es la URL
+(`/examenes/<slug>`):
 
-```text
-/
-├── public/
-│   └── favicon.svg
-├── src
-│   ├── assets
-│   │   └── astro.svg
-│   ├── components
-│   │   └── Welcome.astro
-│   ├── layouts
-│   │   └── Layout.astro
-│   └── pages
-│       └── index.astro
-└── package.json
+```json
+{
+  "title": "AWS Certified Machine Learning Engineer – Associate",
+  "code": "MLA-C01",
+  "provider": "AWS",
+  "accent": "#4ade80",
+  "level": "Asociado",
+  "summary": "Una o dos frases sobre el alcance del examen.",
+  "durationMinutes": 130,
+  "officialQuestionCount": 65,
+  "passingPercent": 70,
+  "domains": [{ "name": "Preparación de datos", "weight": 28 }],
+  "officialUrl": "https://aws.amazon.com/certification/",
+  "order": 15
+}
 ```
 
-To learn more about the folder structure of an Astro project, refer to [our guide on project structure](https://docs.astro.build/en/basics/project-structure/).
+`durationMinutes` y `officialQuestionCount` definen el ritmo del cronómetro: el modo con límite de
+tiempo asigna ese mismo ritmo por pregunta al número de preguntas que elija el usuario.
 
-## 🧞 Commands
+**2. Preguntas** en `src/content/question-sets/<slug>/<lote>.json`. Se pueden crear tantos lotes
+como convenga (lo habitual es uno por dominio) y todos apuntan al mismo examen:
 
-All commands are run from the root of the project, from a terminal:
+```json
+{
+  "exam": "aws-mla-c01",
+  "domain": "Preparación de datos",
+  "questions": [
+    {
+      "id": "mla-d1-001",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["SageMaker", "Feature Store"],
+      "stem": "Escenario...\n\n¿Qué solución cumple el requisito?",
+      "options": [
+        { "key": "A", "text": "..." },
+        { "key": "B", "text": "..." }
+      ],
+      "correct": ["B"],
+      "explanation": "Por qué B es la respuesta correcta.",
+      "distractors": { "A": "Por qué A no sirve." },
+      "references": [{ "label": "Documentación", "url": "https://docs.aws.amazon.com/..." }]
+    }
+  ]
+}
+```
 
-| Command                   | Action                                           |
-| :------------------------ | :----------------------------------------------- |
-| `pnpm install`             | Installs dependencies                            |
-| `pnpm dev`             | Starts local dev server at `localhost:4321`      |
-| `pnpm build`           | Build your production site to `./dist/`          |
-| `pnpm preview`         | Preview your build locally, before deploying     |
-| `pnpm astro ...`       | Run CLI commands like `astro add`, `astro check` |
-| `pnpm astro -- --help` | Get help using the Astro CLI                     |
+Detalles útiles:
 
-## 👀 Want to learn more?
+- `correct` con varias letras convierte la pregunta en respuesta múltiple automáticamente; el
+  enunciado debería indicar cuántas elegir ("Elige DOS").
+- `distractors` necesita una entrada por cada opción incorrecta: es lo que se muestra en la
+  corrección, y `pnpm run validar` falla si falta alguna.
+- `domain` puede ponerse en el lote completo o pregunta a pregunta; alimenta el desglose de
+  resultados por dominio.
+- El esquema está validado con Zod en `src/content.config.ts`, así que una pregunta mal formada
+  rompe la compilación en lugar de publicarse rota.
 
-Feel free to check [our documentation](https://docs.astro.build) or jump into our [Discord server](https://astro.build/chat).
+## Estructura
+
+```
+src/
+├── content.config.ts          # esquema Zod de exámenes y lotes de preguntas
+├── content/
+│   ├── exams/                 # un JSON de metadatos por certificación
+│   └── question-sets/         # bancos de preguntas, agrupados por examen
+├── lib/exams.ts               # lectura, validación cruzada y agregados
+├── pages/
+│   ├── index.astro            # catálogo
+│   ├── como-funciona.astro
+│   └── examenes/[exam]/
+│       ├── index.astro        # ficha del examen y configuración del intento
+│       └── simulacro.astro    # contenedor del simulador
+├── scripts/quiz.ts            # motor del simulacro (sin dependencias)
+└── styles/global.css          # sistema de diseño; el acento lo pone cada examen
+```
+
+El estado del intento vive en `sessionStorage` (sobrevive a una recarga, incluido el cronómetro) y
+el historial de notas en `localStorage`, por examen. No hay servidor ni base de datos: el sitio es
+estático.

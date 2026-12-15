@@ -1,0 +1,238 @@
+{
+  "exam": "aws-sap-c02",
+  "domain": "Aceleración de migración y modernización",
+  "questions": [
+    {
+      "id": "sap-d4-001",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["DMS", "SCT", "Migración de bases de datos"],
+      "stem": "Una empresa migra una base de datos Oracle de 8 TB con procedimientos almacenados y disparadores a Amazon Aurora PostgreSQL. La ventana de corte admitida es de 30 minutos y la aplicación debe poder volver a Oracle si algo falla el primer día.\n\n¿Qué plan de migración es el más adecuado?",
+      "options": [
+        { "key": "A", "text": "Convertir el esquema y el código con AWS Schema Conversion Tool, migrar los datos con AWS DMS en modo carga completa más captura de cambios (CDC), validar con la tarea de validación de datos de DMS y mantener una tarea CDC inversa de Aurora a Oracle durante el periodo de respaldo." },
+        { "key": "B", "text": "Exportar con Data Pump a S3, importar en Aurora con pg_restore y congelar la aplicación durante la carga." },
+        { "key": "C", "text": "Crear una réplica de lectura de Oracle en RDS, promoverla y después convertirla a PostgreSQL con DMS." },
+        { "key": "D", "text": "Usar AWS Application Migration Service para replicar el servidor Oracle completo a EC2 y luego cambiar el motor a PostgreSQL en caliente." }
+      ],
+      "correct": ["A"],
+      "explanation": "Es una migración heterogénea: SCT convierte el esquema y señala el código que debe reescribirse (procedimientos y disparadores), y DMS con carga completa seguida de CDC replica los cambios mientras el origen sigue en producción, lo que reduce el corte a los minutos necesarios para cambiar la cadena de conexión. La validación de datos de DMS comprueba la coherencia fila a fila, y una tarea CDC en sentido inverso mantiene Oracle al día para permitir la vuelta atrás.",
+      "distractors": {
+        "B": "Data Pump y pg_restore no son compatibles entre sí (son formatos de motores distintos) y, aunque se exportara a un formato intermedio, cargar 8 TB con la aplicación congelada excede con mucho los 30 minutos.",
+        "C": "Una réplica de lectura de Oracle sigue siendo Oracle: promoverla no convierte nada y añade un paso innecesario antes de la migración heterogénea real.",
+        "D": "Application Migration Service hace rehost a nivel de bloque: trasladaría Oracle tal cual a EC2. No existe ningún cambio de motor 'en caliente' de Oracle a PostgreSQL."
+      },
+      "references": [
+        { "label": "Migraciones heterogéneas con DMS y SCT", "url": "https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Introduction.html" }
+      ]
+    },
+    {
+      "id": "sap-d4-002",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Snowball", "DataSync", "Transferencia masiva"],
+      "stem": "Un estudio audiovisual debe trasladar 900 TB de archivos históricos desde su NAS a S3. Dispone de un enlace a Internet de 1 Gbps compartido con la producción diaria, que no puede saturarse. Además, cada día se generan 2 TB nuevos que deben seguir copiándose a S3 de forma continua una vez completada la migración inicial.\n\n¿Qué combinación es la correcta?",
+      "options": [
+        { "key": "A", "text": "Migrar el histórico con varios dispositivos AWS Snowball Edge Storage Optimized y, para el incremento diario, desplegar AWS DataSync con limitación de ancho de banda hacia S3." },
+        { "key": "B", "text": "Copiar todo con AWS DataSync aprovechando la compresión y la verificación incremental, programándolo por la noche." },
+        { "key": "C", "text": "Usar S3 Transfer Acceleration con la CLI y cargas multiparte en paralelo para el histórico y el incremento." },
+        { "key": "D", "text": "Instalar un AWS Storage Gateway en modo volumen almacenado y dejar que suba el histórico en segundo plano." }
+      ],
+      "correct": ["A"],
+      "explanation": "Con 1 Gbps compartido, 900 TB tardarían meses incluso usando el enlace al completo, así que el histórico debe viajar en dispositivos físicos: Snowball Edge Storage Optimized permite paralelizar varios dispositivos y es el camino previsto para petabytes. Para el flujo continuo de 2 TB diarios, DataSync automatiza la copia incremental, verifica la integridad y permite limitar el ancho de banda para no afectar a la producción.",
+      "distractors": {
+        "B": "DataSync es excelente para el incremento, pero no cambia la física del enlace: 900 TB a 1 Gbps (y sin poder saturarlo) son muchos meses de transferencia.",
+        "C": "Transfer Acceleration mejora la latencia de las cargas de larga distancia pero está acotado por el ancho de banda de salida del cliente, tiene coste adicional por GB y saturaría el enlace compartido.",
+        "D": "Storage Gateway en modo volumen almacenado presenta volúmenes iSCSI, no es un mecanismo de migración masiva de ficheros a S3 y la subida seguiría pasando por el mismo enlace."
+      },
+      "references": [
+        { "label": "AWS Snowball Edge", "url": "https://docs.aws.amazon.com/snowball/latest/developer-guide/whatisedge.html" },
+        { "label": "AWS DataSync", "url": "https://docs.aws.amazon.com/datasync/latest/userguide/what-is-datasync.html" }
+      ]
+    },
+    {
+      "id": "sap-d4-003",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Application Migration Service", "Rehost", "Corte"],
+      "stem": "Una empresa debe trasladar 300 servidores VMware (Windows y Linux) a AWS en cuatro meses, sin reescribir aplicaciones y con un corte por aplicación inferior a una hora. El equipo quiere poder hacer pruebas no disruptivas antes de cada corte.",
+      "options": [
+        { "key": "A", "text": "Usar AWS Application Migration Service (MGN) con replicación continua a nivel de bloque, lanzando instancias de prueba en una subred aislada antes del corte final de cada grupo de aplicaciones." },
+        { "key": "B", "text": "Exportar las máquinas virtuales a OVA y usar VM Import/Export para crear AMI de cada servidor." },
+        { "key": "C", "text": "Reconstruir cada servidor con EC2 Image Builder y reinstalar las aplicaciones con documentos de Systems Manager." },
+        { "key": "D", "text": "Desplegar AWS Elastic Disaster Recovery y promover la región de recuperación como destino definitivo." }
+      ],
+      "correct": ["A"],
+      "explanation": "MGN es el servicio recomendado para rehost a gran escala: instala un agente de replicación, copia los bloques de forma continua mientras el servidor origen sigue en producción y permite lanzar instancias de prueba cuantas veces se quiera sin afectar al origen ni detener la replicación. El corte se reduce a apagar el origen y lanzar la instancia de corte, que cabe sobradamente en una hora por aplicación.",
+      "distractors": {
+        "B": "VM Import/Export funciona por importaciones puntuales de imágenes: no replica cambios, así que entre la exportación y el corte se acumula deriva de datos, y repetir el proceso para 300 servidores es inviable en cuatro meses.",
+        "C": "Reconstruir y reinstalar es un replatform/refactor encubierto: multiplica el trabajo, introduce riesgo de diferencias de configuración y contradice el requisito de no tocar las aplicaciones.",
+        "D": "DRS replica igual que MGN y técnicamente podría servir, pero está diseñado y facturado para recuperación ante desastres continua, no para una migración única; AWS recomienda MGN para migrar, con las herramientas de corte y seguimiento de olas."
+      },
+      "references": [
+        { "label": "AWS Application Migration Service", "url": "https://docs.aws.amazon.com/mgn/latest/ug/what-is-application-migration-service.html" }
+      ]
+    },
+    {
+      "id": "sap-d4-004",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Modernización", "Strangler fig", "API Gateway"],
+      "stem": "Un monolito Java sobre servidores propios debe modernizarse hacia microservicios, pero el negocio no acepta un reemplazo de golpe ni congelar las nuevas funcionalidades. Se busca extraer funcionalidad de forma incremental y poder revertir cada paso.",
+      "options": [
+        { "key": "A", "text": "Aplicar el patrón strangler fig: colocar Amazon API Gateway (o un ALB con reglas de enrutamiento por ruta) delante del monolito y redirigir progresivamente rutas concretas hacia nuevos servicios en contenedores, manteniendo el resto en el monolito." },
+        { "key": "B", "text": "Reescribir el monolito completo como funciones Lambda y desplegarlo en un único corte cuando esté terminado." },
+        { "key": "C", "text": "Migrar el monolito tal cual a EC2 y dividir la base de datos en esquemas separados como primer paso." },
+        { "key": "D", "text": "Contenerizar el monolito en una única imagen y replicarla en varias tareas de ECS para simular microservicios." }
+      ],
+      "correct": ["A"],
+      "explanation": "El patrón strangler fig es la respuesta canónica a una modernización incremental: una fachada de enrutamiento (API Gateway o ALB con reglas por ruta y ponderación) permite desviar una funcionalidad cada vez hacia un servicio nuevo, convivir con el monolito durante la transición y revertir una ruta concreta si surge un problema, sin congelar el desarrollo del resto.",
+      "distractors": {
+        "B": "Un 'big bang' es exactamente lo que el negocio rechaza: implica congelar funcionalidad durante la reescritura y asumir un riesgo enorme en un único corte.",
+        "C": "Mover el monolito a EC2 es un rehost legítimo como primer paso de migración, pero dividir la base de datos antes de separar los servicios suele romper transacciones y no entrega ningún valor incremental de modernización.",
+        "D": "Replicar la misma imagen no crea microservicios: se obtiene un monolito distribuido con todas sus dependencias intactas y ninguna frontera de dominio."
+      },
+      "references": [
+        { "label": "Patrón strangler fig en AWS", "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/modernization-aspnet-web-services/strangler-fig.html" }
+      ]
+    },
+    {
+      "id": "sap-d4-005",
+      "type": "multiple",
+      "difficulty": "media",
+      "topics": ["Evaluación de migración", "Application Discovery Service", "Migration Hub"],
+      "stem": "Antes de migrar, la dirección pide un inventario fiable del centro de datos (dependencias entre servidores, utilización real y propuesta de dimensionamiento en AWS) y un seguimiento del progreso por aplicación durante la migración.\n\n¿Qué dos servicios conviene emplear? (Elige DOS)",
+      "options": [
+        { "key": "A", "text": "AWS Application Discovery Service, con el recopilador sin agente para el inventario de VMware y agentes donde se necesiten dependencias de red y métricas de proceso." },
+        { "key": "B", "text": "AWS Migration Hub, para agrupar servidores en aplicaciones y seguir el estado de cada ola de migración en un panel único." },
+        { "key": "C", "text": "AWS Config, para registrar la configuración de los servidores del centro de datos." },
+        { "key": "D", "text": "Amazon Inspector, para evaluar las vulnerabilidades de los servidores antes de moverlos." },
+        { "key": "E", "text": "AWS Trusted Advisor, para dimensionar las instancias de destino a partir de las recomendaciones de coste." }
+      ],
+      "correct": ["A", "B"],
+      "explanation": "Application Discovery Service es la herramienta de descubrimiento: el recopilador sin agente inventaría entornos VMware y los agentes añaden utilización detallada, procesos en ejecución y conexiones de red, con las que se construye el mapa de dependencias y las recomendaciones de tipo de instancia. Migration Hub consolida esos datos, permite agrupar servidores en aplicaciones y muestra el progreso de MGN y DMS en un único panel, que es lo que pide la dirección para el seguimiento.",
+      "distractors": {
+        "C": "AWS Config solo evalúa recursos de AWS (y, con paquetes de configuración, algunos recursos híbridos gestionados por SSM): no inventaría un centro de datos VMware ni descubre dependencias.",
+        "D": "Inspector analiza vulnerabilidades de cargas ya en AWS; aporta valor de seguridad, pero no inventario, dependencias ni dimensionamiento.",
+        "E": "Trusted Advisor revisa cuentas de AWS existentes; no puede recomendar tamaños para servidores que todavía están on-premises."
+      },
+      "references": [
+        { "label": "AWS Application Discovery Service", "url": "https://docs.aws.amazon.com/application-discovery/latest/userguide/what-is-appdiscovery.html" }
+      ]
+    },
+    {
+      "id": "sap-d4-006",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Storage Gateway", "Híbrido", "Archivos"],
+      "stem": "Durante una migración por fases, una aplicación on-premises debe seguir accediendo por SMB a un repositorio de documentos cuyo volumen crece sin parar, mientras los nuevos componentes ya desplegados en AWS leen esos mismos documentos directamente desde S3. Se requiere caché local para los ficheros de uso reciente y un único origen de verdad.",
+      "options": [
+        { "key": "A", "text": "Desplegar AWS Storage Gateway en modo Amazon S3 File Gateway, exponiendo el recurso compartido SMB on-premises y almacenando los ficheros como objetos nativos en S3." },
+        { "key": "B", "text": "Desplegar Storage Gateway en modo Tape Gateway y montarlo como unidad de red en los servidores." },
+        { "key": "C", "text": "Replicar los ficheros con DataSync cada hora hacia S3 y mantener el NAS como origen de verdad." },
+        { "key": "D", "text": "Crear un sistema de archivos Amazon FSx for Windows File Server y conectarlo por Direct Connect, sincronizándolo con S3 mediante una Lambda programada." }
+      ],
+      "correct": ["A"],
+      "explanation": "S3 File Gateway presenta un recurso compartido SMB o NFS en las instalaciones del cliente y guarda cada fichero como un objeto nativo en S3, manteniendo una caché local de los datos de acceso reciente. Así la aplicación heredada sigue hablando SMB, los componentes nuevos leen los mismos objetos directamente desde S3 y existe un único origen de verdad sin procesos de sincronización.",
+      "distractors": {
+        "B": "Tape Gateway emula una biblioteca de cintas virtuales para software de copia de seguridad: no se monta como unidad de red ni da acceso a ficheros individuales.",
+        "C": "DataSync copia, no comparte: habría dos copias desincronizándose hasta una hora y el NAS seguiría siendo el origen de verdad, lo que contradice que los componentes en AWS trabajen sobre los mismos documentos.",
+        "D": "FSx for Windows ofrece SMB gestionado, pero vive en AWS (la aplicación local accedería con la latencia del enlace, sin caché local) y su contenido no es accesible como objetos de S3; sincronizar con Lambda vuelve a crear dos orígenes de verdad."
+      },
+      "references": [
+        { "label": "Amazon S3 File Gateway", "url": "https://docs.aws.amazon.com/filegateway/latest/files3/what-is-file-s3.html" }
+      ]
+    },
+    {
+      "id": "sap-d4-007",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Contenedores", "ECS", "EKS", "Fargate"],
+      "stem": "Un equipo pequeño sin experiencia en Kubernetes debe modernizar seis aplicaciones web stateless empaquetadas en contenedores Docker. Prioriza minimizar la gestión de infraestructura y el tiempo de puesta en marcha, y no necesita portabilidad entre nubes ni el ecosistema de Kubernetes.",
+      "options": [
+        { "key": "A", "text": "Desplegar los contenedores en Amazon ECS con el tipo de lanzamiento AWS Fargate, detrás de un Application Load Balancer y con escalado de servicio automático." },
+        { "key": "B", "text": "Crear un clúster de Amazon EKS con grupos de nodos gestionados y Karpenter para el escalado." },
+        { "key": "C", "text": "Ejecutar los contenedores en instancias EC2 con Docker Compose y un grupo de Auto Scaling." },
+        { "key": "D", "text": "Reescribir las aplicaciones como funciones Lambda con imágenes de contenedor." }
+      ],
+      "correct": ["A"],
+      "explanation": "ECS con Fargate elimina la gestión de servidores, nodos, parches y escalado del plano de datos, y su curva de aprendizaje es la más corta para un equipo sin experiencia en Kubernetes. Para aplicaciones web stateless detrás de un ALB, con escalado automático de servicio, cubre el requisito con el mínimo esfuerzo operativo y sin coste de plano de control.",
+      "distractors": {
+        "B": "EKS aporta el ecosistema de Kubernetes y portabilidad, que el enunciado descarta explícitamente, a cambio de una complejidad operativa (actualizaciones de versión, complementos, RBAC) y un coste de plano de control que este equipo no necesita asumir.",
+        "C": "Docker Compose sobre EC2 deja al equipo gestionando sistemas operativos, parches, despliegues y recuperación ante fallos: es el máximo esfuerzo operativo de las cuatro opciones.",
+        "D": "Reescribir seis aplicaciones web para el modelo de Lambda es un refactor completo, contradice 'minimizar el tiempo de puesta en marcha' y encaja mal con servidores web de larga ejecución."
+      },
+      "references": [
+        { "label": "Tipos de lanzamiento de Amazon ECS", "url": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/launch_types.html" }
+      ]
+    },
+    {
+      "id": "sap-d4-008",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Migración de datos", "Consistencia", "Corte mínimo"],
+      "stem": "Una aplicación de comercio electrónico con una base de datos MySQL de 2 TB on-premises debe migrar a Amazon Aurora MySQL con un corte máximo de 5 minutos. El equipo ya tiene Direct Connect y quiere minimizar el riesgo de pérdida de transacciones.",
+      "options": [
+        { "key": "A", "text": "Realizar una copia física con Percona XtraBackup a S3, restaurarla en un clúster Aurora MySQL y después configurar replicación binlog nativa desde el origen hasta el momento del corte." },
+        { "key": "B", "text": "Hacer un mysqldump completo, importarlo en Aurora y detener la aplicación durante toda la importación." },
+        { "key": "C", "text": "Crear un clúster Aurora vacío y usar DMS únicamente en modo CDC desde el inicio de la replicación." },
+        { "key": "D", "text": "Copiar los ficheros de datos de MySQL a un volumen EBS con DataSync y adjuntarlo al clúster Aurora." }
+      ],
+      "correct": ["A"],
+      "explanation": "Para una migración homogénea de MySQL a Aurora MySQL, restaurar una copia física de Percona XtraBackup desde S3 es la vía más rápida para los 2 TB iniciales (mucho más que una importación lógica) y Aurora admite después configurar replicación binlog nativa con el servidor de origen. Cuando el retraso de replicación llega a cero, el corte consiste en detener las escrituras, esperar unos segundos y repuntar la aplicación: cabe en 5 minutos y no se pierden transacciones.",
+      "distractors": {
+        "B": "Un volcado lógico de 2 TB tarda horas en exportarse e importarse, y mantener la aplicación detenida todo ese tiempo incumple por completo la ventana de 5 minutos.",
+        "C": "DMS en modo solo CDC parte de la premisa de que el destino ya contiene los datos: sin carga completa previa (o sin una copia restaurada) el clúster quedaría incompleto.",
+        "D": "Aurora no usa volúmenes EBS adjuntables ni admite que se copien ficheros de datos de MySQL en su almacenamiento: su capa de almacenamiento es un servicio distribuido propio."
+      },
+      "references": [
+        { "label": "Migrar datos a Aurora MySQL desde S3", "url": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraMySQL.Migrating.ExtMySQL.html" }
+      ]
+    },
+    {
+      "id": "sap-d4-009",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Licencias", "Host dedicado", "Cumplimiento"],
+      "stem": "Una empresa migra servidores Windows Server y SQL Server con licencias propias adquiridas antes de octubre de 2019 que exigen un seguimiento de afinidad por socket físico y por núcleo físico para cumplir los términos del fabricante.\n\n¿Qué opción de alojamiento en EC2 es la adecuada?",
+      "options": [
+        { "key": "A", "text": "EC2 Dedicated Hosts, que dan visibilidad de sockets y núcleos físicos y afinidad de host, gestionados con AWS License Manager para el seguimiento del cumplimiento." },
+        { "key": "B", "text": "Instancias dedicadas (Dedicated Instances), que garantizan hardware no compartido con otros clientes." },
+        { "key": "C", "text": "Instancias bajo demanda con licencia incluida y Savings Plans para reducir el coste." },
+        { "key": "D", "text": "Hosts de arrendamiento compartido con el modo de CPU optimizada y menos núcleos activos." }
+      ],
+      "correct": ["A"],
+      "explanation": "Solo los Dedicated Hosts exponen el número de sockets y núcleos físicos del servidor y permiten afinidad persistente de una instancia a un host concreto, que es lo que exigen las licencias BYOL anteriores a octubre de 2019 para su cómputo por socket o por núcleo. AWS License Manager permite definir reglas de licencia y bloquear lanzamientos que las incumplan.",
+      "distractors": {
+        "B": "Las instancias dedicadas aíslan el hardware a nivel de cuenta, pero no muestran sockets ni núcleos físicos ni ofrecen afinidad con un host determinado, así que no permiten demostrar el cumplimiento por socket.",
+        "C": "La licencia incluida resuelve el cumplimiento, pero el enunciado parte de licencias ya compradas que la empresa quiere aprovechar (BYOL); pagar de nuevo por licencias no es la respuesta a un requisito de seguimiento de afinidad.",
+        "D": "El arrendamiento compartido no aporta ninguna visibilidad del hardware físico subyacente; la CPU optimizada reduce vCPU facturables, pero no satisface los términos de licencia por socket físico."
+      },
+      "references": [
+        { "label": "EC2 Dedicated Hosts y BYOL", "url": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/dedicated-hosts-overview.html" }
+      ]
+    },
+    {
+      "id": "sap-d4-010",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Modernización", "Event-driven", "EventBridge"],
+      "stem": "Tras migrar, un sistema de pedidos sigue integrando sus módulos mediante tablas intermedias y trabajos por lotes cada 15 minutos. El negocio quiere que las nuevas integraciones (facturación, fidelización, un SaaS externo y futuros consumidores) reaccionen a los eventos de pedido en segundos, sin que el equipo de pedidos tenga que modificar su código cada vez que aparece un consumidor nuevo.",
+      "options": [
+        { "key": "A", "text": "Publicar los eventos de dominio en un bus de Amazon EventBridge y que cada consumidor cree su propia regla con filtros de patrón de evento, usando destinos y DLQ por regla." },
+        { "key": "B", "text": "Exponer una API REST en el servicio de pedidos y que cada consumidor la consulte cada 30 segundos." },
+        { "key": "C", "text": "Crear una cola SQS por consumidor y hacer que el servicio de pedidos escriba en todas ellas." },
+        { "key": "D", "text": "Replicar la tabla de pedidos a cada consumidor con DMS en modo CDC continuo." }
+      ],
+      "correct": ["A"],
+      "explanation": "Un bus de eventos invierte la dependencia: el productor publica una vez y cada consumidor se suscribe con su propia regla y su propio filtro, de modo que añadir facturación, fidelización o un SaaS (EventBridge tiene destinos de API y conexiones a SaaS) no requiere tocar el servicio de pedidos. El filtrado por patrón de evento, los reintentos y la DLQ por regla aíslan además los fallos de cada consumidor.",
+      "distractors": {
+        "B": "El sondeo periódico conserva el acoplamiento temporal, añade carga constante al servicio de pedidos y no baja de la latencia del intervalo de consulta; cada consumidor nuevo multiplica las peticiones.",
+        "C": "Escribir en una cola por consumidor obliga a modificar el productor cada vez que aparece uno nuevo, que es justo lo que se quiere evitar. El patrón correcto con colas sería un tema SNS con suscripciones, y aun así EventBridge aporta filtrado enriquecido y destinos SaaS.",
+        "D": "Replicar la base de datos expone el modelo interno de pedidos a todos los consumidores y los acopla a su esquema: cualquier cambio de columna rompe integraciones. Es compartir la base de datos, no integrar por eventos."
+      },
+      "references": [
+        { "label": "Amazon EventBridge: buses de eventos", "url": "https://docs.aws.amazon.com/eventbridge/latest/userguide/eb-event-bus.html" }
+      ]
+    }
+  ]
+}

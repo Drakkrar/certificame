@@ -1,0 +1,19 @@
+{
+  "title": "AWS Certified Solutions Architect – Professional",
+  "code": "SAP-C02",
+  "provider": "AWS",
+  "accent": "#ff9900",
+  "level": "Profesional",
+  "summary": "Diseño de arquitecturas complejas en AWS: organizaciones multi-cuenta, redes híbridas, alta disponibilidad, recuperación ante desastres, optimización continua y migración y modernización de cargas de trabajo.",
+  "durationMinutes": 180,
+  "officialQuestionCount": 75,
+  "passingPercent": 75,
+  "domains": [
+    { "name": "Diseño de soluciones para complejidad organizacional", "weight": 26 },
+    { "name": "Diseño de nuevas soluciones", "weight": 29 },
+    { "name": "Mejora continua de soluciones existentes", "weight": 25 },
+    { "name": "Aceleración de migración y modernización", "weight": 20 }
+  ],
+  "officialUrl": "https://aws.amazon.com/certification/certified-solutions-architect-professional/",
+  "order": 1
+}

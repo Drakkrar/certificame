@@ -1,0 +1,145 @@
+{
+  "exam": "azure-az-305",
+  "domain": "Diseño de identidad, gobernanza y supervisión",
+  "questions": [
+    {
+      "id": "az305-001",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Microsoft Entra ID", "Acceso privilegiado"],
+      "stem": "Una organización necesita que los administradores solo tengan permisos elevados durante el tiempo que dura una tarea, con aprobación previa, justificación y registro de auditoría de cada elevación.\n\n¿Qué servicio debe incluirse en el diseño?",
+      "options": [
+        { "key": "A", "text": "Microsoft Entra Privileged Identity Management (PIM) con asignaciones aptas (eligible) y activación con aprobación." },
+        { "key": "B", "text": "Acceso condicional que exija autenticación multifactor a los roles de administrador." },
+        { "key": "C", "text": "Azure RBAC con asignaciones permanentes a grupos de seguridad dedicados." },
+        { "key": "D", "text": "Microsoft Defender for Cloud con la puntuación de seguridad activada." }
+      ],
+      "correct": ["A"],
+      "explanation": "PIM implementa el acceso con privilegios mínimos y 'justo a tiempo': los roles se asignan como aptos y el administrador los activa durante una ventana limitada, con aprobación, justificación, MFA y registro completo de cada activación.",
+      "distractors": {
+        "B": "El acceso condicional refuerza la autenticación, pero el permiso sigue siendo permanente: no limita el tiempo de elevación ni exige aprobación por tarea.",
+        "C": "Las asignaciones permanentes son precisamente el problema que se quiere eliminar: el privilegio existe las 24 horas aunque no se use.",
+        "D": "Defender for Cloud evalúa la postura de seguridad y recomienda mejoras, pero no gestiona la elevación temporal de privilegios."
+      },
+      "references": [
+        { "label": "Microsoft Entra Privileged Identity Management", "url": "https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-configure" }
+      ]
+    },
+    {
+      "id": "az305-002",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Azure Policy", "Gobernanza"],
+      "stem": "Se requiere impedir la creación de recursos fuera de las regiones de la Unión Europea en todas las suscripciones de un grupo de administración, sin depender de que cada equipo lo configure.",
+      "options": [
+        { "key": "A", "text": "Asignar una iniciativa de Azure Policy con el efecto Deny sobre las ubicaciones permitidas en el grupo de administración." },
+        { "key": "B", "text": "Quitar el rol Colaborador a los equipos y centralizar los despliegues en un único equipo de plataforma." },
+        { "key": "C", "text": "Crear bloqueos de solo lectura (ReadOnly) en cada grupo de recursos." },
+        { "key": "D", "text": "Configurar alertas de Azure Monitor sobre los eventos de creación de recursos en regiones no permitidas." }
+      ],
+      "correct": ["A"],
+      "explanation": "Azure Policy con el efecto Deny es el control preventivo nativo: asignado a un grupo de administración se hereda por todas las suscripciones actuales y futuras y bloquea el despliegue antes de que el recurso exista.",
+      "distractors": {
+        "B": "Centralizar los despliegues crea un cuello de botella organizativo y no es un control técnico: un error humano del equipo de plataforma seguiría siendo posible.",
+        "C": "Los bloqueos impiden modificar o borrar recursos existentes; no restringen la región en la que se crean.",
+        "D": "Las alertas son detectivas: el recurso ya se habría creado en una región no permitida."
+      },
+      "references": [
+        { "label": "Efectos de Azure Policy", "url": "https://learn.microsoft.com/azure/governance/policy/concepts/effects" }
+      ]
+    },
+    {
+      "id": "az305-003",
+      "type": "single",
+      "difficulty": "alta",
+      "topics": ["Azure SQL", "Continuidad de negocio"],
+      "stem": "Una aplicación usa Azure SQL Database y necesita conmutación por error automática a una región secundaria con un punto de conexión de escritura estable para la aplicación y un RPO de segundos.",
+      "options": [
+        { "key": "A", "text": "Configurar un grupo de conmutación por error automática (auto-failover group) con la réplica geográfica en la región emparejada y usar su listener de lectura y escritura." },
+        { "key": "B", "text": "Configurar una réplica geográfica activa y cambiar la cadena de conexión manualmente durante el incidente." },
+        { "key": "C", "text": "Habilitar la redundancia de zona dentro de la misma región." },
+        { "key": "D", "text": "Programar copias de seguridad con redundancia geográfica y restaurarlas en la región secundaria cuando sea necesario." }
+      ],
+      "correct": ["A"],
+      "explanation": "Los grupos de conmutación por error automática añaden a la réplica geográfica una directiva de failover automática y unos puntos de conexión de lectura y escritura que no cambian, de modo que la aplicación conserva su cadena de conexión tras la conmutación. La replicación es asíncrona con un RPO típico de segundos.",
+      "distractors": {
+        "B": "La réplica geográfica activa sola exige intervención manual y cambiar la cadena de conexión: no cumple el requisito de conmutación automática ni de punto de conexión estable.",
+        "C": "La redundancia de zona protege frente al fallo de una zona, no de una región completa.",
+        "D": "La restauración geográfica tiene un RPO de hasta una hora y un RTO de horas: muy lejos de los segundos exigidos."
+      },
+      "references": [
+        { "label": "Grupos de conmutación por error de Azure SQL", "url": "https://learn.microsoft.com/azure/azure-sql/database/failover-group-sql-db" }
+      ]
+    },
+    {
+      "id": "az305-004",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Azure Storage", "Niveles de acceso"],
+      "stem": "Un archivo de documentos legales de 60 TB debe conservarse siete años. Se consulta menos de una vez al año y se acepta esperar varias horas para recuperarlo. El coste de almacenamiento debe ser el mínimo posible.",
+      "options": [
+        { "key": "A", "text": "Blob Storage en el nivel de acceso de archivo (Archive) con una directiva de administración de ciclo de vida y almacenamiento inmutable basado en directivas de retención temporal." },
+        { "key": "B", "text": "Blob Storage en el nivel esporádico (Cool) con redundancia local." },
+        { "key": "C", "text": "Azure Files en el nivel premium con instantáneas diarias." },
+        { "key": "D", "text": "Azure NetApp Files en el nivel estándar con políticas de snapshot." }
+      ],
+      "correct": ["A"],
+      "explanation": "El nivel Archive es el más barato por GB y acepta una rehidratación de horas, que el enunciado tolera. Las directivas de ciclo de vida automatizan el paso al nivel de archivo y el almacenamiento inmutable con retención temporal garantiza la conservación de los siete años frente a borrados.",
+      "distractors": {
+        "B": "El nivel Cool cuesta varias veces más por GB que Archive y está pensado para datos consultados al menos mensualmente; su mínimo de permanencia es de 30 días, no de años.",
+        "C": "Azure Files premium es almacenamiento de alto rendimiento para recursos compartidos activos: el coste por GB es órdenes de magnitud superior al necesario para un archivo frío.",
+        "D": "Azure NetApp Files está orientado a cargas empresariales con requisitos de latencia y protocolo exigentes; es la opción más cara para un archivo que se consulta una vez al año."
+      },
+      "references": [
+        { "label": "Niveles de acceso de Azure Blob Storage", "url": "https://learn.microsoft.com/azure/storage/blobs/access-tiers-overview" }
+      ]
+    },
+    {
+      "id": "az305-005",
+      "type": "multiple",
+      "difficulty": "alta",
+      "topics": ["Redes", "Private Link", "Seguridad"],
+      "stem": "Una aplicación en una red virtual debe acceder a una cuenta de almacenamiento y a una instancia de Azure Key Vault sin exponer ninguno de los dos a Internet, y la resolución de nombres debe funcionar también desde la red local conectada por ExpressRoute.\n\n¿Qué dos elementos debe incluir el diseño? (Elige DOS)",
+      "options": [
+        { "key": "A", "text": "Puntos de conexión privados (Private Endpoint) para la cuenta de almacenamiento y para Key Vault, con el acceso a la red pública deshabilitado." },
+        { "key": "B", "text": "Zonas DNS privadas de Azure vinculadas a la red virtual, con resolución desde la red local mediante un reenviador DNS o el solucionador privado de DNS de Azure." },
+        { "key": "C", "text": "Puntos de conexión de servicio (Service Endpoint) con reglas de red que permitan solo la subred de la aplicación." },
+        { "key": "D", "text": "Un firewall de aplicaciones web (WAF) en Azure Application Gateway delante de los servicios." },
+        { "key": "E", "text": "Una puerta de enlace NAT para que el tráfico de salida use una IP pública fija permitida en el firewall del almacenamiento." }
+      ],
+      "correct": ["A", "B"],
+      "explanation": "Los puntos de conexión privados asignan una IP de la propia red virtual a cada servicio PaaS y permiten deshabilitar por completo el acceso público. Para que el nombre público del servicio resuelva a esa IP privada hacen falta las zonas DNS privadas vinculadas a la red virtual, y para que la red local resuelva igual se necesita un reenviador o el solucionador privado de DNS de Azure accesible por ExpressRoute.",
+      "distractors": {
+        "C": "Los puntos de conexión de servicio mantienen el acceso por el punto de conexión público del servicio (solo restringen el origen) y no son alcanzables desde la red local a través de ExpressRoute.",
+        "D": "Un WAF protege aplicaciones web publicadas; no es el mecanismo para acceder de forma privada a servicios PaaS.",
+        "E": "Una IP pública permitida sigue siendo acceso por Internet al punto de conexión público, que es justo lo que se quiere eliminar."
+      },
+      "references": [
+        { "label": "Azure Private Link y DNS", "url": "https://learn.microsoft.com/azure/private-link/private-endpoint-dns" }
+      ]
+    },
+    {
+      "id": "az305-006",
+      "type": "single",
+      "difficulty": "media",
+      "topics": ["Contenedores", "AKS", "Selección de cómputo"],
+      "stem": "Un equipo necesita ejecutar trabajos por lotes en contenedores que se lanzan varias veces al día, duran unos minutos y no requieren orquestación compleja ni escalado continuo. Quiere pagar solo por el tiempo de ejecución.",
+      "options": [
+        { "key": "A", "text": "Azure Container Apps con trabajos (jobs) o Azure Container Instances, con facturación por consumo." },
+        { "key": "B", "text": "Un clúster de Azure Kubernetes Service con un grupo de nodos del sistema siempre encendido." },
+        { "key": "C", "text": "Máquinas virtuales en un conjunto de escalado con Docker instalado." },
+        { "key": "D", "text": "Azure App Service en un plan premium con contenedores personalizados." }
+      ],
+      "correct": ["A"],
+      "explanation": "Para cargas efímeras y sin necesidad de orquestación, Container Apps (en su modalidad de trabajos) o Container Instances arrancan el contenedor bajo demanda y se facturan por segundos de ejecución, sin infraestructura permanente que mantener.",
+      "distractors": {
+        "B": "Un clúster de AKS implica nodos encendidos y facturados de forma continua, además de la gestión de versiones y complementos: demasiado para trabajos de unos minutos.",
+        "C": "Las máquinas virtuales se pagan mientras están encendidas y el equipo asume el mantenimiento del sistema operativo y del tiempo de ejecución de contenedores.",
+        "D": "App Service está pensado para aplicaciones web de larga ejecución; un plan premium se factura de forma continua aunque no haya trabajos en curso."
+      },
+      "references": [
+        { "label": "Trabajos en Azure Container Apps", "url": "https://learn.microsoft.com/azure/container-apps/jobs" }
+      ]
+    }
+  ]
+}

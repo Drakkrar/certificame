@@ -9,7 +9,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "validar": "node scripts/validar-bancos.mjs"
   },
   "dependencies": {
     "astro": "^7.5.1"

@@ -1,0 +1,275 @@
+{
+  "exam": "aws-aif-c01",
+  "domain": "Fundamentos de IA generativa",
+  "questions": [
+    {
+      "id": "aif-001",
+      "type": "single",
+      "difficulty": "baja",
+      "domain": "Aplicaciones de modelos fundacionales",
+      "topics": [
+        "RAG",
+        "Bedrock Knowledge Bases"
+      ],
+      "stem": "Una empresa quiere que un asistente responda preguntas sobre sus manuales internos, que cambian cada semana, citando el documento de origen y sin que la información salga de sus propios almacenes de datos.\n\n¿Qué enfoque es el más adecuado?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Generación aumentada por recuperación (RAG) con una base de conocimiento de Amazon Bedrock sobre los documentos indexados en un almacén vectorial."
+        },
+        {
+          "key": "B",
+          "text": "Ajuste fino (fine-tuning) semanal de un modelo fundacional con el contenido de los manuales."
+        },
+        {
+          "key": "C",
+          "text": "Preentrenamiento continuo de un modelo propio desde cero con el corpus de la empresa."
+        },
+        {
+          "key": "D",
+          "text": "Incluir los manuales completos en el prompt del sistema en cada petición."
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "RAG recupera los fragmentos relevantes en el momento de la consulta y los pasa al modelo como contexto, así que basta con reindexar los documentos cuando cambian, se pueden devolver las citas del origen y los datos permanecen en el almacén de la empresa. Es el patrón estándar para conocimiento propio y cambiante.",
+      "distractors": {
+        "B": "El ajuste fino enseña estilo y formato, no es una forma fiable de incorporar hechos actualizables: reentrenar cada semana es caro, lento y no permite citar la fuente.",
+        "C": "Preentrenar un modelo desde cero cuesta millones y meses; es desproporcionado para responder sobre manuales internos.",
+        "D": "Meter manuales completos en cada prompt choca con la ventana de contexto, dispara el coste por token y degrada la precisión al diluir la información relevante."
+      },
+      "references": [
+        {
+          "label": "Bases de conocimiento de Amazon Bedrock",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html"
+        }
+      ]
+    },
+    {
+      "id": "aif-002",
+      "type": "single",
+      "difficulty": "media",
+      "domain": "Aplicaciones de modelos fundacionales",
+      "topics": [
+        "Temperatura",
+        "Parámetros de inferencia"
+      ],
+      "stem": "Un equipo necesita que un modelo de lenguaje genere respuestas lo más deterministas y consistentes posible para extraer campos de facturas.\n\n¿Qué ajuste de los parámetros de inferencia es el correcto?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Fijar una temperatura muy baja (cercana a 0) y un top-p bajo."
+        },
+        {
+          "key": "B",
+          "text": "Subir la temperatura a 1 para que el modelo explore más alternativas."
+        },
+        {
+          "key": "C",
+          "text": "Aumentar el número máximo de tokens de salida."
+        },
+        {
+          "key": "D",
+          "text": "Aplicar una penalización por repetición alta."
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "La temperatura controla la aleatoriedad del muestreo: valores cercanos a cero hacen que el modelo elija casi siempre el token más probable, lo que maximiza la consistencia. Reducir top-p limita además el conjunto de tokens candidatos, reforzando el determinismo que exige una extracción estructurada.",
+      "distractors": {
+        "B": "Una temperatura alta aumenta la creatividad y la variabilidad, justo lo contrario de lo que necesita una extracción de campos.",
+        "C": "El máximo de tokens limita la longitud de la respuesta; no influye en lo determinista que sea.",
+        "D": "La penalización por repetición evita bucles y texto repetido, pero no mejora la consistencia entre ejecuciones; con datos estructurados incluso puede impedir repetir valores legítimos."
+      },
+      "references": [
+        {
+          "label": "Parámetros de inferencia en Amazon Bedrock",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/inference-parameters.html"
+        }
+      ]
+    },
+    {
+      "id": "aif-003",
+      "type": "single",
+      "difficulty": "media",
+      "domain": "IA responsable",
+      "topics": [
+        "IA responsable",
+        "Guardrails"
+      ],
+      "stem": "Antes de publicar un asistente de atención al cliente, el área de cumplimiento exige bloquear temas prohibidos, filtrar contenido dañino y evitar que el asistente revele datos personales presentes en las respuestas.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Configurar Guardrails for Amazon Bedrock con temas denegados, filtros de contenido y detección y enmascaramiento de información de identificación personal."
+        },
+        {
+          "key": "B",
+          "text": "Añadir al prompt del sistema una instrucción que prohíba hablar de esos temas."
+        },
+        {
+          "key": "C",
+          "text": "Elegir un modelo fundacional más pequeño, que generará menos contenido problemático."
+        },
+        {
+          "key": "D",
+          "text": "Revisar manualmente una muestra de las conversaciones cada semana."
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "Guardrails aplica políticas configurables de forma independiente al modelo y al prompt: temas denegados, filtros de contenido dañino por categoría e intensidad, filtros de palabras y detección de PII con enmascaramiento o bloqueo. Se evalúan tanto la entrada como la salida, de modo que la protección no depende de que el modelo obedezca una instrucción.",
+      "distractors": {
+        "B": "Las instrucciones del prompt se pueden eludir con inyección de prompts y no ofrecen garantías ni auditoría: son una medida complementaria, no un control de cumplimiento.",
+        "C": "El tamaño del modelo no determina la seguridad del contenido; un modelo pequeño puede generar igualmente respuestas dañinas o revelar datos personales.",
+        "D": "La revisión posterior de una muestra detecta problemas después de que hayan llegado al cliente: no los impide."
+      },
+      "references": [
+        {
+          "label": "Guardrails for Amazon Bedrock",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html"
+        }
+      ]
+    },
+    {
+      "id": "aif-004",
+      "type": "single",
+      "difficulty": "baja",
+      "domain": "Fundamentos de IA y ML",
+      "topics": [
+        "Tipos de aprendizaje"
+      ],
+      "stem": "Un equipo dispone de 50.000 transacciones etiquetadas como fraudulentas o legítimas y quiere predecir la etiqueta de las transacciones nuevas.\n\n¿Qué tipo de aprendizaje automático corresponde?",
+      "options": [
+        {
+          "key": "A",
+          "text": "Aprendizaje supervisado con un modelo de clasificación binaria."
+        },
+        {
+          "key": "B",
+          "text": "Aprendizaje no supervisado con agrupamiento (clustering)."
+        },
+        {
+          "key": "C",
+          "text": "Aprendizaje por refuerzo con una función de recompensa."
+        },
+        {
+          "key": "D",
+          "text": "Aprendizaje supervisado con un modelo de regresión."
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "Hay datos etiquetados y la salida es una de dos categorías: es un problema de clasificación binaria resuelto con aprendizaje supervisado.",
+      "distractors": {
+        "B": "El agrupamiento se usa cuando no hay etiquetas y se busca estructura en los datos; aquí desaprovecharía las 50.000 etiquetas disponibles.",
+        "C": "El aprendizaje por refuerzo aprende de la interacción con un entorno mediante recompensas, no de un conjunto de ejemplos etiquetados.",
+        "D": "La regresión predice valores numéricos continuos (por ejemplo, el importe de la transacción), no una etiqueta de dos clases."
+      },
+      "references": [
+        {
+          "label": "Tipos de aprendizaje automático",
+          "url": "https://docs.aws.amazon.com/machine-learning/latest/dg/types-of-ml-models.html"
+        }
+      ]
+    },
+    {
+      "id": "aif-005",
+      "type": "multiple",
+      "difficulty": "media",
+      "domain": "Seguridad, cumplimiento y gobernanza",
+      "topics": [
+        "Seguridad",
+        "Bedrock",
+        "Privacidad"
+      ],
+      "stem": "El responsable de seguridad pregunta cómo se protegen los datos que la empresa envía a un modelo fundacional en Amazon Bedrock y quién puede invocarlo.\n\n¿Qué dos afirmaciones son correctas? (Elige DOS)",
+      "options": [
+        {
+          "key": "A",
+          "text": "Las peticiones y respuestas no se usan para entrenar los modelos fundacionales base ni se comparten con los proveedores de modelos."
+        },
+        {
+          "key": "B",
+          "text": "El acceso a los modelos se controla con políticas de IAM sobre las acciones de Bedrock, y se puede invocar el servicio de forma privada mediante endpoints de VPC con AWS PrivateLink."
+        },
+        {
+          "key": "C",
+          "text": "Los datos enviados se almacenan de forma predeterminada en un bucket de S3 público para permitir la auditoría."
+        },
+        {
+          "key": "D",
+          "text": "Para restringir el acceso hay que crear usuarios IAM con claves de acceso de larga duración por aplicación."
+        },
+        {
+          "key": "E",
+          "text": "Los modelos personalizados se comparten automáticamente con el resto de clientes de la región."
+        }
+      ],
+      "correct": [
+        "A",
+        "B"
+      ],
+      "explanation": "Bedrock no utiliza las entradas ni las salidas de los clientes para entrenar los modelos base ni las comparte con los proveedores de modelos, y el cifrado protege los datos en tránsito y en reposo. El acceso se gobierna con IAM (acciones como bedrock:InvokeModel, condicionables por modelo) y el servicio puede invocarse desde una VPC a través de endpoints de interfaz con PrivateLink, sin pasar por Internet.",
+      "distractors": {
+        "C": "No existe tal almacenamiento público: el registro de invocaciones es opcional y se entrega a destinos de la propia cuenta, como CloudWatch Logs o un bucket privado de S3.",
+        "D": "Las claves de acceso de larga duración son justo lo que se debe evitar: lo recomendado son roles de IAM con credenciales temporales.",
+        "E": "Los modelos personalizados son privados de la cuenta y se cifran con claves del cliente; no se comparten con nadie."
+      },
+      "references": [
+        {
+          "label": "Protección de datos en Amazon Bedrock",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/data-protection.html"
+        }
+      ]
+    },
+    {
+      "id": "aif-006",
+      "type": "single",
+      "difficulty": "media",
+      "domain": "Fundamentos de IA generativa",
+      "topics": [
+        "Evaluación de modelos",
+        "Métricas"
+      ],
+      "stem": "Un equipo compara dos modelos fundacionales para resumir expedientes y necesita decidir cuál genera resúmenes de mayor calidad, combinando métricas automáticas y valoración humana.",
+      "options": [
+        {
+          "key": "A",
+          "text": "Usar la evaluación de modelos de Amazon Bedrock, que permite trabajos automáticos con métricas y conjuntos de datos propios, y trabajos con revisores humanos."
+        },
+        {
+          "key": "B",
+          "text": "Comparar el número de parámetros de cada modelo y elegir el mayor."
+        },
+        {
+          "key": "C",
+          "text": "Medir la latencia media de inferencia de ambos modelos."
+        },
+        {
+          "key": "D",
+          "text": "Elegir el modelo con el menor coste por cada mil tokens."
+        }
+      ],
+      "correct": [
+        "A"
+      ],
+      "explanation": "La evaluación de modelos de Bedrock está pensada exactamente para esta decisión: permite lanzar trabajos automáticos con conjuntos de datos propios y métricas de calidad para tareas como el resumen, y también trabajos de evaluación con revisores humanos cuando el juicio subjetivo importa.",
+      "distractors": {
+        "B": "El número de parámetros no predice la calidad en una tarea concreta: modelos menores y bien ajustados superan a menudo a otros mayores.",
+        "C": "La latencia es un criterio operativo legítimo, pero no mide la calidad del resumen.",
+        "D": "El coste por token es un factor de decisión, no una medida de calidad; elegir solo por precio puede dar resúmenes inservibles."
+      },
+      "references": [
+        {
+          "label": "Evaluación de modelos en Amazon Bedrock",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-evaluation.html"
+        }
+      ]
+    }
+  ]
+}
