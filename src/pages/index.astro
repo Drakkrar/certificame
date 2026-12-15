@@ -5,7 +5,12 @@ import { getExams } from '../lib/exams';
 const exams = await getExams();
 ---
 
-<Layout title="Certifícame">
+<Layout
+  title="Certifícame"
+  shortcuts={[
+    { keys: [`1…${Math.min(exams.length, 9)}`], label: 'Abrir el examen de ese número en la lista' },
+  ]}
+>
   <header style="margin-bottom:2.25rem;max-width:62ch">
     <h1 style="margin-bottom:0.5rem">Exámenes de simulación</h1>
     <p class="muted" style="margin:0">
@@ -16,12 +21,18 @@ const exams = await getExams();
 
   <div class="exam-grid">
     {
-      exams.map((entry) => (
-        <a class="card exam-card" href={`/examenes/${entry.id}`} style={`--card-accent: ${entry.data.accent}`}>
+      exams.map((entry, index) => (
+        <a
+          class="card exam-card"
+          href={`/examenes/${entry.id}`}
+          style={`--card-accent: ${entry.data.accent}`}
+          data-hotkey={index < 9 ? String(index + 1) : undefined}
+        >
           <div class="meta-row">
             <span class="chip">{entry.data.provider}</span>
             <span class="chip chip--accent" style={`--accent: ${entry.data.accent}`}>{entry.data.code}</span>
             <span class="chip">{entry.data.level}</span>
+            {index < 9 && <kbd class="card-key" aria-hidden="true">{index + 1}</kbd>}
           </div>
           <h3>{entry.data.title}</h3>
           <p class="summary">{entry.data.summary}</p>

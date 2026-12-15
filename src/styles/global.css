@@ -186,7 +186,8 @@ a:hover { text-decoration: underline; }
 
 .site-nav {
   display: flex;
-  gap: 1.25rem;
+  align-items: center;
+  gap: 1rem;
   font-size: 0.9rem;
   color: var(--text-soft);
 }
@@ -708,7 +709,7 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
   text-decoration: none;
 }
 
-.theme-toggle {
+.icon-btn {
   display: grid;
   place-items: center;
   width: 34px;
@@ -721,7 +722,7 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
   cursor: pointer;
 }
 
-.theme-toggle:hover { color: var(--text); border-color: var(--border-strong); }
+.icon-btn:hover { color: var(--text); border-color: var(--border-strong); }
 .theme-toggle .icon-dark { display: none; }
 :root[data-theme='light'] .theme-toggle .icon-dark,
 .theme-toggle .icon-light { display: block; }
@@ -730,6 +731,117 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme='dark']) .theme-toggle .icon-light { display: none; }
   :root:not([data-theme='dark']) .theme-toggle .icon-dark { display: block; }
+}
+
+/* --------------------------------- atajos de teclado */
+kbd {
+  display: inline-block;
+  min-width: 1.5em;
+  padding: 0.1em 0.42em;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  border-radius: 5px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.82em;
+  line-height: 1.5;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* Acorde a medias: "g …" esperando la segunda tecla. */
+.chord-hint {
+  position: fixed;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 90;
+  margin: 0;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--surface);
+  color: var(--accent-text);
+  box-shadow: var(--shadow);
+  font-family: var(--mono);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+}
+
+.hotkeys-dialog {
+  width: min(840px, calc(100% - 2rem));
+  max-height: min(84vh, 760px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.5rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-soft);
+  color: var(--text);
+  box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.9);
+}
+
+.hotkeys-dialog::backdrop {
+  background: rgba(4, 8, 18, 0.62);
+  backdrop-filter: blur(3px);
+}
+
+.hotkeys-head {
+  position: sticky;
+  top: -1.5rem;
+  margin: -1.5rem -1.5rem 0;
+  padding: 1.5rem 1.5rem 0.75rem;
+  background: var(--bg-soft);
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.hotkeys-head h2 { margin: 0; font-size: 1.3rem; }
+.hotkeys-head form { margin: 0; }
+
+.hotkeys-cols {
+  display: grid;
+  gap: 1.5rem 2rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  margin-top: 1.35rem;
+}
+
+.hotkeys-cols h3 {
+  margin: 0 0 0.7rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--text-dim);
+}
+
+.hotkeys-list { margin: 0; display: grid; gap: 0.5rem; }
+
+.hotkeys-list > div {
+  display: grid;
+  grid-template-columns: 5.6rem 1fr;
+  gap: 0.75rem;
+  align-items: baseline;
+}
+
+.hotkeys-list dt { display: flex; gap: 0.25rem; flex-wrap: wrap; align-items: baseline; }
+.hotkeys-list .sep { color: var(--text-dim); font-size: 0.8rem; }
+.hotkeys-list dd { margin: 0; font-size: 0.88rem; color: var(--text-soft); }
+
+/* Pista del atajo numérico en cada tarjeta del catálogo: esquina fija, y el
+   hueco reservado en la fila de etiquetas para que nunca se solapen. */
+.exam-card .meta-row { padding-inline-end: 2rem; }
+
+.exam-card .card-key {
+  position: absolute;
+  top: 1.35rem;
+  right: 1.35rem;
+  opacity: 0.75;
+}
+
+@media (max-width: 720px) {
+  .chord-hint { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -17,7 +17,19 @@ const presets = [10, 20, 30, 50].filter((n) => n <= questions.length);
 const defaultCount = presets.at(-1) ?? questions.length;
 ---
 
-<Layout title={`${exam.code} · Simulacro`} accent={exam.accent} description={exam.summary}>
+<Layout
+  title={`${exam.code} · Simulacro`}
+  accent={exam.accent}
+  description={exam.summary}
+  backHref="/"
+  shortcuts={[
+    { keys: ['1'], label: 'Modo con límite de tiempo' },
+    { keys: ['2'], label: 'Modo libre' },
+    { keys: ['n'], label: 'Elegir el número de preguntas' },
+    { keys: ['d'], label: 'Elegir el dominio' },
+    { keys: ['s'], label: 'Empezar el simulacro' },
+  ]}
+>
   <p class="small"><a href="/">← Todos los exámenes</a></p>
 
   <div class="meta-row" style="display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.75rem">
@@ -76,14 +88,14 @@ const defaultCount = presets.at(-1) ?? questions.length;
             <label>Modo</label>
             <div class="mode-options">
               <label class="mode-option">
-                <input type="radio" name="modo" value="tiempo" checked />
+                <input type="radio" name="modo" value="tiempo" data-hotkey="1" checked />
                 <span>
                   <b>Con límite de tiempo</b>
                   <span>Cronómetro proporcional al examen real. Las explicaciones se ven al finalizar.</span>
                 </span>
               </label>
               <label class="mode-option">
-                <input type="radio" name="modo" value="libre" />
+                <input type="radio" name="modo" value="libre" data-hotkey="2" />
                 <span>
                   <b>Libre</b>
                   <span>Sin reloj. Puedes comprobar cada pregunta al momento y leer la justificación.</span>
@@ -94,7 +106,7 @@ const defaultCount = presets.at(-1) ?? questions.length;
 
           <div class="field">
             <label for="n">Número de preguntas</label>
-            <select id="n" name="n">
+            <select id="n" name="n" data-hotkey="n">
               {presets.map((n) => <option value={n} selected={n === defaultCount}>{n} preguntas</option>)}
               <option value={questions.length} selected={presets.length === 0}>Todas las preguntas</option>
             </select>
@@ -102,7 +114,7 @@ const defaultCount = presets.at(-1) ?? questions.length;
 
           <div class="field">
             <label for="dominio">Dominio</label>
-            <select id="dominio" name="dominio">
+            <select id="dominio" name="dominio" data-hotkey="d">
               <option value="">Todos los dominios</option>
               {withQuestions.map((domain) => (
                 <option value={domain.name}>{domain.name}</option>
@@ -110,7 +122,9 @@ const defaultCount = presets.at(-1) ?? questions.length;
             </select>
           </div>
 
-          <button class="btn btn--primary" type="submit" style="width:100%">Empezar simulacro</button>
+          <button class="btn btn--primary" type="submit" style="width:100%" data-hotkey="s">
+            Empezar simulacro <kbd aria-hidden="true">s</kbd>
+          </button>
         </form>
       </section>
 

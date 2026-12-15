@@ -339,18 +339,18 @@ function renderQuestion() {
       ${revealed ? explanationHtml(question, selected) : ''}
 
       <div class="quiz-actions">
-        <button class="btn btn--ghost btn--sm" data-action="prev" ${attempt.current === 0 ? 'disabled' : ''}>← Anterior</button>
-        <button class="btn btn--ghost btn--sm" data-action="flag">${flagged ? 'Quitar marca' : 'Marcar para revisar'}</button>
+        <button class="btn btn--ghost btn--sm" data-action="prev" data-hotkey="p" ${attempt.current === 0 ? 'disabled' : ''}>← Anterior</button>
+        <button class="btn btn--ghost btn--sm" data-action="flag" data-hotkey="m">${flagged ? 'Quitar marca' : 'Marcar para revisar'}</button>
         ${
           attempt.mode === 'libre' && !revealed
-            ? `<button class="btn btn--sm" data-action="check" ${selected.length === 0 ? 'disabled' : ''}>Comprobar respuesta</button>`
+            ? `<button class="btn btn--sm" data-action="check" data-hotkey="v" ${selected.length === 0 ? 'disabled' : ''}>Comprobar respuesta</button>`
             : ''
         }
         <span class="spacer"></span>
         ${
           attempt.current === attempt.ids.length - 1
-            ? '<button class="btn btn--primary btn--sm" data-action="finish">Finalizar y corregir</button>'
-            : '<button class="btn btn--primary btn--sm" data-action="next">Siguiente →</button>'
+            ? '<button class="btn btn--primary btn--sm" data-action="finish" data-hotkey="x">Finalizar y corregir</button>'
+            : '<button class="btn btn--primary btn--sm" data-action="next" data-hotkey="n">Siguiente →</button>'
         }
       </div>
     </article>`;
@@ -460,8 +460,8 @@ function renderNavigator() {
         <span><i class="a"></i> Respondida</span>
         <span><i class="f"></i> Marcada para revisar</span>
       </div>
-      <button class="btn btn--primary btn--sm" data-action="finish-side">Finalizar y corregir</button>
-      <button class="btn btn--ghost btn--sm" data-action="exit">Abandonar</button>
+      <button class="btn btn--primary btn--sm" data-action="finish-side" data-hotkey="x">Finalizar y corregir</button>
+      <button class="btn btn--ghost btn--sm" data-action="exit" data-hotkey="q">Abandonar</button>
     </div>`;
 
   el.navigator.querySelectorAll<HTMLButtonElement>('.nav-dot').forEach((dot) => {
@@ -585,9 +585,9 @@ function renderResults(byTimeout = false) {
     <section style="margin-top:1.5rem">
       <div class="filters" style="margin-bottom:1rem">
         <h2 style="font-size:1.1rem;margin:0;flex:1">Revisión razonada</h2>
-        <button class="btn btn--sm" data-filter="wrong">Solo falladas (${wrongIds.length})</button>
-        <button class="btn btn--ghost btn--sm" data-filter="flagged">Marcadas (${attempt.flagged.length})</button>
-        <button class="btn btn--ghost btn--sm" data-filter="all">Todas (${result.rows.length})</button>
+        <button class="btn btn--sm" data-filter="wrong" data-hotkey="1">Solo falladas (${wrongIds.length})</button>
+        <button class="btn btn--ghost btn--sm" data-filter="flagged" data-hotkey="2">Marcadas (${attempt.flagged.length})</button>
+        <button class="btn btn--ghost btn--sm" data-filter="all" data-hotkey="3">Todas (${result.rows.length})</button>
       </div>
       <div id="review-list"></div>
     </section>
@@ -595,7 +595,7 @@ function renderResults(byTimeout = false) {
     <div class="quiz-actions" style="margin-top:1.75rem">
       ${
         wrongIds.length
-          ? `<a class="btn btn--primary" href="/examenes/${payload.slug}/simulacro?modo=libre&repaso=${wrongIds.join(',')}">Repasar las ${wrongIds.length} falladas</a>`
+          ? `<a class="btn btn--primary" href="/examenes/${payload.slug}/simulacro?modo=libre&repaso=${wrongIds.join(',')}" data-hotkey="r">Repasar las ${wrongIds.length} falladas</a>`
           : ''
       }
       <a class="btn" href="${EXAM_URL}">Nuevo simulacro</a>

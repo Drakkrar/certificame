@@ -69,6 +69,32 @@ añade un PNG de 180×180 en `public/` y enlázalo con `rel="apple-touch-icon"` 
 El progreso de cada intento se guarda en el propio dispositivo (`sessionStorage`) y el historial de
 notas en `localStorage`, así que no se comparte entre el móvil y el ordenador.
 
+## Navegación con teclado
+
+Todo el portal se puede recorrer sin ratón. La tecla <kbd>?</kbd> abre la lista completa de atajos,
+que incluye los de la página en la que estés.
+
+| Tecla | Acción |
+| --- | --- |
+| `?` | Abrir o cerrar la ayuda de atajos |
+| `j` / `k` | Siguiente / anterior enlace o control de la página |
+| `g` `i` | Ir al catálogo de exámenes |
+| `g` `v` | Volver (usa `backHref` del layout o el historial) |
+| `g` `1`…`9` | Abrir un examen desde cualquier página |
+| `t` | Cambiar entre tema claro y oscuro |
+| `1`…`9` | Catálogo: abrir ese examen · simulacro: elegir opción |
+| `a`…`f` | Simulacro: elegir opción por su letra |
+| `n` / `p` | Simulacro: pregunta siguiente / anterior |
+| `m`, `v`, `x`, `q` | Simulacro: marcar, comprobar, finalizar, abandonar |
+
+Los atajos de una sola tecla se desactivan mientras se escribe en un campo; <kbd>Esc</kbd> sale del
+campo. `Tab`, las flechas y <kbd>Intro</kbd> siguen funcionando como en cualquier página.
+
+Para añadir un atajo nuevo no hace falta tocar `src/scripts/hotkeys.ts`: basta con poner
+`data-hotkey="x"` en el enlace, botón o campo correspondiente —el motor lo pulsa (o lo enfoca, si es
+un campo)— y documentarlo pasando `shortcuts` al layout, que los pinta en la ayuda. Así es como el
+motor del simulacro, que pinta sus botones por JavaScript, declara los suyos.
+
 ## Cómo se añade un examen nuevo
 
 No hace falta tocar código: el motor del simulacro lee las colecciones de contenido.
@@ -150,7 +176,9 @@ src/
 │       ├── index.astro        # ficha del examen y configuración del intento
 │       ├── simulacro.astro    # contenedor del simulador (4 KB de HTML)
 │       └── preguntas.json.ts  # banco como fichero estático cacheable
-├── scripts/quiz.ts            # motor del simulacro (sin dependencias)
+├── scripts/
+│   ├── hotkeys.ts             # atajos de teclado de todo el sitio
+│   └── quiz.ts                # motor del simulacro (sin dependencias)
 └── styles/global.css          # sistema de diseño; el acento lo pone cada examen
 ```
 

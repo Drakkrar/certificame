@@ -25,7 +25,22 @@ const meta = {
 };
 ---
 
-<Layout title={`${exam.code} · Simulacro en curso`} accent={exam.accent}>
+<Layout
+  title={`${exam.code} · Simulacro en curso`}
+  accent={exam.accent}
+  backHref={`/examenes/${slug}`}
+  shortcuts={[
+    { keys: ['1…9'], label: 'Elegir la opción por su número' },
+    { keys: ['a…f'], label: 'Elegir la opción por su letra' },
+    { keys: ['n', '→'], label: 'Pregunta siguiente' },
+    { keys: ['p', '←'], label: 'Pregunta anterior' },
+    { keys: ['m'], label: 'Marcar o desmarcar para revisar' },
+    { keys: ['v'], label: 'Comprobar la respuesta (modo libre)' },
+    { keys: ['x'], label: 'Finalizar y corregir' },
+    { keys: ['q'], label: 'Abandonar el simulacro' },
+    { keys: ['r'], label: 'Repasar las falladas (al corregir)' },
+  ]}
+>
   <script type="application/json" id="exam-meta" set:html={JSON.stringify(meta)} is:inline></script>
 
   <noscript>

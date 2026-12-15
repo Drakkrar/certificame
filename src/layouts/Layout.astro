@@ -1,21 +1,37 @@
 ---
 import '../styles/global.css';
+import { getExams } from '../lib/exams';
 
 interface Props {
   title: string;
   description?: string;
   /** Color de acento del examen activo; tiñe toda la página. */
   accent?: string;
+  /** Destino del atajo "g v" (volver). Sin él, g v recurre al historial. */
+  backHref?: string;
+  /** Atajos propios de la página; solo se documentan en la ayuda. */
+  shortcuts?: { keys: string[]; label: string }[];
 }
 
 const {
   title,
   description = 'Portal de exámenes de simulación para certificaciones cloud: modo con límite de tiempo, modo libre y justificación de cada respuesta.',
   accent,
+  backHref,
+  shortcuts = [],
 } = Astro.props;
 
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
 const year = new Date().getFullYear();
+
+// Mapa del acorde "g" + dígito: abre cualquier examen desde cualquier página,
+// incluso desde un simulacro en curso.
+const exams = await getExams();
+const navMap = exams.slice(0, 9).map((entry, index) => ({
+  key: String(index + 1),
+  href: `/examenes/${entry.id}`,
+  label: entry.data.code,
+}));
 ---
 
 <!doctype html>
@@ -54,7 +70,7 @@ const year = new Date().getFullYear();
       } catch {}
     </script>
   </head>
-  <body style={accent ? `--accent: ${accent};` : undefined}>
+  <body style={accent ? `--accent: ${accent};` : undefined} data-back-href={backHref}>
     <a class="skip-link" href="#contenido">Saltar al contenido</a>
 
     <header class="site-header">
@@ -65,7 +81,20 @@ const year = new Date().getFullYear();
         </a>
         <nav class="site-nav" aria-label="Principal">
           <a href="/">Exámenes</a>
-          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar entre tema claro y oscuro">
+          <button
+            class="icon-btn"
+            id="hotkeys-open"
+            type="button"
+            aria-haspopup="dialog"
+            aria-label="Ver los atajos de teclado (tecla ?)"
+            title="Atajos de teclado (?)"
+          >
+            <svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <rect x="1.4" y="4.6" width="17.2" height="10.8" rx="2.2" />
+              <path d="M5 8h.01M8 8h.01M11 8h.01M14 8h.01M6.5 11.6h7" stroke-linecap="round" />
+            </svg>
+          </button>
+          <button class="icon-btn theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar entre tema claro y oscuro">
             <svg class="icon-light" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <circle cx="8" cy="8" r="3.2" />
               <path d="M8 1v1.6M8 13.4V15M15 8h-1.6M2.6 8H1M12.9 3.1l-1.1 1.1M4.2 11.8l-1.1 1.1M12.9 12.9l-1.1-1.1M4.2 4.2 3.1 3.1" stroke-linecap="round" />
@@ -90,8 +119,87 @@ const year = new Date().getFullYear();
           Material de práctica para estudio personal · {year}. Elaborado a partir de documentación
           pública; sin relación con AWS ni con Microsoft.
         </p>
+        <p class="small dim" style="margin:0.6rem 0 0">
+          Puedes navegar con el teclado: pulsa <kbd>?</kbd> para ver los atajos.
+        </p>
       </div>
     </footer>
+
+    <!-- Destinos del acorde "g" + dígito, leídos por el módulo de atajos. -->
+    <script type="application/json" id="site-nav-map" is:inline set:html={JSON.stringify(navMap)}></script>
+
+    <!-- Aviso de acorde a medias: "g …" mientras se espera la segunda tecla. -->
+    <p class="chord-hint" id="chord-hint" aria-hidden="true" hidden></p>
+
+    <dialog class="hotkeys-dialog" id="hotkeys-dialog" aria-labelledby="hotkeys-title">
+      <div class="hotkeys-head">
+        <h2 id="hotkeys-title">Atajos de teclado</h2>
+        <form method="dialog"><button class="icon-btn" type="submit" aria-label="Cerrar">✕</button></form>
+      </div>
+
+      <div class="hotkeys-cols">
+        <section>
+          <h3>Moverse por la página</h3>
+          <dl class="hotkeys-list">
+            <div><dt><kbd>j</kbd> / <kbd>k</kbd></dt><dd>Siguiente / anterior enlace o control</dd></div>
+            <div><dt><kbd>Tab</kbd> / <kbd>⇧ Tab</kbd></dt><dd>Lo mismo, en el orden del navegador</dd></div>
+            <div><dt><kbd>Intro</kbd></dt><dd>Activar lo que tiene el foco</dd></div>
+            <div><dt><kbd>Espacio</kbd></dt><dd>Marcar la opción enfocada o desplazar la página</dd></div>
+            <div><dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Cambiar de opción dentro de una pregunta</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Salir de un campo o cerrar esta ventana</dd></div>
+          </dl>
+        </section>
+
+        <section>
+          <h3>Ir a</h3>
+          <dl class="hotkeys-list">
+            <div><dt><kbd>g</kbd> <kbd>i</kbd></dt><dd>Inicio: todos los exámenes</dd></div>
+            <div><dt><kbd>g</kbd> <kbd>v</kbd></dt><dd>Volver a la página anterior</dd></div>
+            {
+              navMap.map((item) => (
+                <div>
+                  <dt><kbd>g</kbd> <kbd>{item.key}</kbd></dt>
+                  <dd>Examen {item.label}</dd>
+                </div>
+              ))
+            }
+            <div><dt><kbd>t</kbd></dt><dd>Cambiar entre tema claro y oscuro</dd></div>
+            <div><dt><kbd>?</kbd></dt><dd>Abrir o cerrar esta ayuda</dd></div>
+          </dl>
+        </section>
+
+        {
+          shortcuts.length > 0 && (
+            <section>
+              <h3>En esta página</h3>
+              <dl class="hotkeys-list">
+                {shortcuts.map((shortcut) => (
+                  <div>
+                    <dt>
+                      {shortcut.keys.map((key, index) => (
+                        <Fragment>
+                          {index > 0 && <span class="sep">/</span>}
+                          <kbd>{key}</kbd>
+                        </Fragment>
+                      ))}
+                    </dt>
+                    <dd>{shortcut.label}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          )
+        }
+      </div>
+
+      <p class="small dim" style="margin:1.25rem 0 0">
+        Los atajos de una sola tecla se pausan mientras escribes en un campo; sal con <kbd>Esc</kbd>.
+      </p>
+    </dialog>
+
+    <script>
+      import '../scripts/hotkeys';
+    </script>
 
     <script is:inline>
       document.getElementById('theme-toggle')?.addEventListener('click', () => {
