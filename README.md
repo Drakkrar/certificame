@@ -24,6 +24,51 @@ pnpm run validar          # coherencia de los bancos de preguntas
 pnpm run build            # genera el sitio estático en dist/
 ```
 
+## Despliegue en Azure Static Web Apps
+
+El sitio es estático: no hay servidor, ni base de datos, ni API. Encaja en el plan gratuito.
+
+**1. Crear el recurso** (una vez), sin conectar el repositorio, porque el flujo de trabajo ya está
+en `.github/workflows/azure-static-web-apps.yml`:
+
+```sh
+az group create --name rg-certificame --location westeurope
+az staticwebapp create --name certificame --resource-group rg-certificame   --location westeurope --sku Free
+az staticwebapp secrets list --name certificame --query "properties.apiKey" -o tsv
+```
+
+**2. Configurar el repositorio en GitHub:**
+
+- Secreto `AZURE_STATIC_WEB_APPS_API_TOKEN` con el token que devuelve el comando anterior
+  (*Settings → Secrets and variables → Actions → Secrets*).
+- Variable `SITE_URL` con la URL que asigna Azure, por ejemplo
+  `https://certificame.azurestaticapps.net` (*→ Variables*). Es opcional: solo sirve para emitir la
+  etiqueta `canonical`.
+
+**3. Desplegar:** cada `push` a `main` construye, valida los bancos de preguntas y publica. Las pull
+requests obtienen su propio entorno de vista previa, que se cierra al cerrarlas.
+
+Para publicar a mano sin pasar por GitHub:
+
+```sh
+pnpm run build
+npx @azure/static-web-apps-cli deploy ./dist --deployment-token <token> --env production
+```
+
+`public/staticwebapp.config.json` viaja dentro de `dist/` y es lo que Azure lee: define la página de
+error 404, los tipos MIME y el almacenamiento en caché (un año para los recursos con hash, una hora
+para los bancos de preguntas).
+
+### Desde el móvil
+
+La interfaz es responsive y el simulacro funciona con el dedo. En el navegador del teléfono se puede
+usar *Añadir a pantalla de inicio* y queda como una aplicación a pantalla completa, gracias a
+`public/manifest.webmanifest`. En iOS el icono es una captura de la página: si prefieres uno propio,
+añade un PNG de 180×180 en `public/` y enlázalo con `rel="apple-touch-icon"` en el layout.
+
+El progreso de cada intento se guarda en el propio dispositivo (`sessionStorage`) y el historial de
+notas en `localStorage`, así que no se comparte entre el móvil y el ordenador.
+
 ## Cómo se añade un examen nuevo
 
 No hace falta tocar código: el motor del simulacro lee las colecciones de contenido.
@@ -100,7 +145,7 @@ src/
 ├── lib/exams.ts               # lectura, validación cruzada y agregados
 ├── pages/
 │   ├── index.astro            # catálogo
-│   ├── como-funciona.astro
+│   ├── 404.astro
 │   └── examenes/[exam]/
 │       ├── index.astro        # ficha del examen y configuración del intento
 │       ├── simulacro.astro    # contenedor del simulador (4 KB de HTML)

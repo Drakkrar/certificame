@@ -15,12 +15,6 @@ const withQuestions = domains.filter((domain) => domain.count > 0);
 const maxWeight = Math.max(...domains.map((domain) => domain.weight), 1);
 const presets = [10, 20, 30, 50].filter((n) => n <= questions.length);
 const defaultCount = presets.at(-1) ?? questions.length;
-const difficulties = ['baja', 'media', 'alta'] as const;
-const byDifficulty = difficulties.map((level) => ({
-  level,
-  count: questions.filter((question) => question.difficulty === level).length,
-}));
-const multiCount = questions.filter((question) => question.correct.length > 1).length;
 ---
 
 <Layout title={`${exam.code} · Simulacro`} accent={exam.accent} description={exam.summary}>
@@ -55,17 +49,15 @@ const multiCount = questions.filter((question) => question.correct.length > 1).l
       </section>
 
       <section class="card">
-        <h2 style="font-size:1.1rem">Dominios y cobertura del banco</h2>
-        <p class="small dim" style="margin-top:-0.3rem">
-          Porcentaje oficial del examen y número de preguntas disponibles aquí.
-        </p>
+        <h2 style="font-size:1.1rem">Dominios del examen</h2>
+        <p class="small dim" style="margin-top:-0.3rem">Peso de cada dominio en el examen oficial.</p>
         <ul class="domain-list">
           {
             domains.map((domain) => (
               <li>
                 <div class="domain-head">
                   <span>{domain.name}</span>
-                  <span>{domain.weight > 0 ? `${domain.weight}%` : '—'} · {domain.count} preg.</span>
+                  <span>{domain.weight > 0 ? `${domain.weight}%` : '—'}</span>
                 </div>
                 <div class="bar"><i style={`width:${Math.round((domain.weight / maxWeight) * 100)}%`}></i></div>
               </li>
@@ -74,16 +66,6 @@ const multiCount = questions.filter((question) => question.correct.length > 1).l
         </ul>
       </section>
 
-      <section class="card">
-        <h2 style="font-size:1.1rem">Composición del banco</h2>
-        <div class="kv" style="margin-top:1rem">
-          <div><span>Preguntas</span><b>{questions.length}</b></div>
-          <div><span>Respuesta múltiple</span><b>{multiCount}</b></div>
-          {byDifficulty.map((item) => (
-            <div><span>Dificultad {item.level}</span><b>{item.count}</b></div>
-          ))}
-        </div>
-      </section>
     </div>
 
     <aside class="stack">
@@ -114,9 +96,7 @@ const multiCount = questions.filter((question) => question.correct.length > 1).l
             <label for="n">Número de preguntas</label>
             <select id="n" name="n">
               {presets.map((n) => <option value={n} selected={n === defaultCount}>{n} preguntas</option>)}
-              <option value={questions.length} selected={presets.length === 0}>
-                Banco completo ({questions.length})
-              </option>
+              <option value={questions.length} selected={presets.length === 0}>Todas las preguntas</option>
             </select>
           </div>
 
@@ -125,7 +105,7 @@ const multiCount = questions.filter((question) => question.correct.length > 1).l
             <select id="dominio" name="dominio">
               <option value="">Todos los dominios</option>
               {withQuestions.map((domain) => (
-                <option value={domain.name}>{domain.name} ({domain.count})</option>
+                <option value={domain.name}>{domain.name}</option>
               ))}
             </select>
           </div>

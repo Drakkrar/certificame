@@ -14,7 +14,7 @@ const {
   accent,
 } = Astro.props;
 
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'http://localhost:4321');
+const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : null;
 const year = new Date().getFullYear();
 ---
 
@@ -24,12 +24,14 @@ const year = new Date().getFullYear();
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="generator" content={Astro.generator} />
     <meta name="description" content={description} />
     <meta name="color-scheme" content="dark light" />
     <meta name="theme-color" content="#0b1120" media="(prefers-color-scheme: dark)" />
     <meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)" />
-    <link rel="canonical" href={canonical.href} />
+    {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -63,7 +65,6 @@ const year = new Date().getFullYear();
         </a>
         <nav class="site-nav" aria-label="Principal">
           <a href="/">Exámenes</a>
-          <a href="/como-funciona">Cómo funciona</a>
           <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Cambiar entre tema claro y oscuro">
             <svg class="icon-light" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
               <circle cx="8" cy="8" r="3.2" />
@@ -86,8 +87,8 @@ const year = new Date().getFullYear();
     <footer class="site-footer">
       <div class="wrap">
         <p style="margin:0">
-          Portal de simulación para estudio personal · {year}. Material de práctica elaborado a partir de
-          documentación pública; no está afiliado ni avalado por AWS ni por Microsoft.
+          Material de práctica para estudio personal · {year}. Elaborado a partir de documentación
+          pública; sin relación con AWS ni con Microsoft.
         </p>
       </div>
     </footer>

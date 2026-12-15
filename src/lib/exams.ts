@@ -71,15 +71,3 @@ export async function getExamBundle(slug: string): Promise<ExamBundle> {
     secondsPerQuestion: Math.round((entry.data.durationMinutes * 60) / entry.data.officialQuestionCount),
   };
 }
-
-/** Datos mínimos para las tarjetas del catálogo. */
-export async function getCatalog() {
-  const exams = await getExams();
-  return Promise.all(
-    exams.map(async (entry) => ({
-      slug: entry.id,
-      data: entry.data,
-      questionCount: (await getExamQuestions(entry.id)).length,
-    })),
-  );
-}
