@@ -56,14 +56,41 @@ interface Attempt {
   recorded?: boolean;
 }
 
-const payloadEl = document.getElementById('exam-payload');
-if (!payloadEl?.textContent) throw new Error('Falta el payload del examen.');
-const payload: Payload = JSON.parse(payloadEl.textContent);
+const metaEl = document.getElementById('exam-meta');
+if (!metaEl?.textContent) throw new Error('Faltan los metadatos del examen.');
+const meta: Omit<Payload, 'questions'> = JSON.parse(metaEl.textContent);
 
-const byId = new Map(payload.questions.map((question) => [question.id, question]));
-const ATTEMPT_KEY = `certificame:attempt:${payload.slug}`;
-const HISTORY_KEY = `certificame:history:${payload.slug}`;
-const EXAM_URL = `/examenes/${payload.slug}`;
+/** Se completa con el banco descargado antes del primer render. */
+let payload: Payload;
+let byId = new Map<string, Question>();
+
+const ATTEMPT_KEY = `certificame:attempt:${meta.slug}`;
+const HISTORY_KEY = `certificame:history:${meta.slug}`;
+const EXAM_URL = `/examenes/${meta.slug}`;
+
+async function loadQuestions(): Promise<boolean> {
+  try {
+    const response = await fetch(`/examenes/${meta.slug}/preguntas.json`);
+    if (!response.ok) throw new Error(String(response.status));
+    const data = (await response.json()) as { questions: Question[] };
+    payload = { ...meta, questions: data.questions };
+    byId = new Map(data.questions.map((question) => [question.id, question]));
+    return true;
+  } catch {
+    el.counter.textContent = 'No se pudieron cargar las preguntas';
+    el.navigator.hidden = true;
+    el.question.innerHTML = `
+      <div class="card">
+        <h2 style="font-size:1.1rem">No se pudieron cargar las preguntas</h2>
+        <p class="muted">Comprueba tu conexión y vuelve a intentarlo.</p>
+        <div class="quiz-actions">
+          <button class="btn btn--primary btn--sm" onclick="location.reload()">Reintentar</button>
+          <a class="btn btn--ghost btn--sm" href="${EXAM_URL}">Volver al examen</a>
+        </div>
+      </div>`;
+    return false;
+  }
+}
 
 const el = {
   bar: document.getElementById('quiz-bar') as HTMLElement,
@@ -146,7 +173,9 @@ function pickQuestions(count: number, domain: string | null): string[] {
   return shuffle(pool.map((question) => question.id)).slice(0, Math.min(count, pool.length));
 }
 
-function boot() {
+async function boot() {
+  if (!(await loadQuestions())) return;
+
   const params = new URLSearchParams(location.search);
   const stored = sessionStorage.getItem(ATTEMPT_KEY);
 
@@ -236,7 +265,14 @@ function toggleAnswer(questionId: string, key: string) {
   }
   if (attempt.answers[questionId].length === 0) delete attempt.answers[questionId];
   save();
+
+  // El repintado destruye el DOM: si se respondió con el teclado, hay que
+  // devolver el foco a la misma opción para no perder el hilo de navegación.
+  const keepFocus = (document.activeElement as HTMLElement | null)?.closest('.options') != null;
   renderAll();
+  if (keepFocus) {
+    el.question.querySelector<HTMLInputElement>(`.option[data-key="${CSS.escape(key)}"] input`)?.focus();
+  }
 }
 
 /* ------------------------------------------------------------- render */
@@ -319,12 +355,11 @@ function renderQuestion() {
       </div>
     </article>`;
 
-  el.question.querySelectorAll<HTMLLabelElement>('.option').forEach((label) => {
-    if (revealed) return;
-    label.addEventListener('click', (event) => {
-      event.preventDefault();
-      toggleAnswer(id, label.dataset.key!);
-    });
+  // Se escucha el input real, no el clic en la etiqueta: la etiqueta reenvía su
+  // activación al input y el mismo clic llegaría dos veces, anulándose en las
+  // preguntas de respuesta múltiple. Además así funciona el teclado sin más código.
+  el.question.querySelectorAll<HTMLInputElement>('.option input').forEach((input) => {
+    input.addEventListener('change', () => toggleAnswer(id, input.value));
   });
 
   el.question.querySelectorAll<HTMLButtonElement>('[data-action]').forEach((button) => {
@@ -663,6 +698,8 @@ document.addEventListener('keydown', (event) => {
     }
     return;
   }
+  // Dentro del grupo de opciones las flechas pertenecen a los radios.
+  if ((event.target as HTMLElement | null)?.closest('.options')) return;
   if (event.key === 'ArrowRight') goTo(attempt.current + 1);
   if (event.key === 'ArrowLeft') goTo(attempt.current - 1);
 });
@@ -674,4 +711,4 @@ window.addEventListener('beforeunload', (event) => {
   }
 });
 
-boot();
+void boot();

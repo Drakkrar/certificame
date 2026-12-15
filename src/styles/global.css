@@ -1,29 +1,97 @@
 /* ---------------------------------------------------------------
-   Sistema de diseño del portal. Todo se basa en variables, así que
-   un examen nuevo solo necesita definir su color de acento.
+   Sistema de diseño del portal.
+   Layout: catálogo de tarjetas → ficha de examen a dos columnas →
+   simulador con panel de navegación lateral.
+   Tokens dark-first: el tema claro se define en los dos bloques de
+   abajo, y el acento lo aporta cada examen desde sus metadatos.
    --------------------------------------------------------------- */
 :root {
   --accent: #ff9900;
+  --accent-ink: #141a28;          /* texto sobre un relleno de acento */
+  --accent-text: color-mix(in srgb, var(--accent) 78%, white);
+  --accent-hover: color-mix(in srgb, var(--accent) 85%, white);
   --bg: #0b1120;
   --bg-soft: #111a2e;
   --surface: #151f38;
   --surface-2: #1b2744;
+  --surface-3: #22305a;           /* hover de controles */
   --border: #253356;
   --border-strong: #34467a;
   --text: #e8edf7;
   --text-soft: #a6b3cf;
   --text-dim: #7183a8;
+  --header-bg: rgba(11, 17, 32, 0.82);
   --ok: #34d399;
   --ok-bg: rgba(52, 211, 153, 0.12);
+  --ok-ink: #06281c;
   --bad: #f87171;
   --bad-bg: rgba(248, 113, 113, 0.12);
+  --bad-ink: #2a0b0b;
   --warn: #fbbf24;
+  --glow: 16%;                    /* intensidad del fondo con acento */
   --radius: 14px;
   --radius-sm: 9px;
   --shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.85);
   --font: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', ui-sans-serif, system-ui, sans-serif;
   --mono: ui-monospace, 'SF Mono', 'Cascadia Code', 'Fira Code', monospace;
   color-scheme: dark;
+}
+
+/* Tema claro: preferencia del sistema, salvo que se haya elegido oscuro. */
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) {
+    --accent-text: color-mix(in srgb, var(--accent) 50%, #1b2033);
+    --accent-hover: color-mix(in srgb, var(--accent) 86%, #1b2033);
+    --bg: #f6f8fc;
+    --bg-soft: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #eef2f9;
+    --surface-3: #e2e8f5;
+    --border: #dfe5f0;
+    --border-strong: #c2ccdf;
+    --text: #141a28;
+    --text-soft: #4c5775;
+    --text-dim: #656f8c;
+    --header-bg: rgba(246, 248, 252, 0.86);
+    --ok: #0a7a52;
+    --ok-bg: rgba(10, 122, 82, 0.1);
+    --ok-ink: #ffffff;
+    --bad: #c62828;
+    --bad-bg: rgba(198, 40, 40, 0.09);
+    --bad-ink: #ffffff;
+    --warn: #b45309;
+    --glow: 11%;
+    --shadow: 0 16px 34px -26px rgba(20, 26, 40, 0.5);
+    color-scheme: light;
+  }
+}
+
+/* Elección explícita del usuario (el conmutador gana en los dos sentidos). */
+:root[data-theme='light'] {
+  --accent-text: color-mix(in srgb, var(--accent) 50%, #1b2033);
+  --accent-hover: color-mix(in srgb, var(--accent) 86%, #1b2033);
+  --bg: #f6f8fc;
+  --bg-soft: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #eef2f9;
+  --surface-3: #e2e8f5;
+  --border: #dfe5f0;
+  --border-strong: #c2ccdf;
+  --text: #141a28;
+  --text-soft: #4c5775;
+  --text-dim: #656f8c;
+  --header-bg: rgba(246, 248, 252, 0.86);
+  --ok: #0a7a52;
+  --ok-bg: rgba(10, 122, 82, 0.1);
+  --ok-ink: #ffffff;
+  --bad: #c62828;
+  --bad-bg: rgba(198, 40, 40, 0.09);
+  --bad-ink: #ffffff;
+  --warn: #b45309;
+  --glow: 11%;
+  --shadow: 0 16px 34px -26px rgba(20, 26, 40, 0.5);
+  color-scheme: light;
 }
 
 *,
@@ -46,8 +114,8 @@ body {
   min-height: 100vh;
   font-family: var(--font);
   background:
-    radial-gradient(1100px 600px at 12% -8%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 70%),
-    radial-gradient(900px 500px at 100% 0%, rgba(99, 102, 241, 0.14), transparent 65%),
+    radial-gradient(1100px 600px at 12% -8%, color-mix(in srgb, var(--accent) var(--glow), transparent), transparent 70%),
+    radial-gradient(900px 500px at 100% 0%, color-mix(in srgb, #6366f1 var(--glow), transparent), transparent 65%),
     var(--bg);
   color: var(--text);
   line-height: 1.6;
@@ -55,7 +123,9 @@ body {
 }
 
 h1, h2, h3, h4 {
+  font-family: var(--font-display);
   line-height: 1.25;
+  text-wrap: balance;
   margin: 0 0 0.5em;
   letter-spacing: -0.015em;
 }
@@ -76,7 +146,7 @@ a:hover { text-decoration: underline; }
 
 .site-header {
   border-bottom: 1px solid var(--border);
-  background: rgba(11, 17, 32, 0.8);
+  background: var(--header-bg);
   backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
@@ -109,7 +179,7 @@ a:hover { text-decoration: underline; }
   height: 30px;
   border-radius: 9px;
   background: linear-gradient(140deg, var(--accent), color-mix(in srgb, var(--accent) 45%, #6366f1));
-  color: #0b1120;
+  color: var(--accent-ink);
   font-size: 0.95rem;
   font-weight: 800;
 }
@@ -160,7 +230,7 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
 .chip--accent {
   border-color: color-mix(in srgb, var(--accent) 55%, transparent);
   background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: color-mix(in srgb, var(--accent) 80%, white);
+  color: var(--accent-text);
 }
 
 .chip--ok { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
@@ -183,17 +253,17 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
   transition: background 120ms ease, border-color 120ms ease, transform 120ms ease;
 }
 
-.btn:hover { background: #22305a; text-decoration: none; }
+.btn:hover { background: var(--surface-3); text-decoration: none; }
 .btn:active { transform: translateY(1px); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 .btn--primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #10131f;
+  color: var(--accent-ink);
 }
 
-.btn--primary:hover { background: color-mix(in srgb, var(--accent) 85%, white); }
+.btn--primary:hover { background: var(--accent-hover); }
 .btn--ghost { background: transparent; }
 .btn--sm { padding: 0.4rem 0.75rem; font-size: 0.82rem; }
 
@@ -385,7 +455,7 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
   margin-bottom: 1.25rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  background: rgba(17, 26, 46, 0.92);
+  background: var(--header-bg);
   backdrop-filter: blur(10px);
 }
 
@@ -423,6 +493,8 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
 .question-stem {
   font-size: 1.02rem;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-width: 72ch;
   margin-bottom: 1.2rem;
 }
 
@@ -444,7 +516,17 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
 
 .option:hover { border-color: var(--border-strong); background: var(--surface-2); }
 
-.option input { position: absolute; opacity: 0; pointer-events: none; }
+/* Inputs reales, accesibles por teclado, pero invisibles: la tarjeta es la UI. */
+.option input {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  margin: 0;
+}
+
+.option > span:last-child { min-width: 0; overflow-wrap: anywhere; }
 
 .option .key {
   display: grid;
@@ -463,12 +545,12 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
   background: color-mix(in srgb, var(--accent) 12%, var(--bg-soft));
 }
 
-.option:has(input:checked) .key { background: var(--accent); border-color: var(--accent); color: #10131f; }
+.option:has(input:checked) .key { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 
 .option.is-correct { border-color: var(--ok); background: var(--ok-bg); }
-.option.is-correct .key { background: var(--ok); border-color: var(--ok); color: #06281c; }
+.option.is-correct .key { background: var(--ok); border-color: var(--ok); color: var(--ok-ink); }
 .option.is-wrong { border-color: var(--bad); background: var(--bad-bg); }
-.option.is-wrong .key { background: var(--bad); border-color: var(--bad); color: #2a0b0b; }
+.option.is-wrong .key { background: var(--bad); border-color: var(--bad); color: var(--bad-ink); }
 .option.is-locked { cursor: default; }
 
 .explain {
@@ -576,7 +658,7 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
 
 .review-head:hover { background: var(--surface-2); }
 .review-head .idx { font-variant-numeric: tabular-nums; color: var(--text-dim); font-size: 0.85rem; min-width: 2.5rem; }
-.review-head .title { flex: 1; font-size: 0.92rem; }
+.review-head .title { flex: 1; min-width: 0; font-size: 0.92rem; overflow-wrap: anywhere; }
 .review-body { padding: 0 1rem 1rem; border-top: 1px solid var(--border); }
 .review-body[hidden] { display: none; }
 
@@ -591,4 +673,72 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
 
 @media print {
   .site-header, .site-footer, .quiz-bar, .navigator, .filters { display: none; }
+}
+
+/* --------------------------------- accesibilidad */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+/* Las opciones usan inputs reales ocultos: el foco se pinta en la tarjeta. */
+.option:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-color: var(--accent);
+}
+
+.skip-link {
+  position: absolute;
+  left: 50%;
+  top: 0.5rem;
+  translate: -50% -200%;
+  z-index: 100;
+  padding: 0.55rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.skip-link:focus-visible {
+  translate: -50% 0;
+  text-decoration: none;
+}
+
+.theme-toggle {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-soft);
+  cursor: pointer;
+}
+
+.theme-toggle:hover { color: var(--text); border-color: var(--border-strong); }
+.theme-toggle .icon-dark { display: none; }
+:root[data-theme='light'] .theme-toggle .icon-dark,
+.theme-toggle .icon-light { display: block; }
+:root[data-theme='light'] .theme-toggle .icon-light { display: none; }
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme='dark']) .theme-toggle .icon-light { display: none; }
+  :root:not([data-theme='dark']) .theme-toggle .icon-dark { display: block; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

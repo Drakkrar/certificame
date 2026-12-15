@@ -8,12 +8,13 @@ export async function getStaticPaths() {
 }
 
 const { exam: slug } = Astro.params;
-const { exam, questions, secondsPerQuestion } = await getExamBundle(slug!);
+const { exam, secondsPerQuestion } = await getExamBundle(slug!);
 
-// El motor del simulacro recibe todo el banco y filtra en el cliente según
-// los parámetros de la URL (modo, nº de preguntas, dominio o repaso).
-const payload = {
+// Solo los metadatos viajan en el HTML; el banco se descarga desde
+// /examenes/<slug>/preguntas.json y queda cacheado para los siguientes intentos.
+const meta = {
   slug,
+  secondsPerQuestion,
   exam: {
     title: exam.title,
     code: exam.code,
@@ -21,13 +22,11 @@ const payload = {
     durationMinutes: exam.durationMinutes,
     officialQuestionCount: exam.officialQuestionCount,
   },
-  questions,
-  secondsPerQuestion,
 };
 ---
 
 <Layout title={`${exam.code} · Simulacro en curso`} accent={exam.accent}>
-  <script type="application/json" id="exam-payload" set:html={JSON.stringify(payload)} is:inline></script>
+  <script type="application/json" id="exam-meta" set:html={JSON.stringify(meta)} is:inline></script>
 
   <noscript>
     <p class="card">El simulador necesita JavaScript activado. <a href={`/examenes/${slug}`}>Volver al examen</a>.</p>
@@ -35,9 +34,9 @@ const payload = {
 
   <div class="quiz-bar" id="quiz-bar">
     <span class="chip chip--accent" id="mode-chip">—</span>
-    <strong class="small" id="counter">Cargando…</strong>
+    <strong class="small" id="counter" aria-live="polite">Cargando preguntas…</strong>
     <span class="spacer"></span>
-    <span class="timer" id="timer" hidden>--:--</span>
+    <span class="timer" id="timer" role="timer" aria-live="off" hidden>--:--</span>
     <div class="progress-track" id="progress" style="flex-basis:100%"><i style="width:0"></i></div>
   </div>
 

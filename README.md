@@ -103,10 +103,15 @@ src/
 │   ├── como-funciona.astro
 │   └── examenes/[exam]/
 │       ├── index.astro        # ficha del examen y configuración del intento
-│       └── simulacro.astro    # contenedor del simulador
+│       ├── simulacro.astro    # contenedor del simulador (4 KB de HTML)
+│       └── preguntas.json.ts  # banco como fichero estático cacheable
 ├── scripts/quiz.ts            # motor del simulacro (sin dependencias)
 └── styles/global.css          # sistema de diseño; el acento lo pone cada examen
 ```
+
+La interfaz tiene tema claro y oscuro: sigue la preferencia del sistema y el conmutador de la
+cabecera la sobrescribe (se recuerda en `localStorage` y se aplica antes del primer pintado). Todo el
+color sale de los tokens de `:root`, así que un examen nuevo solo aporta su acento.
 
 El estado del intento vive en `sessionStorage` (sobrevive a una recarga, incluido el cronómetro) y
 el historial de notas en `localStorage`, por examen. No hay servidor ni base de datos: el sitio es
