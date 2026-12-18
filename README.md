@@ -222,6 +222,9 @@ hacerlo en público, usa *Security → Report a vulnerability* en GitHub.
 
 ## Licencia
 
-Todavía no hay fichero `LICENSE`, así que por defecto se aplican todos los derechos
-reservados: el código es visible pero no hay permiso explícito de reutilización. Si
-quieres reutilizar algo, pregunta antes abriendo una issue.
+[MIT](LICENSE). Puedes usar, modificar y redistribuir el código y los bancos de preguntas,
+también con fines comerciales, conservando el aviso de copyright y la licencia.
+
+Las preguntas son originales y no están avaladas por AWS ni por Microsoft; los nombres de
+las certificaciones y las marcas de cada proveedor pertenecen a sus dueños y la licencia no
+concede ningún derecho sobre ellas.

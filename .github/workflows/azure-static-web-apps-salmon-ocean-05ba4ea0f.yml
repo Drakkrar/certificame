@@ -25,6 +25,16 @@ jobs:
           submodules: true
           lfs: false
 
+      - name: Comprobar el token de despliegue
+        env:
+          SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_SALMON_OCEAN_05BA4EA0F }}
+        run: |
+          if [ -z "$SWA_TOKEN" ]; then
+            echo "::error::Falta el secreto de repositorio AZURE_STATIC_WEB_APPS_API_TOKEN_SALMON_OCEAN_05BA4EA0F. Settings -> Secrets and variables -> Actions -> Repository secrets."
+            exit 1
+          fi
+          echo "Token presente: ${#SWA_TOKEN} caracteres."
+
       - name: Instalar pnpm
         uses: pnpm/action-setup@v4
         with:
@@ -57,7 +67,6 @@ jobs:
           api_location: ""
           output_location: ""
           skip_app_build: true
-          skip_api_build: true
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'

@@ -58,3 +58,8 @@ Las convenciones completas están en [AGENTS.md](AGENTS.md).
 
 Si encuentras un problema de seguridad, usa *Security → Report a vulnerability* en GitHub
 en lugar de una issue pública.
+
+## Licencia de las aportaciones
+
+El proyecto se publica bajo la licencia [MIT](LICENSE). Al abrir una pull request aceptas
+que tu aportación se distribuya bajo esos mismos términos.
