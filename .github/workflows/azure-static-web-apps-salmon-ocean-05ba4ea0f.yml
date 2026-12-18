@@ -1,3 +1,8 @@
+# IMPORTANTE: no renombrar este archivo. El Static Web App se creó con la
+# política de autorización «GitHub» (OIDC), y Azure identifica el recurso por la
+# ruta del flujo de trabajo que recibe en el token (GITHUB_WORKFLOW_REF). Si el
+# nombre cambia, el despliegue falla con «Could not determine the Static Web App
+# from the GitHub OIDC workflow reference».
 name: Azure Static Web Apps CI/CD
 
 on:
@@ -9,29 +14,19 @@ on:
     branches:
       - main
 
-permissions:
-  contents: read
-
 jobs:
   build_and_deploy_job:
     if: github.event_name == 'push' || (github.event_name == 'pull_request' && github.event.action != 'closed')
     runs-on: ubuntu-latest
     name: Build and Deploy Job
+    permissions:
+      id-token: write
+      contents: read
     steps:
       - uses: actions/checkout@v4
         with:
           submodules: true
           lfs: false
-
-      - name: Comprobar el token de despliegue
-        env:
-          SWA_TOKEN: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_SALMON_OCEAN_05BA4EA0F }}
-        run: |
-          if [ -z "$SWA_TOKEN" ]; then
-            echo "::error::Falta el secreto de repositorio AZURE_STATIC_WEB_APPS_API_TOKEN_SALMON_OCEAN_05BA4EA0F. Settings -> Secrets and variables -> Actions -> Repository secrets."
-            exit 1
-          fi
-          echo "Token presente: ${#SWA_TOKEN} caracteres."
 
       - name: Instalar pnpm
         uses: pnpm/action-setup@v4
@@ -55,25 +50,46 @@ jobs:
         env:
           PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
 
+      # Credencial real del despliegue bajo la política «GitHub».
+      - name: Get Id Token
+        uses: actions/github-script@v7
+        id: idtoken
+        with:
+          script: return await core.getIDToken()
+          result-encoding: string
+
       - name: Build And Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_SALMON_OCEAN_05BA4EA0F }}
+          github_id_token: ${{ steps.idtoken.outputs.result }}
           action: "upload"
-          app_location: "dist/"
+          app_location: "dist"
           api_location: ""
-          output_location: "dist/"
+          output_location: ""
           skip_app_build: true
 
   close_pull_request_job:
     if: github.event_name == 'pull_request' && github.event.action == 'closed'
     runs-on: ubuntu-latest
     name: Close Pull Request Job
+    permissions:
+      id-token: write
+      contents: read
     steps:
+      - name: Get Id Token
+        uses: actions/github-script@v7
+        id: idtoken
+        with:
+          script: return await core.getIDToken()
+          result-encoding: string
+
       - name: Close Pull Request
         id: closepullrequest
         uses: Azure/static-web-apps-deploy@v1
         with:
           azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_SALMON_OCEAN_05BA4EA0F }}
+          github_id_token: ${{ steps.idtoken.outputs.result }}
           action: "close"
+          app_location: "/"

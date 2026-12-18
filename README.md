@@ -48,6 +48,25 @@ az staticwebapp secrets list --name certificame --query "properties.apiKey" -o t
   `https://certificame.azurestaticapps.net` (*→ Variables*). Es opcional: solo sirve para emitir la
   etiqueta `canonical`.
 
+### Autorización del despliegue (OIDC)
+
+Este recurso se creó con *source: GitHub*, así que su `deploymentAuthPolicy` es `GitHub`: la
+credencial que Azure acepta es el **token de identidad OIDC** del propio flujo de trabajo, no el
+token de despliegue. De ahí los pasos `Get Id Token`, el permiso `id-token: write` y la entrada
+`github_id_token` de la acción. Sin ellos el despliegue se rechaza con *No matching Static Web App
+was found or the api key was invalid*, aunque el secreto sea correcto.
+
+Dos consecuencias prácticas:
+
+- **No renombrar** `.github/workflows/azure-static-web-apps-salmon-ocean-05ba4ea0f.yml`. Azure
+  identifica el recurso por la ruta del flujo de trabajo que viaja en el token; con otro nombre falla
+  con *Could not determine the Static Web App from the GitHub OIDC workflow reference*.
+- El job que cierra las vistas previas de pull request necesita el mismo token de identidad.
+
+Para volver al token de despliegue: *Settings → Configuration → Deployment configuration →
+Deployment authorization policy → Azure deployment token*, resetear el token en *Overview → Manage
+deployment token* y actualizar el secreto. Entonces sobran los pasos de OIDC.
+
 **3. Desplegar:** cada `push` a `main` construye, valida los bancos de preguntas y publica. Las pull
 requests obtienen su propio entorno de vista previa, que se cierra al cerrarlas.
 
