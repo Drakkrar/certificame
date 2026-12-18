@@ -28,8 +28,9 @@ pnpm run build            # genera el sitio estático en dist/
 
 El sitio es estático: no hay servidor, ni base de datos, ni API. Encaja en el plan gratuito.
 
-**1. Crear el recurso** (una vez), sin conectar el repositorio, porque el flujo de trabajo ya está
-en `.github/workflows/azure-static-web-apps.yml`:
+**1. Crear el recurso** (una vez). El flujo de trabajo vive en
+`.github/workflows/azure-static-web-apps-salmon-ocean-05ba4ea0f.yml` y construye con pnpm antes de
+publicar, así que Oryx no interviene:
 
 ```sh
 az group create --name rg-certificame --location westeurope
@@ -39,8 +40,10 @@ az staticwebapp secrets list --name certificame --query "properties.apiKey" -o t
 
 **2. Configurar el repositorio en GitHub:**
 
-- Secreto `AZURE_STATIC_WEB_APPS_API_TOKEN` con el token que devuelve el comando anterior
-  (*Settings → Secrets and variables → Actions → Secrets*).
+- Secreto `AZURE_STATIC_WEB_APPS_API_TOKEN_SALMON_OCEAN_05BA4EA0F` con el token que devuelve el
+  comando anterior (*Settings → Secrets and variables → Actions → Secrets*). Si el recurso se crea
+  desde el portal conectando el repositorio, Azure añade el secreto y la plantilla del flujo de
+  trabajo; el nombre del secreto lleva el sufijo del recurso.
 - Variable `SITE_URL` con la URL que asigna Azure, por ejemplo
   `https://certificame.azurestaticapps.net` (*→ Variables*). Es opcional: solo sirve para emitir la
   etiqueta `canonical`.
