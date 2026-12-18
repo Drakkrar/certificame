@@ -429,7 +429,7 @@ function explanationHtml(question: Question, selected: string[]): string {
           ? `<div class="refs">${question.references
               .map(
                 (reference) =>
-                  `<a href="${reference.url}" target="_blank" rel="noreferrer noopener">↗ ${escapeHtml(reference.label)}</a>`,
+                  `<a href="${escapeHtml(reference.url)}" target="_blank" rel="noreferrer noopener">↗ ${escapeHtml(reference.label)}</a>`,
               )
               .join('')}</div>`
           : ''

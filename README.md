@@ -192,3 +192,36 @@ color sale de los tokens de `:root`, así que un examen nuevo solo aporta su ace
 El estado del intento vive en `sessionStorage` (sobrevive a una recarga, incluido el cronómetro) y
 el historial de notas en `localStorage`, por examen. No hay servidor ni base de datos: el sitio es
 estático.
+
+## Contribuir
+
+Las aportaciones son bienvenidas, sobre todo preguntas nuevas. Antes de abrir una pull
+request lee [CONTRIBUTING.md](CONTRIBUTING.md); el resumen es corto:
+
+- Las preguntas deben ser **originales**. No se aceptan preguntas copiadas de exámenes
+  reales ni de *brain dumps*, aunque estén reescritas.
+- `pnpm run validar` y `pnpm run build` tienen que pasar. CI ejecuta ambos y bloquea el
+  despliegue si fallan.
+- Cada opción incorrecta lleva su justificación en `distractors`, y las referencias
+  apuntan a documentación oficial.
+
+## Privacidad y seguridad
+
+El sitio es estático y no recoge nada: no hay servidor, ni base de datos, ni API, ni
+cookies, ni analítica, ni formularios. El progreso de un intento (`sessionStorage`) y el
+historial de notas (`localStorage`) no salen del navegador, y se borran desde la propia
+ficha del examen.
+
+Los bancos de preguntas se sirven como JSON público (`/examenes/<slug>/preguntas.json`)
+con las respuestas y las explicaciones dentro: es material de estudio, no un examen
+vigilado, así que las respuestas no son un secreto.
+
+El token de despliegue de Azure vive en los secretos del repositorio en GitHub, nunca en el
+código. Si encuentras un problema de seguridad, abre una *issue* —o, si prefieres no
+hacerlo en público, usa *Security → Report a vulnerability* en GitHub.
+
+## Licencia
+
+Todavía no hay fichero `LICENSE`, así que por defecto se aplican todos los derechos
+reservados: el código es visible pero no hay permiso explícito de reutilización. Si
+quieres reutilizar algo, pregunta antes abriendo una issue.
