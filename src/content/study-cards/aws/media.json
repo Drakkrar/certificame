@@ -96,7 +96,10 @@
         "flow": [
           "Reproductor",
           "MediaTailor (manifiesto personalizado)",
-          "Servidor de anuncios + Origen"
+          [
+            "Servidor de anuncios",
+            "Origen"
+          ]
         ],
         "description": "Los anuncios se cosen en el flujo del lado del servidor, con la misma calidad que el contenido."
       },
@@ -115,7 +118,10 @@
         "flow": [
           "Emisor (OBS o SDK)",
           "Canal de IVS",
-          "Reproductor en la aplicación + chat de IVS"
+          [
+            "Reproductor en la aplicación",
+            "Chat de IVS"
+          ]
         ],
         "description": "Se crea un canal y se emite, sin montar la cadena de codificación y empaquetado."
       },

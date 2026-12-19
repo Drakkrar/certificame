@@ -75,7 +75,10 @@
         "flow": [
           "Usuario",
           "Agente en AgentCore Runtime",
-          "Gateway (herramientas y API) + Memoria",
+          [
+            "Gateway (herramientas y API)",
+            "Memoria"
+          ],
           "Modelo fundacional"
         ],
         "description": "Funciona con cualquier marco de agentes y aporta la infraestructura segura que falta para pasar del prototipo a producción."
@@ -391,7 +394,10 @@
         "flow": [
           "Audio de la consulta",
           "HealthScribe",
-          "Transcripción + nota clínica con referencias"
+          [
+            "Transcripción",
+            "Nota clínica con referencias"
+          ]
         ],
         "description": "Cada frase de la nota enlaza con el fragmento de la conversación que la respalda."
       },

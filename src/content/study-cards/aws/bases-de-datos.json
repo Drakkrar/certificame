@@ -34,7 +34,10 @@
       "architecture": {
         "flow": [
           "Aplicación",
-          "Punto de enlace de escritura (instancia principal) + punto de enlace de lectura (réplicas)",
+          [
+            "Punto de enlace de escritura (instancia principal)",
+            "Punto de enlace de lectura (réplicas)"
+          ],
           "Volumen compartido en 3 AZ"
         ],
         "description": "El almacenamiento guarda seis copias en tres zonas; si cae la instancia principal una réplica asume la escritura en segundos."

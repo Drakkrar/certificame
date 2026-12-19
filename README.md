@@ -207,7 +207,7 @@ coincide con el `provider` de algún examen, la página hereda su color de acent
       "summary": "Qué es el servicio, en una frase.",
       "useCases": ["Caso de uso 1", "Caso de uso 2"],
       "architecture": {
-        "flow": ["Usuarios", "CloudFront", "Bucket S3 privado"],
+        "flow": ["Usuarios", ["Route 53", "CloudFront (caché)"], "Bucket S3 privado"],
         "description": "Cómo encajan las piezas del flujo."
       },
       "url": "https://aws.amazon.com/s3/"
@@ -216,8 +216,16 @@ coincide con el `provider` de algún examen, la página hereda su color de acent
 }
 ```
 
+`flow` se pinta como un diagrama de arriba abajo. Es un SVG que se genera al compilar
+(`src/lib/diagram.ts`), sin librerías de diagramas ni JavaScript en el navegador, y usa los colores
+del tema:
+
+- Cada elemento es una etapa. Un texto es un componente; una lista de dos o tres textos son
+  componentes en paralelo, y todos se conectan con los de la etapa anterior y la siguiente.
+- Un paréntesis al final, como en `"CloudFront (caché)"`, se muestra como detalle bajo el nombre.
+
 `pnpm run validar` comprueba que los identificadores no se repitan y que cada tarjeta tenga al
-menos dos casos de uso, un flujo de dos pasos o más y un enlace oficial.
+menos dos casos de uso, un flujo de dos etapas o más y un enlace oficial.
 
 ## Estructura
 
@@ -229,7 +237,9 @@ src/
 │   ├── question-sets/         # bancos de preguntas, agrupados por examen
 │   └── study-cards/           # tarjetas de estudio: <proveedor>/<categoria>.json
 ├── lib/exams.ts               # lectura, validación cruzada y agregados
+├── components/ArchDiagram.astro  # diagrama de arquitectura de una tarjeta (SVG)
 ├── lib/cards.ts               # lectura de las tarjetas de estudio
+├── lib/diagram.ts             # cálculo del diagrama a partir de `flow`
 ├── pages/
 │   ├── index.astro            # catálogo
 │   ├── tarjetas/

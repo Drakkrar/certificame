@@ -115,7 +115,10 @@
         "flow": [
           "Código (zip o Docker)",
           "Entorno de Beanstalk",
-          "ALB + Auto Scaling",
+          [
+            "ALB",
+            "Auto Scaling"
+          ],
           "RDS externa"
         ],
         "description": "El equipo sube el código y Beanstalk crea el entorno; la base de datos se mantiene fuera del entorno para que sobreviva a su eliminación."

@@ -271,7 +271,11 @@
       ],
       "architecture": {
         "flow": [
-          "Managed Service for Prometheus + CloudWatch + X-Ray",
+          [
+            "Managed Service for Prometheus",
+            "CloudWatch",
+            "X-Ray"
+          ],
           "Managed Grafana (SSO)",
           "Paneles"
         ],

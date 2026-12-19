@@ -250,7 +250,10 @@
       ],
       "architecture": {
         "flow": [
-          "Datos de la empresa A + datos de la empresa B",
+          [
+            "Datos de la empresa A",
+            "Datos de la empresa B"
+          ],
           "Colaboración de Clean Rooms (reglas de análisis)",
           "Resultados agregados"
         ],

@@ -229,7 +229,10 @@
       ],
       "architecture": {
         "flow": [
-          "NFS local + S3",
+          [
+            "NFS local",
+            "S3"
+          ],
           "Amazon File Cache",
           "Instancias de cómputo en AWS"
         ],

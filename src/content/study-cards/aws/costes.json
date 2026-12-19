@@ -93,7 +93,10 @@
       "architecture": {
         "flow": [
           "Cuentas de la organización",
-          "Grupos de facturación + reglas de precios",
+          [
+            "Grupos de facturación",
+            "Reglas de precios"
+          ],
           "Factura pro forma por unidad"
         ],
         "description": "No modifica la factura real de AWS: genera una vista paralela para mostrar o repercutir costes."

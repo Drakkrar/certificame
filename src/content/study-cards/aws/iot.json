@@ -112,7 +112,11 @@
       ],
       "architecture": {
         "flow": [
-          "SiteWise + vídeo + modelos 3D",
+          [
+            "SiteWise",
+            "Vídeo",
+            "Modelos 3D"
+          ],
           "Gemelo en TwinMaker",
           "Panel en Grafana"
         ],

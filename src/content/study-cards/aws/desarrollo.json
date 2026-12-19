@@ -156,7 +156,10 @@
           "sam build",
           "sam deploy",
           "CloudFormation",
-          "Lambda + API Gateway"
+          [
+            "Lambda",
+            "API Gateway"
+          ]
         ],
         "description": "La plantilla SAM es una extensión de CloudFormation que se transforma al desplegar."
       },

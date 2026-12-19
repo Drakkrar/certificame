@@ -89,8 +89,12 @@ const studyCard = z.object({
   summary: z.string().min(1),
   useCases: z.array(z.string().min(1)).min(2),
   architecture: z.object({
-    /** Componentes en orden; se pintan como una cadena A → B → C. */
-    flow: z.array(z.string().min(1)).min(2),
+    /**
+     * Etapas del diagrama, de arriba abajo. Cada una es un componente o una
+     * lista de componentes en paralelo: ["Usuarios", ["Route 53", "CloudFront"], "ALB"].
+     * Un paréntesis final, "CloudFront (caché)", se pinta como detalle del nodo.
+     */
+    flow: z.array(z.union([z.string().min(1), z.array(z.string().min(1)).min(2).max(3)])).min(2),
     description: z.string().min(1),
   }),
   /** Página oficial del servicio. */

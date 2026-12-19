@@ -172,7 +172,10 @@
       "architecture": {
         "flow": [
           "Usuarios",
-          "CloudFront + ACL web de WAF (reglas gestionadas, límite de tasa)",
+          [
+            "CloudFront",
+            "ACL web de WAF (reglas gestionadas, límite de tasa)"
+          ],
           "ALB"
         ],
         "description": "Las reglas se evalúan en el borde antes de llegar al origen; se asocia a CloudFront, ALB, API Gateway o AppSync."
@@ -191,7 +194,10 @@
       "architecture": {
         "flow": [
           "Atacantes y usuarios",
-          "Route 53 + CloudFront (Shield Advanced)",
+          [
+            "Route 53",
+            "CloudFront (Shield Advanced)"
+          ],
           "WAF",
           "Origen"
         ],
@@ -270,7 +276,11 @@
       ],
       "architecture": {
         "flow": [
-          "EC2 (agente de SSM) + ECR + Lambda",
+          [
+            "EC2 (agente de SSM)",
+            "ECR",
+            "Lambda"
+          ],
           "Inspector (puntuación de riesgo)",
           "Security Hub"
         ],

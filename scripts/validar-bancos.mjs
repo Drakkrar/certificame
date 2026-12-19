@@ -146,7 +146,17 @@ for (const file of walk(CARDS_DIR)) {
 
     if (!card.name?.trim() || !card.summary?.trim()) fail(where, 'faltan el nombre o el resumen');
     if ((card.useCases?.length ?? 0) < 2) fail(where, 'necesita al menos dos casos de uso');
-    if ((card.architecture?.flow?.length ?? 0) < 2) fail(where, 'el flujo de la arquitectura necesita al menos dos pasos');
+    const flow = card.architecture?.flow ?? [];
+    if (flow.length < 2) fail(where, 'el flujo de la arquitectura necesita al menos dos pasos');
+    for (const stage of flow) {
+      // Una etapa es un componente o entre dos y tres en paralelo (más no caben en el diagrama).
+      const parts = Array.isArray(stage) ? stage : [stage];
+      if (parts.some((part) => typeof part !== 'string' || !part.trim())) {
+        fail(where, 'el flujo de la arquitectura tiene un componente vacío');
+      } else if (Array.isArray(stage) && (parts.length < 2 || parts.length > 3)) {
+        fail(where, `una etapa en paralelo admite 2 o 3 componentes, no ${parts.length}: ${parts.join(' + ')}`);
+      }
+    }
     if (!card.architecture?.description?.trim()) fail(where, 'falta la descripción de la arquitectura');
     if (!/^https?:\/\//.test(card.url ?? '')) fail(where, `URL inválida: ${card.url}`);
   }

@@ -1,0 +1,33 @@
+---
+import { layoutDiagram, type FlowStage } from '../lib/diagram';
+
+interface Props {
+  flow: FlowStage[];
+}
+
+const diagram = layoutDiagram(Astro.props.flow);
+---
+
+<svg
+  class="arch"
+  viewBox={`0 0 ${diagram.width} ${diagram.height}`}
+  width={diagram.width}
+  height={diagram.height}
+  role="img"
+  aria-label={diagram.label}
+>
+  <path class="arch-edge" d={diagram.edges}></path>
+  <path class="arch-head" d={diagram.heads}></path>
+  {
+    diagram.nodes.map((node) => (
+      <g>
+        <rect class="arch-node" x={node.x} y={node.y} width={node.width} height={node.height} rx="8" />
+        {node.lines.map((line) => (
+          <text class={`arch-${line.kind}`} x={node.cx} y={line.y}>
+            {line.text}
+          </text>
+        ))}
+      </g>
+    ))
+  }
+</svg>
