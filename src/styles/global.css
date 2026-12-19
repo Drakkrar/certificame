@@ -728,6 +728,34 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
 .study-grid.is-review .study-card summary::-webkit-details-marker { display: none; }
 .study-grid.is-review .study-card details[open] summary { display: none; }
 
+/* Modo zen: una sola tarjeta, grande y centrada, sin nada alrededor. */
+.zen-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  width: min(760px, 100%);
+  margin: 0 auto 1.25rem;
+}
+
+.zen-bar .spacer { flex: 1; }
+.zen-bar #zen-position { min-width: 5.5rem; text-align: center; font-variant-numeric: tabular-nums; }
+
+body.is-zen .site-header,
+body.is-zen .site-footer,
+body.is-zen main .wrap > :not(.zen-bar, .study-grid),
+body.is-zen .study-card:not(.is-current) {
+  display: none;
+}
+
+body.is-zen .study-grid { display: block; width: min(760px, 100%); margin-inline: auto; }
+body.is-zen .study-card { padding: clamp(1.35rem, 4vw, 2.5rem); gap: 1rem; }
+body.is-zen .study-card h2 { font-size: clamp(1.5rem, 4vw, 2.1rem); }
+body.is-zen .study-card .study-summary { font-size: 1.08rem; }
+body.is-zen .study-card ul { font-size: 1rem; }
+body.is-zen .study-card .study-arch { font-size: 0.98rem; }
+body.is-zen .flow { font-size: 0.9rem; }
+
 /* Flujo de la arquitectura: componentes encadenados con flechas. */
 .flow {
   list-style: none;

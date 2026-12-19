@@ -184,11 +184,16 @@ Detalles útiles:
 
 ## Tarjetas de estudio
 
-`/tarjetas` reúne una tarjeta por servicio de AWS con tres partes: el recurso (qué es), sus casos
-de uso y un ejemplo de arquitectura. Se pueden buscar, filtrar por categoría, barajar y repasar en
-modo «tarjeta tapada».
+`/tarjetas` lista los proveedores de nube y `/tarjetas/<proveedor>` reúne una tarjeta por servicio
+con tres partes: el recurso (qué es), sus casos de uso y un ejemplo de arquitectura. Se pueden
+buscar, filtrar por categoría, barajar, repasar en modo «tarjeta tapada» y recorrer de una en una
+con las flechas en el modo zen.
 
-Viven en `src/content/study-cards/<proveedor>/<categoria>.json`, un fichero por categoría:
+Viven en `src/content/study-cards/<proveedor>/<categoria>.json`, un fichero por categoría. El nombre
+de la carpeta es la URL del proveedor, así que para añadir otra nube basta con crear su carpeta
+(por ejemplo `study-cards/azure/`): aparece sola en `/tarjetas`, sin tocar código. Todos los
+ficheros de una carpeta deben declarar el mismo `provider`, que es el nombre que se muestra; si
+coincide con el `provider` de algún examen, la página hereda su color de acento.
 
 ```json
 {
@@ -222,12 +227,14 @@ src/
 ├── content/
 │   ├── exams/                 # un JSON de metadatos por certificación
 │   ├── question-sets/         # bancos de preguntas, agrupados por examen
-│   └── study-cards/           # tarjetas de estudio, un JSON por categoría
+│   └── study-cards/           # tarjetas de estudio: <proveedor>/<categoria>.json
 ├── lib/exams.ts               # lectura, validación cruzada y agregados
 ├── lib/cards.ts               # lectura de las tarjetas de estudio
 ├── pages/
 │   ├── index.astro            # catálogo
-│   ├── tarjetas.astro         # tarjetas de estudio con búsqueda y modo repaso
+│   ├── tarjetas/
+│   │   ├── index.astro        # proveedores con tarjetas
+│   │   └── [proveedor].astro  # tarjetas de un proveedor: búsqueda, repaso y modo zen
 │   ├── 404.astro
 │   └── examenes/[exam]/
 │       ├── index.astro        # ficha del examen y configuración del intento

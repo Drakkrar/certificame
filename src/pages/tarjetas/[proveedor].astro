@@ -1,9 +1,18 @@
 ---
-import Layout from '../layouts/Layout.astro';
-import { getStudyDecks } from '../lib/cards';
+import Layout from '../../layouts/Layout.astro';
+import { getStudyProviders, type StudyProvider } from '../../lib/cards';
 
-const decks = await getStudyDecks();
-const total = decks.reduce((sum, deck) => sum + deck.cards.length, 0);
+export async function getStaticPaths() {
+  const providers = await getStudyProviders();
+  return providers.map((provider) => ({ params: { proveedor: provider.slug }, props: { provider } }));
+}
+
+interface Props {
+  provider: StudyProvider;
+}
+
+const { provider } = Astro.props;
+const { decks, total } = provider;
 
 /** Texto de búsqueda de una tarjeta: minúsculas y sin tildes. */
 const normalize = (text: string) =>
@@ -14,22 +23,27 @@ const normalize = (text: string) =>
 ---
 
 <Layout
-  title="Tarjetas de estudio · Certifícame"
-  description="Tarjetas de estudio de los servicios de AWS: qué es cada uno, sus casos de uso y un ejemplo de arquitectura."
-  backHref="/"
+  title={`Tarjetas de ${provider.name} · Certifícame`}
+  description={`Tarjetas de estudio de los servicios de ${provider.name}: qué es cada uno, sus casos de uso y un ejemplo de arquitectura.`}
+  accent={provider.accent}
+  backHref="/tarjetas"
   shortcuts={[
     { keys: ['b'], label: 'Buscar un servicio' },
     { keys: ['c'], label: 'Elegir la categoría' },
     { keys: ['r'], label: 'Activar o desactivar el modo repaso' },
     { keys: ['m'], label: 'Barajar las tarjetas' },
+    { keys: ['z'], label: 'Entrar o salir del modo zen (una tarjeta)' },
+    { keys: ['←', '→'], label: 'Modo zen: tarjeta anterior / siguiente' },
+    { keys: ['↓'], label: 'Modo zen con repaso: destapar o tapar la tarjeta' },
+    { keys: ['Esc'], label: 'Salir del modo zen' },
   ]}
 >
-  <p class="small"><a href="/">← Todos los exámenes</a></p>
+  <p class="small"><a href="/tarjetas">← Todos los proveedores</a></p>
 
   <header style="margin-bottom:1.5rem;max-width:70ch">
-    <h1 style="margin-bottom:0.5rem">Tarjetas de estudio</h1>
+    <h1 style="margin-bottom:0.5rem">Tarjetas de {provider.name}</h1>
     <p class="muted" style="margin:0">
-      {total} servicios de AWS en {decks.length} categorías. Cada tarjeta resume el recurso, sus casos
+      {total} servicios de {provider.name} en {decks.length} categorías. Cada tarjeta resume el recurso, sus casos
       de uso y un ejemplo de arquitectura. En el modo repaso solo se ve el nombre: intenta recordar el
       resto antes de destapar la tarjeta.
     </p>
@@ -54,7 +68,31 @@ const normalize = (text: string) =>
     <button class="btn btn--ghost" id="card-shuffle" type="button" data-hotkey="m">
       Barajar <kbd aria-hidden="true">m</kbd>
     </button>
+    <button class="btn btn--ghost" id="zen-open" type="button" data-hotkey="z">
+      Modo zen <kbd aria-hidden="true">z</kbd>
+    </button>
     <span class="small dim" id="card-count" aria-live="polite">{total} tarjetas</span>
+  </div>
+
+  <!-- Modo zen: una sola tarjeta en pantalla; se cambia con las flechas. -->
+  <div class="zen-bar" id="zen-bar" hidden>
+    <button class="btn btn--sm" id="zen-prev" type="button" data-hotkey="arrowleft" aria-label="Tarjeta anterior">
+      <kbd aria-hidden="true">←</kbd> Anterior
+    </button>
+    <span class="small dim" id="zen-position" aria-live="polite"></span>
+    <button class="btn btn--sm" id="zen-next" type="button" data-hotkey="arrowright" aria-label="Tarjeta siguiente">
+      Siguiente <kbd aria-hidden="true">→</kbd>
+    </button>
+    <span class="spacer"></span>
+    <button class="btn btn--sm" id="zen-reveal" type="button" data-hotkey="arrowdown" hidden>
+      Destapar <kbd aria-hidden="true">↓</kbd>
+    </button>
+    <button class="btn btn--sm" id="zen-review" type="button" aria-pressed="false" data-hotkey="r">
+      Repaso <kbd aria-hidden="true">r</kbd>
+    </button>
+    <button class="btn btn--sm btn--ghost" id="zen-close" type="button" data-hotkey="z">
+      Salir <kbd aria-hidden="true">Esc</kbd>
+    </button>
   </div>
 
   <div class="study-grid" id="study-grid">
@@ -70,7 +108,7 @@ const normalize = (text: string) =>
             )}
           >
             <div class="meta-row">
-              <span class="chip">{deck.provider}</span>
+              <span class="chip">{provider.name}</span>
               <span class="chip chip--accent">{deck.category}</span>
             </div>
             <h2>{card.name}</h2>
@@ -134,7 +172,65 @@ const normalize = (text: string) =>
       review.setAttribute('aria-pressed', String(on));
       review.classList.toggle('btn--primary', on);
       for (const card of cards) card.querySelector('details')!.open = !on;
+      zenReview.setAttribute('aria-pressed', String(on));
+      zenReview.classList.toggle('btn--primary', on);
+      zenReveal.hidden = !on;
     }
+
+    /* ---------------------------------------------------------- modo zen */
+    const zenBar = document.getElementById('zen-bar')!;
+    const zenPosition = document.getElementById('zen-position')!;
+    const zenReview = document.getElementById('zen-review')!;
+    const zenReveal = document.getElementById('zen-reveal')!;
+    let zenCards: HTMLElement[] = [];
+    let zenIndex = 0;
+
+    const isZen = () => document.body.classList.contains('is-zen');
+
+    function showZen(index: number) {
+      zenCards[zenIndex]?.classList.remove('is-current');
+      zenIndex = (index + zenCards.length) % zenCards.length;
+      const card = zenCards[zenIndex]!;
+      // En repaso, cada tarjeta nueva llega tapada.
+      card.querySelector('details')!.open = !grid.classList.contains('is-review');
+      card.classList.add('is-current');
+      zenPosition.textContent = `${zenIndex + 1} / ${zenCards.length}`;
+    }
+
+    function openZen() {
+      // Respeta el filtro y el orden (barajado o no) de ese momento.
+      zenCards = cards.filter((card) => !card.hidden);
+      if (zenCards.length === 0) return;
+      document.body.classList.add('is-zen');
+      zenBar.hidden = false;
+      showZen(0);
+      window.scrollTo(0, 0);
+    }
+
+    function closeZen() {
+      const current = zenCards[zenIndex];
+      current?.classList.remove('is-current');
+      document.body.classList.remove('is-zen');
+      zenBar.hidden = true;
+      current?.scrollIntoView({ block: 'center' });
+    }
+
+    document.getElementById('zen-open')!.addEventListener('click', openZen);
+    document.getElementById('zen-close')!.addEventListener('click', closeZen);
+    document.getElementById('zen-prev')!.addEventListener('click', () => showZen(zenIndex - 1));
+    document.getElementById('zen-next')!.addEventListener('click', () => showZen(zenIndex + 1));
+    zenReview.addEventListener('click', () => {
+      setReview(!grid.classList.contains('is-review'));
+      showZen(zenIndex);
+    });
+    zenReveal.addEventListener('click', () => {
+      const details = zenCards[zenIndex]!.querySelector('details')!;
+      details.open = !details.open;
+    });
+    window.addEventListener('keydown', (event) => {
+      const dialogOpen = document.querySelector('dialog[open]');
+      if (event.key === 'Escape' && isZen() && !dialogOpen) closeZen();
+    });
 
     search.addEventListener('input', filter);
     category.addEventListener('change', filter);
@@ -147,9 +243,11 @@ const normalize = (text: string) =>
       grid.append(...cards);
     });
 
-    // Enlace directo a una categoría: /tarjetas?categoria=Almacenamiento
+    // Enlace directo a una categoría: /tarjetas/aws?categoria=Almacenamiento
     const params = new URLSearchParams(location.search);
     if (params.get('categoria')) category.value = params.get('categoria')!;
     filter();
+    // /tarjetas/aws?zen abre directamente en modo zen (útil como marcador).
+    if (params.has('zen')) openZen();
   </script>
 </Layout>

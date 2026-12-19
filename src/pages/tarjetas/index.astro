@@ -1,0 +1,54 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { getStudyProviders } from '../../lib/cards';
+
+const providers = await getStudyProviders();
+---
+
+<Layout
+  title="Tarjetas de estudio · Certifícame"
+  description="Tarjetas de estudio de los servicios de cada proveedor de nube: qué es cada uno, sus casos de uso y un ejemplo de arquitectura."
+  backHref="/"
+  shortcuts={[
+    { keys: [`1…${Math.min(providers.length, 9)}`], label: 'Abrir las tarjetas del proveedor de ese número' },
+  ]}
+>
+  <p class="small"><a href="/">← Todos los exámenes</a></p>
+
+  <header style="margin-bottom:2.25rem;max-width:62ch">
+    <h1 style="margin-bottom:0.5rem">Tarjetas de estudio</h1>
+    <p class="muted" style="margin:0">
+      Elige un proveedor de nube. Cada tarjeta resume un servicio: qué es, sus casos de uso y un
+      ejemplo de arquitectura.
+    </p>
+  </header>
+
+  <div class="exam-grid">
+    {
+      providers.map((provider, index) => (
+        <a
+          class="card exam-card"
+          href={`/tarjetas/${provider.slug}`}
+          style={provider.accent ? `--card-accent: ${provider.accent}` : undefined}
+          data-hotkey={index < 9 ? String(index + 1) : undefined}
+        >
+          <div class="meta-row">
+            <span class="chip chip--accent" style={provider.accent ? `--accent: ${provider.accent}` : undefined}>
+              Tarjetas
+            </span>
+            {index < 9 && <kbd class="card-key" aria-hidden="true">{index + 1}</kbd>}
+          </div>
+          <h3>{provider.name}</h3>
+          <p class="summary">
+            {provider.decks.slice(0, 5).map((deck) => deck.category).join(' · ')}
+            {provider.decks.length > 5 && ` y ${provider.decks.length - 5} categorías más`}
+          </p>
+          <div class="facts">
+            <span><b>{provider.total}</b> tarjetas</span>
+            <span><b>{provider.decks.length}</b> categorías</span>
+          </div>
+        </a>
+      ))
+    }
+  </div>
+</Layout>

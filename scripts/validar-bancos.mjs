@@ -115,6 +115,7 @@ for (const [slug, exam] of exams) {
 
 /* ------------------------------------------------- tarjetas de estudio */
 const seenCards = new Map();
+const cardProviders = new Map();
 for (const file of walk(CARDS_DIR)) {
   let deck;
   try {
@@ -124,6 +125,18 @@ for (const file of walk(CARDS_DIR)) {
     continue;
   }
   if (!deck.provider || !deck.category) fail(file, 'faltan "provider" o "category"');
+
+  // La carpeta es la ruta del proveedor (/tarjetas/<carpeta>): un nombre por carpeta.
+  const folder = relative(CARDS_DIR, file).split(sep);
+  if (folder.length !== 2) {
+    fail(file, `debe estar en ${CARDS_DIR}/<proveedor>/<categoria>.json`);
+  } else if (deck.provider) {
+    const known = cardProviders.get(folder[0]);
+    if (known && known !== deck.provider) {
+      fail(file, `declara el proveedor "${deck.provider}", pero la carpeta "${folder[0]}" ya usa "${known}"`);
+    }
+    cardProviders.set(folder[0], deck.provider);
+  }
 
   for (const card of deck.cards ?? []) {
     const where = `${file} [${card.id}]`;
