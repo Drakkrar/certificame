@@ -1,0 +1,104 @@
+{
+  "provider": "AWS",
+  "category": "Contenedores",
+  "order": 2,
+  "cards": [
+    {
+      "id": "aws-ecs",
+      "name": "Amazon ECS",
+      "summary": "Orquestador de contenedores propio de AWS, sencillo e integrado con IAM, ALB y CloudWatch; funciona sobre EC2 o Fargate.",
+      "useCases": [
+        "Microservicios en contenedores sin la complejidad de Kubernetes",
+        "Trabajos por lotes en contenedor",
+        "Migrar aplicaciones Docker existentes"
+      ],
+      "architecture": {
+        "flow": [
+          "ECR",
+          "Definición de tarea",
+          "Servicio de ECS (Fargate)",
+          "Application Load Balancer"
+        ],
+        "description": "El servicio mantiene el número deseado de tareas, las registra en el balanceador y despliega versiones nuevas de forma progresiva."
+      },
+      "url": "https://aws.amazon.com/ecs/"
+    },
+    {
+      "id": "aws-eks",
+      "name": "Amazon EKS",
+      "summary": "Kubernetes gestionado: AWS opera el plano de control y tú usas las API y herramientas estándar de Kubernetes.",
+      "useCases": [
+        "Equipos que ya usan Kubernetes",
+        "Portabilidad entre nubes y entornos locales",
+        "Plataformas internas con muchos microservicios"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios",
+          "ALB (controlador de balanceadores)",
+          "Pods en nodos gestionados o Fargate",
+          "Aurora"
+        ],
+        "description": "El plano de control es multi-AZ y gestionado; los pods asumen roles de IAM con Pod Identity para acceder a otros servicios."
+      },
+      "url": "https://aws.amazon.com/eks/"
+    },
+    {
+      "id": "aws-ecr",
+      "name": "Amazon ECR",
+      "summary": "Registro privado de imágenes de contenedor y artefactos OCI, con escaneo de vulnerabilidades y replicación.",
+      "useCases": [
+        "Guardar las imágenes que usan ECS, EKS y Lambda",
+        "Analizar vulnerabilidades al subir imágenes",
+        "Replicar imágenes entre regiones y cuentas"
+      ],
+      "architecture": {
+        "flow": [
+          "CodeBuild (docker build)",
+          "ECR (escaneo)",
+          "ECS o EKS"
+        ],
+        "description": "La canalización publica la imagen, ECR la analiza y las reglas de ciclo de vida eliminan las versiones antiguas."
+      },
+      "url": "https://aws.amazon.com/ecr/"
+    },
+    {
+      "id": "aws-rosa",
+      "name": "Red Hat OpenShift Service on AWS",
+      "summary": "OpenShift gestionado conjuntamente por Red Hat y AWS, facturado a través de AWS.",
+      "useCases": [
+        "Migrar cargas OpenShift locales",
+        "Empresas estandarizadas en Red Hat",
+        "Plataforma de contenedores con soporte conjunto"
+      ],
+      "architecture": {
+        "flow": [
+          "OpenShift local",
+          "Clúster ROSA en la VPC",
+          "Servicios de AWS (RDS, S3)"
+        ],
+        "description": "Las aplicaciones se trasladan sin cambiar herramientas ni operadores de OpenShift y consumen servicios nativos de AWS."
+      },
+      "url": "https://aws.amazon.com/rosa/"
+    },
+    {
+      "id": "aws-eks-anywhere",
+      "name": "Amazon EKS Anywhere y ECS Anywhere",
+      "summary": "Llevan EKS y ECS a servidores propios, para operar contenedores locales con las mismas herramientas que en la nube.",
+      "useCases": [
+        "Cargas que deben quedarse en el centro de datos",
+        "Operación homogénea en entornos híbridos",
+        "Sitios con conectividad limitada"
+      ],
+      "architecture": {
+        "flow": [
+          "Servidores locales",
+          "Clúster EKS Anywhere o instancias externas de ECS",
+          "Gestión desde la consola de AWS"
+        ],
+        "description": "Los contenedores corren en hardware propio por latencia o normativa, mientras el despliegue y la observabilidad se centralizan en AWS."
+      },
+      "url": "https://aws.amazon.com/eks/eks-anywhere/"
+    }
+  ]
+}

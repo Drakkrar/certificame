@@ -1,0 +1,145 @@
+{
+  "provider": "AWS",
+  "category": "Servicios multimedia",
+  "order": 18,
+  "cards": [
+    {
+      "id": "aws-mediaconvert",
+      "name": "AWS Elemental MediaConvert",
+      "summary": "Transcodificación de vídeo basada en ficheros para distribución bajo demanda.",
+      "useCases": [
+        "Convertir vídeos a HLS o DASH",
+        "Generar varias calidades",
+        "Preparar catálogos de vídeo bajo demanda"
+      ],
+      "architecture": {
+        "flow": [
+          "Vídeo original en S3",
+          "Lambda",
+          "Trabajo de MediaConvert",
+          "S3 (HLS)",
+          "CloudFront"
+        ],
+        "description": "Cada vídeo subido se convierte a varios perfiles adaptativos y se distribuye por la CDN."
+      },
+      "url": "https://aws.amazon.com/mediaconvert/"
+    },
+    {
+      "id": "aws-medialive",
+      "name": "AWS Elemental MediaLive",
+      "summary": "Codificación de vídeo en directo con calidad de emisión.",
+      "useCases": [
+        "Retransmitir eventos en directo",
+        "Canales lineales 24/7",
+        "Streaming multidispositivo"
+      ],
+      "architecture": {
+        "flow": [
+          "Cámara o codificador",
+          "MediaLive",
+          "MediaPackage",
+          "CloudFront",
+          "Espectadores"
+        ],
+        "description": "Las entradas redundantes y la canalización doble dan alta disponibilidad al directo."
+      },
+      "url": "https://aws.amazon.com/medialive/"
+    },
+    {
+      "id": "aws-mediapackage",
+      "name": "AWS Elemental MediaPackage",
+      "summary": "Empaqueta y origina vídeo en directo y bajo demanda en varios formatos, con DRM.",
+      "useCases": [
+        "Entregar en HLS, DASH y CMAF",
+        "Protección de contenido con DRM",
+        "Pausa y retroceso en directo"
+      ],
+      "architecture": {
+        "flow": [
+          "MediaLive",
+          "MediaPackage (empaquetado al vuelo + DRM)",
+          "CloudFront"
+        ],
+        "description": "Una sola señal se adapta al formato que necesita cada dispositivo."
+      },
+      "url": "https://aws.amazon.com/mediapackage/"
+    },
+    {
+      "id": "aws-mediaconnect",
+      "name": "AWS Elemental MediaConnect",
+      "summary": "Transporte fiable y seguro de vídeo en directo hacia la nube y entre ubicaciones.",
+      "useCases": [
+        "Contribución desde eventos",
+        "Sustituir enlaces satelitales",
+        "Compartir señales con socios"
+      ],
+      "architecture": {
+        "flow": [
+          "Sede del evento",
+          "Flujo de MediaConnect (SRT o Zixi)",
+          "MediaLive y socios"
+        ],
+        "description": "El vídeo viaja cifrado y con corrección de errores sobre redes IP."
+      },
+      "url": "https://aws.amazon.com/mediaconnect/"
+    },
+    {
+      "id": "aws-mediatailor",
+      "name": "AWS Elemental MediaTailor",
+      "summary": "Inserción de anuncios personalizados en el servidor y montaje de canales lineales.",
+      "useCases": [
+        "Monetizar el streaming con anuncios dirigidos",
+        "Evitar bloqueadores de anuncios",
+        "Crear canales a partir de contenido bajo demanda"
+      ],
+      "architecture": {
+        "flow": [
+          "Reproductor",
+          "MediaTailor (manifiesto personalizado)",
+          "Servidor de anuncios + Origen"
+        ],
+        "description": "Los anuncios se cosen en el flujo del lado del servidor, con la misma calidad que el contenido."
+      },
+      "url": "https://aws.amazon.com/mediatailor/"
+    },
+    {
+      "id": "aws-ivs",
+      "name": "Amazon IVS",
+      "summary": "Streaming en directo interactivo y gestionado, de baja latencia, fácil de integrar en aplicaciones.",
+      "useCases": [
+        "Directos con chat y encuestas",
+        "Compras en directo",
+        "Streaming generado por usuarios"
+      ],
+      "architecture": {
+        "flow": [
+          "Emisor (OBS o SDK)",
+          "Canal de IVS",
+          "Reproductor en la aplicación + chat de IVS"
+        ],
+        "description": "Se crea un canal y se emite, sin montar la cadena de codificación y empaquetado."
+      },
+      "url": "https://aws.amazon.com/ivs/"
+    },
+    {
+      "id": "aws-deadline-cloud",
+      "name": "AWS Deadline Cloud",
+      "summary": "Gestión de granjas de renderizado en la nube para efectos visuales, animación y diseño.",
+      "useCases": [
+        "Renderizado de películas y series",
+        "Picos de producción",
+        "Renderizado de diseño arquitectónico"
+      ],
+      "architecture": {
+        "flow": [
+          "Artista (Maya, Blender)",
+          "Cola de Deadline Cloud",
+          "Flota gestionada (Spot)",
+          "Fotogramas en S3"
+        ],
+        "description": "La flota crece con la cola de trabajos y se paga por lo usado."
+      },
+      "url": "https://aws.amazon.com/deadline-cloud/"
+    }
+  ]
+}

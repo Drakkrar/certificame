@@ -1,0 +1,321 @@
+{
+  "provider": "AWS",
+  "category": "Analítica",
+  "order": 6,
+  "cards": [
+    {
+      "id": "aws-athena",
+      "name": "Amazon Athena",
+      "summary": "Consultas SQL sin servidor directamente sobre datos en S3; se paga por los datos escaneados.",
+      "useCases": [
+        "Análisis puntual de un lago de datos",
+        "Consultar registros (CloudTrail, ALB, VPC Flow Logs)",
+        "Consultas federadas a otras fuentes"
+      ],
+      "architecture": {
+        "flow": [
+          "S3 (Parquet particionado)",
+          "Glue Data Catalog",
+          "Athena",
+          "Amazon Quick"
+        ],
+        "description": "El catálogo describe las tablas y Athena las consulta sin cargar nada; particionar y usar formatos columnares reduce el coste."
+      },
+      "url": "https://aws.amazon.com/athena/"
+    },
+    {
+      "id": "aws-emr",
+      "name": "Amazon EMR",
+      "summary": "Plataforma gestionada de macrodatos para Spark, Hive, Presto, Flink y otros marcos de código abierto.",
+      "useCases": [
+        "ETL a gran escala con Spark",
+        "Migrar clústeres Hadoop locales",
+        "Procesamiento con nodos Spot"
+      ],
+      "architecture": {
+        "flow": [
+          "S3 (datos en bruto)",
+          "Clúster EMR (Spark, nodos de tarea Spot)",
+          "S3 (datos procesados)"
+        ],
+        "description": "El cómputo se separa del almacenamiento: el clúster es transitorio, lee y escribe en S3 y se apaga al terminar."
+      },
+      "url": "https://aws.amazon.com/emr/"
+    },
+    {
+      "id": "aws-redshift",
+      "name": "Amazon Redshift",
+      "summary": "Almacén de datos columnar de procesamiento masivo en paralelo, aprovisionado o sin servidor.",
+      "useCases": [
+        "Informes e inteligencia de negocio a escala de petabytes",
+        "Consolidar datos de muchos sistemas",
+        "Consultar el lago de datos con Redshift Spectrum"
+      ],
+      "architecture": {
+        "flow": [
+          "Bases operacionales",
+          "DMS o Glue",
+          "S3",
+          "Redshift (COPY)",
+          "Herramienta de BI"
+        ],
+        "description": "Los datos calientes se cargan en el almacén y los fríos se consultan en S3 con Spectrum, sin moverlos."
+      },
+      "url": "https://aws.amazon.com/redshift/"
+    },
+    {
+      "id": "aws-glue",
+      "name": "AWS Glue",
+      "summary": "Integración de datos sin servidor: rastreadores, catálogo de datos central y trabajos ETL con Spark.",
+      "useCases": [
+        "Catalogar automáticamente un lago de datos",
+        "Transformar datos de CSV o JSON a Parquet",
+        "Preparar datos para analítica y ML"
+      ],
+      "architecture": {
+        "flow": [
+          "S3 (bruto)",
+          "Rastreador de Glue",
+          "Data Catalog",
+          "Trabajo ETL de Glue",
+          "S3 (curado)"
+        ],
+        "description": "El rastreador infiere los esquemas, el trabajo limpia y convierte los datos, y el catálogo queda disponible para Athena, EMR y Redshift."
+      },
+      "url": "https://aws.amazon.com/glue/"
+    },
+    {
+      "id": "aws-lake-formation",
+      "name": "AWS Lake Formation",
+      "summary": "Gobierno centralizado del lago de datos, con permisos por tabla, columna, fila y etiquetas.",
+      "useCases": [
+        "Control de acceso detallado sobre datos en S3",
+        "Compartir datos entre cuentas",
+        "Ocultar columnas sensibles a ciertos equipos"
+      ],
+      "architecture": {
+        "flow": [
+          "S3 (lago)",
+          "Lake Formation (permisos por columna)",
+          "Athena y Redshift Spectrum"
+        ],
+        "description": "Los permisos se definen una vez sobre el catálogo y todos los motores de consulta los aplican, en lugar de mantener políticas de bucket."
+      },
+      "url": "https://aws.amazon.com/lake-formation/"
+    },
+    {
+      "id": "aws-kinesis-data-streams",
+      "name": "Amazon Kinesis Data Streams",
+      "summary": "Flujos de datos en tiempo real, ordenados y reproducibles, para varios consumidores con latencia de milisegundos.",
+      "useCases": [
+        "Ingesta de clics y telemetría",
+        "Procesamiento de eventos en tiempo real",
+        "Desacoplar productores de varios consumidores"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicaciones (productores)",
+          "Kinesis Data Streams",
+          "Lambda y Managed Service for Apache Flink (consumidores)"
+        ],
+        "description": "Los registros se conservan hasta un año y cada consumidor lee a su ritmo; la clave de partición garantiza el orden por entidad."
+      },
+      "url": "https://aws.amazon.com/kinesis/data-streams/"
+    },
+    {
+      "id": "aws-data-firehose",
+      "name": "Amazon Data Firehose",
+      "summary": "Entrega gestionada de datos en streaming hacia S3, Redshift, OpenSearch, Snowflake y otros destinos, casi en tiempo real.",
+      "useCases": [
+        "Cargar registros en un lago de datos sin código",
+        "Convertir a Parquet al vuelo",
+        "Enviar eventos a herramientas de terceros"
+      ],
+      "architecture": {
+        "flow": [
+          "Fuentes (agentes, IoT, CloudWatch Logs)",
+          "Firehose (transformación con Lambda, conversión a Parquet)",
+          "S3"
+        ],
+        "description": "No hay consumidores que escribir: agrupa por lotes, comprime y entrega; a cambio, no es tiempo real estricto."
+      },
+      "url": "https://aws.amazon.com/firehose/"
+    },
+    {
+      "id": "aws-managed-flink",
+      "name": "Amazon Managed Service for Apache Flink",
+      "summary": "Apache Flink gestionado para analizar y transformar flujos de datos en tiempo real.",
+      "useCases": [
+        "Agregaciones por ventanas de tiempo",
+        "Detección de anomalías en streaming",
+        "ETL continuo entre flujos"
+      ],
+      "architecture": {
+        "flow": [
+          "Kinesis Data Streams o MSK",
+          "Aplicación de Flink (ventanas, estado)",
+          "Destino (S3, OpenSearch, otro flujo)"
+        ],
+        "description": "La aplicación mantiene estado con puntos de control y calcula métricas por ventana, como las ventas por minuto."
+      },
+      "url": "https://aws.amazon.com/managed-service-apache-flink/"
+    },
+    {
+      "id": "aws-msk",
+      "name": "Amazon MSK",
+      "summary": "Apache Kafka gestionado, aprovisionado o sin servidor, compatible con las herramientas del ecosistema Kafka.",
+      "useCases": [
+        "Migrar clústeres Kafka existentes",
+        "Bus de eventos de alto rendimiento",
+        "Canalizaciones con Kafka Connect"
+      ],
+      "architecture": {
+        "flow": [
+          "Productores",
+          "Clúster MSK (3 AZ)",
+          "MSK Connect",
+          "S3 y consumidores Lambda"
+        ],
+        "description": "Se conservan las API de Kafka y AWS opera los brókeres; los conectores gestionados mueven datos sin escribir código."
+      },
+      "url": "https://aws.amazon.com/msk/"
+    },
+    {
+      "id": "aws-opensearch",
+      "name": "Amazon OpenSearch Service",
+      "summary": "Búsqueda y analítica gestionadas con OpenSearch, en clúster o sin servidor, con paneles y búsqueda vectorial.",
+      "useCases": [
+        "Análisis de registros y observabilidad",
+        "Búsqueda de texto completo en aplicaciones",
+        "Búsqueda semántica con vectores"
+      ],
+      "architecture": {
+        "flow": [
+          "Registros de aplicaciones",
+          "Firehose u OpenSearch Ingestion",
+          "Dominio de OpenSearch",
+          "OpenSearch Dashboards"
+        ],
+        "description": "Los registros se indexan casi en tiempo real; los niveles UltraWarm y frío abaratan la retención de datos antiguos."
+      },
+      "url": "https://aws.amazon.com/opensearch-service/"
+    },
+    {
+      "id": "aws-quick",
+      "name": "Amazon Quick (antes QuickSight)",
+      "summary": "Inteligencia de negocio sin servidor: paneles interactivos, motor en memoria SPICE y preguntas en lenguaje natural.",
+      "useCases": [
+        "Paneles ejecutivos",
+        "Analítica integrada en aplicaciones",
+        "Explorar datos preguntando en lenguaje natural"
+      ],
+      "architecture": {
+        "flow": [
+          "Athena, Redshift o RDS",
+          "Conjunto de datos en SPICE",
+          "Panel compartido o integrado"
+        ],
+        "description": "Los datos se importan a SPICE para responder rápido y la seguridad a nivel de fila limita lo que ve cada usuario."
+      },
+      "url": "https://aws.amazon.com/quicksight/"
+    },
+    {
+      "id": "aws-datazone",
+      "name": "Amazon DataZone",
+      "summary": "Catálogo y gobierno de datos de negocio para publicar, descubrir y compartir datos entre equipos.",
+      "useCases": [
+        "Malla de datos entre departamentos",
+        "Flujo de solicitud y aprobación de acceso a datos",
+        "Glosario de negocio común"
+      ],
+      "architecture": {
+        "flow": [
+          "Productores de datos",
+          "Catálogo de DataZone",
+          "Suscripción aprobada",
+          "Acceso desde Athena o Redshift"
+        ],
+        "description": "Los propietarios publican sus activos y los consumidores piden acceso; al aprobarse, los permisos se conceden automáticamente."
+      },
+      "url": "https://aws.amazon.com/datazone/"
+    },
+    {
+      "id": "aws-clean-rooms",
+      "name": "AWS Clean Rooms",
+      "summary": "Colaboración analítica entre empresas sobre datos combinados sin compartir los datos en bruto.",
+      "useCases": [
+        "Medición de campañas entre anunciante y medio",
+        "Análisis conjunto entre socios",
+        "Cumplir requisitos de privacidad"
+      ],
+      "architecture": {
+        "flow": [
+          "Datos de la empresa A + datos de la empresa B",
+          "Colaboración de Clean Rooms (reglas de análisis)",
+          "Resultados agregados"
+        ],
+        "description": "Cada parte conserva sus datos y solo se permiten las consultas agregadas que las reglas autorizan."
+      },
+      "url": "https://aws.amazon.com/clean-rooms/"
+    },
+    {
+      "id": "aws-data-exchange",
+      "name": "AWS Data Exchange",
+      "summary": "Mercado para encontrar, suscribirse y usar conjuntos de datos de terceros en la nube.",
+      "useCases": [
+        "Enriquecer análisis con datos financieros o demográficos",
+        "Recibir actualizaciones automáticas de proveedores",
+        "Vender datos propios"
+      ],
+      "architecture": {
+        "flow": [
+          "Proveedor de datos",
+          "Suscripción en Data Exchange",
+          "Exportación automática a S3",
+          "Athena"
+        ],
+        "description": "Cada nueva revisión del conjunto de datos llega sola al bucket y queda lista para consultar."
+      },
+      "url": "https://aws.amazon.com/data-exchange/"
+    },
+    {
+      "id": "aws-entity-resolution",
+      "name": "AWS Entity Resolution",
+      "summary": "Empareja y enlaza registros relacionados de distintas fuentes mediante reglas, ML o proveedores de datos.",
+      "useCases": [
+        "Vista única de cliente",
+        "Eliminar duplicados entre sistemas",
+        "Unir identificadores de distintos canales"
+      ],
+      "architecture": {
+        "flow": [
+          "CRM + comercio electrónico + fidelización (S3)",
+          "Flujo de emparejamiento",
+          "Tabla de identificadores unificados"
+        ],
+        "description": "Los registros que representan a la misma persona reciben un identificador común sin construir canalizaciones propias."
+      },
+      "url": "https://aws.amazon.com/entity-resolution/"
+    },
+    {
+      "id": "aws-kinesis-video-streams",
+      "name": "Amazon Kinesis Video Streams",
+      "summary": "Ingesta, almacenamiento y reproducción de vídeo desde dispositivos conectados, para análisis y visionado.",
+      "useCases": [
+        "Cámaras de seguridad y timbres inteligentes",
+        "Análisis de vídeo con visión artificial",
+        "Comunicación bidireccional con WebRTC"
+      ],
+      "architecture": {
+        "flow": [
+          "Cámaras (SDK)",
+          "Kinesis Video Streams",
+          "Rekognition Video",
+          "Alertas por SNS"
+        ],
+        "description": "El vídeo se indexa por tiempo y se analiza para detectar personas u objetos, generando alertas."
+      },
+      "url": "https://aws.amazon.com/kinesis/video-streams/"
+    }
+  ]
+}

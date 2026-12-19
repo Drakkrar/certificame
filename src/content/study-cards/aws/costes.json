@@ -1,0 +1,142 @@
+{
+  "provider": "AWS",
+  "category": "Gestión de costes",
+  "order": 10,
+  "cards": [
+    {
+      "id": "aws-cost-explorer",
+      "name": "AWS Cost Explorer",
+      "summary": "Visualiza y analiza costes y uso, con filtros, previsiones y recomendaciones de ahorro.",
+      "useCases": [
+        "Entender en qué se gasta",
+        "Prever el gasto de los próximos meses",
+        "Analizar el coste por etiqueta o cuenta"
+      ],
+      "architecture": {
+        "flow": [
+          "Facturación de la organización",
+          "Cost Explorer (agrupado por etiqueta «proyecto»)",
+          "Informe mensual"
+        ],
+        "description": "Requiere activar las etiquetas de asignación de costes para poder agrupar por ellas."
+      },
+      "url": "https://aws.amazon.com/aws-cost-management/aws-cost-explorer/"
+    },
+    {
+      "id": "aws-budgets",
+      "name": "AWS Budgets",
+      "summary": "Presupuestos de coste, uso o cobertura con alertas y acciones automáticas al superar umbrales.",
+      "useCases": [
+        "Avisar cuando el gasto supera lo previsto",
+        "Presupuestos por equipo o proyecto",
+        "Frenar el gasto con acciones automáticas"
+      ],
+      "architecture": {
+        "flow": [
+          "Presupuesto mensual",
+          "Umbral del 80 % (real o previsto)",
+          "SNS o correo",
+          "Acción (aplicar una SCP)"
+        ],
+        "description": "Puede avisar con la previsión, antes de que el gasto ocurra, y aplicar políticas que impidan crear recursos nuevos."
+      },
+      "url": "https://aws.amazon.com/aws-cost-management/aws-budgets/"
+    },
+    {
+      "id": "aws-data-exports",
+      "name": "Informe de costes y uso (Data Exports)",
+      "summary": "El detalle más granular de costes y uso, exportado a S3 para analizarlo con SQL o herramientas de BI.",
+      "useCases": [
+        "Reparto interno de costes (chargeback)",
+        "Análisis por recurso y por hora",
+        "Alimentar herramientas FinOps"
+      ],
+      "architecture": {
+        "flow": [
+          "Exportación CUR 2.0",
+          "Bucket S3 (Parquet)",
+          "Athena",
+          "Amazon Quick"
+        ],
+        "description": "Las exportaciones se actualizan a diario y se consultan como una tabla más del lago de datos."
+      },
+      "url": "https://aws.amazon.com/aws-cost-management/aws-data-exports/"
+    },
+    {
+      "id": "aws-savings-plans",
+      "name": "Savings Plans",
+      "summary": "Descuentos de hasta el 72 % a cambio de comprometer un gasto por hora durante uno o tres años.",
+      "useCases": [
+        "Reducir el coste de cómputo estable",
+        "Flexibilidad entre familias de instancias, regiones, Fargate y Lambda",
+        "Alternativa a las instancias reservadas"
+      ],
+      "architecture": {
+        "flow": [
+          "Uso base estable",
+          "Savings Plan de cómputo; picos",
+          "Bajo demanda y Spot"
+        ],
+        "description": "Se cubre la carga base con el compromiso y lo variable con bajo demanda o Spot."
+      },
+      "url": "https://aws.amazon.com/savingsplans/"
+    },
+    {
+      "id": "aws-billing-conductor",
+      "name": "AWS Billing Conductor",
+      "summary": "Personaliza la facturación con tarifas y agrupaciones propias para repartir costes entre clientes o unidades.",
+      "useCases": [
+        "Revendedores y proveedores de servicios gestionados",
+        "Facturación interna con tarifas propias",
+        "Agrupar cuentas en grupos de facturación"
+      ],
+      "architecture": {
+        "flow": [
+          "Cuentas de la organización",
+          "Grupos de facturación + reglas de precios",
+          "Factura pro forma por unidad"
+        ],
+        "description": "No modifica la factura real de AWS: genera una vista paralela para mostrar o repercutir costes."
+      },
+      "url": "https://aws.amazon.com/aws-cost-management/aws-billing-conductor/"
+    },
+    {
+      "id": "aws-pricing-calculator",
+      "name": "AWS Pricing Calculator",
+      "summary": "Estima el coste mensual de una arquitectura antes de desplegarla.",
+      "useCases": [
+        "Presupuestar un proyecto nuevo",
+        "Comparar opciones de arquitectura",
+        "Estimar el coste de una migración"
+      ],
+      "architecture": {
+        "flow": [
+          "Arquitectura propuesta",
+          "Pricing Calculator (servicios y uso)",
+          "Estimación compartible"
+        ],
+        "description": "Es una herramienta de planificación: no consulta tu uso real, a diferencia de Cost Explorer."
+      },
+      "url": "https://calculator.aws/"
+    },
+    {
+      "id": "aws-cost-anomaly-detection",
+      "name": "AWS Cost Anomaly Detection",
+      "summary": "Detecta con ML gastos inusuales y avisa con su causa probable.",
+      "useCases": [
+        "Descubrir pronto un recurso desbocado",
+        "Vigilar el gasto por servicio o cuenta",
+        "Alertas sin fijar umbrales a mano"
+      ],
+      "architecture": {
+        "flow": [
+          "Monitor de costes por servicio",
+          "Anomalía detectada",
+          "Alerta por SNS o correo con la causa raíz"
+        ],
+        "description": "Aprende el patrón normal de gasto, así que no hace falta definir un umbral fijo como en Budgets."
+      },
+      "url": "https://aws.amazon.com/aws-cost-management/aws-cost-anomaly-detection/"
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "provider": "AWS",
+  "category": "Redes y entrega de contenido",
+  "order": 5,
+  "cards": [
+    {
+      "id": "aws-vpc",
+      "name": "Amazon VPC",
+      "summary": "Red virtual privada y aislada donde defines rangos IP, subredes, tablas de rutas y puertas de enlace.",
+      "useCases": [
+        "Aislar capas pública y privada",
+        "Controlar el tráfico con grupos de seguridad y ACL de red",
+        "Conectar la nube con redes locales"
+      ],
+      "architecture": {
+        "flow": [
+          "Internet Gateway",
+          "Subred pública (ALB, NAT Gateway)",
+          "Subred privada (aplicación)",
+          "Subred aislada (base de datos)"
+        ],
+        "description": "Diseño clásico en varias AZ: solo el balanceador es público, la aplicación sale a Internet por NAT y la base de datos no tiene ruta al exterior."
+      },
+      "url": "https://aws.amazon.com/vpc/"
+    },
+    {
+      "id": "aws-route-53",
+      "name": "Amazon Route 53",
+      "summary": "DNS gestionado y de alta disponibilidad, con registro de dominios, comprobaciones de estado y políticas de enrutamiento.",
+      "useCases": [
+        "Conmutación por error entre regiones",
+        "Enrutamiento por latencia, geolocalización o peso",
+        "DNS privado dentro de las VPC"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuario",
+          "Route 53 (política de conmutación + comprobación de estado)",
+          "Región principal o región secundaria"
+        ],
+        "description": "Si la comprobación de estado de la región principal falla, el DNS responde con la secundaria de forma automática."
+      },
+      "url": "https://aws.amazon.com/route53/"
+    },
+    {
+      "id": "aws-cloudfront",
+      "name": "Amazon CloudFront",
+      "summary": "Red de entrega de contenido (CDN) que almacena en caché y acelera contenido estático y dinámico desde ubicaciones de borde.",
+      "useCases": [
+        "Acelerar sitios web y API globales",
+        "Distribuir vídeo y descargas",
+        "Proteger orígenes con WAF y Shield"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios",
+          "Ubicación de borde de CloudFront (+ WAF)",
+          "Origen S3 (estático) y ALB (dinámico)"
+        ],
+        "description": "Una distribución con dos orígenes: el contenido estático se cachea en el borde y las rutas /api se reenvían al balanceador."
+      },
+      "url": "https://aws.amazon.com/cloudfront/"
+    },
+    {
+      "id": "aws-api-gateway",
+      "name": "Amazon API Gateway",
+      "summary": "Servicio gestionado para crear, publicar y proteger API REST, HTTP y WebSocket.",
+      "useCases": [
+        "Fachada de backends sin servidor",
+        "Limitación de peticiones y claves de API",
+        "Autorización con Cognito, IAM o autorizadores Lambda"
+      ],
+      "architecture": {
+        "flow": [
+          "Cliente",
+          "API Gateway (autorizador de Cognito, límites)",
+          "Lambda",
+          "DynamoDB"
+        ],
+        "description": "La API valida el token, aplica cuotas por cliente y solo entonces invoca la función; el almacenamiento en caché reduce llamadas al backend."
+      },
+      "url": "https://aws.amazon.com/api-gateway/"
+    },
+    {
+      "id": "aws-elb",
+      "name": "Elastic Load Balancing",
+      "summary": "Balanceadores gestionados: de aplicación (capa 7), de red (capa 4) y de puerta de enlace (dispositivos virtuales).",
+      "useCases": [
+        "Repartir tráfico HTTP entre instancias o contenedores",
+        "Tráfico TCP/UDP de latencia ultrabaja con IP estática (NLB)",
+        "Insertar cortafuegos de terceros (GWLB)"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios",
+          "ALB (HTTPS, reglas por ruta)",
+          "Grupos de destino en varias AZ"
+        ],
+        "description": "El balanceador termina TLS con un certificado de ACM, enruta por ruta o host y deja de enviar tráfico a destinos no saludables."
+      },
+      "url": "https://aws.amazon.com/elasticloadbalancing/"
+    },
+    {
+      "id": "aws-direct-connect",
+      "name": "AWS Direct Connect",
+      "summary": "Conexión de red dedicada y privada entre tu centro de datos y AWS, sin pasar por Internet.",
+      "useCases": [
+        "Transferir grandes volúmenes con ancho de banda constante",
+        "Latencia estable para cargas híbridas",
+        "Requisitos normativos de conectividad privada"
+      ],
+      "architecture": {
+        "flow": [
+          "Centro de datos",
+          "Ubicación de Direct Connect",
+          "Direct Connect Gateway",
+          "Transit Gateway",
+          "VPC"
+        ],
+        "description": "Dos conexiones en ubicaciones distintas dan resiliencia; una VPN de sitio a sitio sirve de respaldo cifrado."
+      },
+      "url": "https://aws.amazon.com/directconnect/"
+    },
+    {
+      "id": "aws-site-to-site-vpn",
+      "name": "AWS Site-to-Site VPN",
+      "summary": "Túneles IPsec cifrados sobre Internet entre una red local y una VPC o un Transit Gateway.",
+      "useCases": [
+        "Conectividad híbrida rápida de desplegar",
+        "Respaldo de Direct Connect",
+        "Conectar oficinas remotas"
+      ],
+      "architecture": {
+        "flow": [
+          "Enrutador local (customer gateway)",
+          "2 túneles IPsec",
+          "Puerta de enlace privada virtual o Transit Gateway",
+          "VPC"
+        ],
+        "description": "Cada conexión incluye dos túneles en zonas distintas; se monta en minutos, pero el rendimiento depende de Internet."
+      },
+      "url": "https://aws.amazon.com/vpn/site-to-site-vpn/"
+    },
+    {
+      "id": "aws-client-vpn",
+      "name": "AWS Client VPN",
+      "summary": "VPN gestionada basada en OpenVPN para que usuarios remotos accedan a recursos de AWS y locales.",
+      "useCases": [
+        "Teletrabajo con acceso a subredes privadas",
+        "Acceso de proveedores con autorización por grupo",
+        "Sustituir concentradores VPN propios"
+      ],
+      "architecture": {
+        "flow": [
+          "Portátil (cliente OpenVPN)",
+          "Punto de enlace de Client VPN (autenticación SAML)",
+          "Subredes privadas"
+        ],
+        "description": "Los usuarios se autentican con el proveedor de identidad corporativo y las reglas de autorización limitan a qué redes llega cada grupo."
+      },
+      "url": "https://aws.amazon.com/vpn/client-vpn/"
+    },
+    {
+      "id": "aws-transit-gateway",
+      "name": "AWS Transit Gateway",
+      "summary": "Concentrador de red que conecta miles de VPC y redes locales con enrutamiento centralizado.",
+      "useCases": [
+        "Sustituir mallas de emparejamiento de VPC",
+        "Centralizar la salida a Internet y la inspección",
+        "Conectar varias cuentas con la red local"
+      ],
+      "architecture": {
+        "flow": [
+          "VPC de cuentas (adjuntos)",
+          "Transit Gateway (tablas de rutas)",
+          "VPC de inspección",
+          "Direct Connect"
+        ],
+        "description": "Topología en estrella: las tablas de rutas separan entornos y obligan a que el tráfico pase por la VPC de inspección."
+      },
+      "url": "https://aws.amazon.com/transit-gateway/"
+    },
+    {
+      "id": "aws-privatelink",
+      "name": "AWS PrivateLink",
+      "summary": "Acceso privado a servicios de AWS, propios o de terceros, mediante puntos de enlace de interfaz dentro de la VPC.",
+      "useCases": [
+        "Consumir servicios de AWS sin salir a Internet",
+        "Exponer un servicio a clientes sin emparejar redes",
+        "Evitar solapamiento de rangos IP"
+      ],
+      "architecture": {
+        "flow": [
+          "VPC consumidora (punto de enlace de interfaz)",
+          "PrivateLink",
+          "NLB del proveedor",
+          "Servicio"
+        ],
+        "description": "Solo se expone un servicio concreto, en una dirección, y el tráfico nunca abandona la red de AWS."
+      },
+      "url": "https://aws.amazon.com/privatelink/"
+    },
+    {
+      "id": "aws-global-accelerator",
+      "name": "AWS Global Accelerator",
+      "summary": "Dos IP estáticas anycast que llevan el tráfico por la red global de AWS hasta el punto de enlace sano más cercano.",
+      "useCases": [
+        "Aplicaciones TCP/UDP globales (juegos, VoIP)",
+        "Conmutación entre regiones en segundos sin depender del DNS",
+        "IP fijas para listas de permitidos"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios",
+          "IP anycast (borde de AWS)",
+          "Red troncal de AWS",
+          "ALB en dos regiones"
+        ],
+        "description": "A diferencia de CloudFront no cachea: optimiza la ruta de red y desvía el tráfico al instante si una región falla."
+      },
+      "url": "https://aws.amazon.com/global-accelerator/"
+    },
+    {
+      "id": "aws-vpc-lattice",
+      "name": "Amazon VPC Lattice",
+      "summary": "Red de aplicaciones que conecta, protege y observa servicios entre VPC y cuentas sin gestionar la red subyacente.",
+      "useCases": [
+        "Comunicación entre microservicios de varias cuentas",
+        "Políticas de autorización entre servicios con IAM",
+        "Mezclar EC2, contenedores y Lambda"
+      ],
+      "architecture": {
+        "flow": [
+          "Servicio A (VPC 1)",
+          "Red de servicios de Lattice (política de autenticación)",
+          "Servicio B (VPC 2, otra cuenta)"
+        ],
+        "description": "Los servicios se descubren por nombre y se autorizan con IAM, sin emparejamientos, Transit Gateway ni proxies laterales."
+      },
+      "url": "https://aws.amazon.com/vpc/lattice/"
+    },
+    {
+      "id": "aws-cloud-wan",
+      "name": "AWS Cloud WAN",
+      "summary": "Red de área amplia global gestionada, definida con una política central, que une regiones, sedes y centros de datos.",
+      "useCases": [
+        "Red corporativa global sobre la red de AWS",
+        "Segmentar entornos en todas las regiones",
+        "Integrar SD-WAN"
+      ],
+      "architecture": {
+        "flow": [
+          "Sedes (SD-WAN, VPN)",
+          "Red central de Cloud WAN (segmentos)",
+          "VPC en varias regiones"
+        ],
+        "description": "Una política declara los segmentos (producción, desarrollo) y el servicio crea y mantiene el enrutamiento entre regiones."
+      },
+      "url": "https://aws.amazon.com/cloud-wan/"
+    },
+    {
+      "id": "aws-cloud-map",
+      "name": "AWS Cloud Map",
+      "summary": "Registro para el descubrimiento de servicios: asigna nombres a recursos y los resuelve por DNS o API.",
+      "useCases": [
+        "Descubrimiento entre microservicios de ECS y EKS",
+        "Localizar recursos que cambian de IP",
+        "Nombres lógicos para colas o bases de datos"
+      ],
+      "architecture": {
+        "flow": [
+          "Tarea de ECS (registro automático)",
+          "Espacio de nombres de Cloud Map",
+          "Otro servicio resuelve pedidos.interno"
+        ],
+        "description": "Las tareas se registran y se dan de baja solas, y solo se devuelven las instancias sanas."
+      },
+      "url": "https://aws.amazon.com/cloud-map/"
+    },
+    {
+      "id": "aws-verified-access",
+      "name": "AWS Verified Access",
+      "summary": "Acceso seguro a aplicaciones corporativas sin VPN, evaluando identidad y estado del dispositivo en cada petición.",
+      "useCases": [
+        "Acceso de confianza cero a aplicaciones internas",
+        "Sustituir la VPN para aplicaciones web",
+        "Políticas según identidad y postura del dispositivo"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuario",
+          "Verified Access (IAM Identity Center + estado del dispositivo)",
+          "ALB interno",
+          "Aplicación"
+        ],
+        "description": "Cada petición se evalúa con políticas Cedar; la aplicación sigue en subredes privadas y todo queda registrado."
+      },
+      "url": "https://aws.amazon.com/verified-access/"
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "provider": "AWS",
+  "category": "Frontend web y móvil",
+  "order": 14,
+  "cards": [
+    {
+      "id": "aws-amplify",
+      "name": "AWS Amplify",
+      "summary": "Desarrollo y alojamiento de aplicaciones web y móviles de pila completa, con backend, CI/CD y dominio.",
+      "useCases": [
+        "Alojar aplicaciones React, Vue o Next.js",
+        "Backend con autenticación, datos y almacenamiento",
+        "Entornos de vista previa por rama"
+      ],
+      "architecture": {
+        "flow": [
+          "Repositorio Git",
+          "Amplify Hosting (compilación y CDN)",
+          "Backend (Cognito, AppSync, DynamoDB)"
+        ],
+        "description": "Cada rama se despliega en su propio entorno y el backend se define en código."
+      },
+      "url": "https://aws.amazon.com/amplify/"
+    },
+    {
+      "id": "aws-appsync",
+      "name": "AWS AppSync",
+      "summary": "API GraphQL y de publicación y suscripción gestionadas, con datos en tiempo real y varios orígenes.",
+      "useCases": [
+        "Aplicaciones móviles con sincronización en tiempo real",
+        "Unificar varias fuentes en una API",
+        "Chats y paneles en vivo"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación",
+          "AppSync (GraphQL, autenticación con Cognito)",
+          "Resolutores",
+          "DynamoDB, Lambda y Aurora"
+        ],
+        "description": "El cliente pide exactamente los campos que necesita y las suscripciones envían los cambios por WebSocket."
+      },
+      "url": "https://aws.amazon.com/appsync/"
+    },
+    {
+      "id": "aws-device-farm",
+      "name": "AWS Device Farm",
+      "summary": "Pruebas de aplicaciones en dispositivos móviles reales y navegadores de escritorio en la nube.",
+      "useCases": [
+        "Pruebas automatizadas en muchos dispositivos",
+        "Reproducir errores en un modelo concreto",
+        "Pruebas de navegadores con Selenium"
+      ],
+      "architecture": {
+        "flow": [
+          "CodePipeline",
+          "Device Farm (pruebas en dispositivos reales)",
+          "Informes con vídeo y registros"
+        ],
+        "description": "La aplicación se prueba en paralelo sobre teléfonos reales antes de publicarla."
+      },
+      "url": "https://aws.amazon.com/device-farm/"
+    },
+    {
+      "id": "aws-location-service",
+      "name": "Amazon Location Service",
+      "summary": "Mapas, geocodificación, rutas, seguimiento y geovallas para aplicaciones.",
+      "useCases": [
+        "Seguimiento de flotas",
+        "Búsqueda de direcciones",
+        "Alertas por entrada o salida de una zona"
+      ],
+      "architecture": {
+        "flow": [
+          "Dispositivos (posición)",
+          "Rastreador de Location Service",
+          "Geovalla",
+          "EventBridge",
+          "Notificación"
+        ],
+        "description": "Al cruzar una geovalla se emite un evento que dispara la lógica de negocio."
+      },
+      "url": "https://aws.amazon.com/location/"
+    }
+  ]
+}

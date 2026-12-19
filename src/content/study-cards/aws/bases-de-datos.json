@@ -1,0 +1,221 @@
+{
+  "provider": "AWS",
+  "category": "Bases de datos",
+  "order": 4,
+  "cards": [
+    {
+      "id": "aws-rds",
+      "name": "Amazon RDS",
+      "summary": "Bases de datos relacionales gestionadas (MySQL, PostgreSQL, MariaDB, Oracle, SQL Server y Db2) con copias, parches y alta disponibilidad.",
+      "useCases": [
+        "Aplicaciones transaccionales (OLTP)",
+        "Migrar bases de datos sin cambiar de motor",
+        "Reducir administración de bases de datos"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación",
+          "RDS Multi-AZ (primaria + reserva síncrona)",
+          "Réplicas de lectura"
+        ],
+        "description": "Multi-AZ da conmutación automática ante fallos; las réplicas de lectura descargan las consultas y sirven para recuperación en otra región."
+      },
+      "url": "https://aws.amazon.com/rds/"
+    },
+    {
+      "id": "aws-aurora",
+      "name": "Amazon Aurora",
+      "summary": "Base de datos relacional compatible con MySQL y PostgreSQL, con almacenamiento distribuido en 3 AZ y hasta 15 réplicas.",
+      "useCases": [
+        "Aplicaciones empresariales de alta disponibilidad",
+        "Cargas variables con Aurora Serverless v2",
+        "Despliegues multirregión con Global Database"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación",
+          "Punto de enlace de escritura (instancia principal) + punto de enlace de lectura (réplicas)",
+          "Volumen compartido en 3 AZ"
+        ],
+        "description": "El almacenamiento guarda seis copias en tres zonas; si cae la instancia principal una réplica asume la escritura en segundos."
+      },
+      "url": "https://aws.amazon.com/rds/aurora/"
+    },
+    {
+      "id": "aws-aurora-dsql",
+      "name": "Amazon Aurora DSQL",
+      "summary": "Base de datos SQL distribuida y sin servidor, compatible con PostgreSQL, activa-activa entre regiones.",
+      "useCases": [
+        "Aplicaciones globales con escrituras en varias regiones",
+        "Cargas transaccionales sin gestionar capacidad",
+        "Sistemas que exigen máxima disponibilidad"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios en dos continentes",
+          "Puntos de enlace regionales",
+          "Clúster DSQL multirregión con consistencia fuerte"
+        ],
+        "description": "Cada región acepta lecturas y escrituras; no hay conmutación que gestionar ni instancias que dimensionar."
+      },
+      "url": "https://aws.amazon.com/rds/aurora/dsql/"
+    },
+    {
+      "id": "aws-dynamodb",
+      "name": "Amazon DynamoDB",
+      "summary": "Base de datos NoSQL clave-valor y de documentos, sin servidor, con latencia de milisegundos a cualquier escala.",
+      "useCases": [
+        "Sesiones, carritos y perfiles de usuario",
+        "Aplicaciones sin servidor de alto tráfico",
+        "Datos multirregión con tablas globales"
+      ],
+      "architecture": {
+        "flow": [
+          "API Gateway",
+          "Lambda",
+          "DynamoDB",
+          "DynamoDB Streams",
+          "Lambda (reacción a cambios)"
+        ],
+        "description": "La tabla usa capacidad bajo demanda; los flujos de cambios disparan funciones que actualizan índices o envían notificaciones."
+      },
+      "url": "https://aws.amazon.com/dynamodb/"
+    },
+    {
+      "id": "aws-elasticache",
+      "name": "Amazon ElastiCache",
+      "summary": "Caché en memoria gestionada, compatible con Valkey, Redis OSS y Memcached.",
+      "useCases": [
+        "Cachear consultas de base de datos",
+        "Almacén de sesiones",
+        "Clasificaciones y contadores en tiempo real"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación",
+          "ElastiCache (acierto de caché)",
+          "RDS (solo si hay fallo de caché)"
+        ],
+        "description": "Patrón de carga diferida: se consulta primero la caché y solo los fallos llegan a la base de datos, lo que reduce su carga y la latencia."
+      },
+      "url": "https://aws.amazon.com/elasticache/"
+    },
+    {
+      "id": "aws-memorydb",
+      "name": "Amazon MemoryDB",
+      "summary": "Base de datos en memoria compatible con Valkey y Redis OSS, con durabilidad multi-AZ mediante un registro transaccional.",
+      "useCases": [
+        "Base de datos principal de microservicios con latencia de microsegundos",
+        "Sustituir caché más base de datos por un solo sistema",
+        "Búsqueda vectorial en memoria"
+      ],
+      "architecture": {
+        "flow": [
+          "Microservicios",
+          "Clúster MemoryDB (multi-AZ)",
+          "Registro transaccional duradero"
+        ],
+        "description": "A diferencia de una caché, los datos no se pierden si cae un nodo, así que puede ser el almacén principal."
+      },
+      "url": "https://aws.amazon.com/memorydb/"
+    },
+    {
+      "id": "aws-documentdb",
+      "name": "Amazon DocumentDB",
+      "summary": "Base de datos de documentos JSON gestionada y compatible con las API de MongoDB.",
+      "useCases": [
+        "Migrar cargas MongoDB",
+        "Catálogos y gestión de contenidos",
+        "Perfiles con esquema flexible"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación (controlador MongoDB)",
+          "Clúster DocumentDB (principal + réplicas)",
+          "Almacenamiento en 3 AZ"
+        ],
+        "description": "La aplicación usa sus controladores de MongoDB sin cambios; cómputo y almacenamiento escalan por separado."
+      },
+      "url": "https://aws.amazon.com/documentdb/"
+    },
+    {
+      "id": "aws-neptune",
+      "name": "Amazon Neptune",
+      "summary": "Base de datos de grafos gestionada, con lenguajes Gremlin, openCypher y SPARQL.",
+      "useCases": [
+        "Detección de fraude mediante relaciones",
+        "Motores de recomendación y redes sociales",
+        "Grafos de conocimiento"
+      ],
+      "architecture": {
+        "flow": [
+          "Transacciones",
+          "Lambda",
+          "Neptune (grafo de cuentas y dispositivos)",
+          "Consulta de anillos de fraude"
+        ],
+        "description": "Las relaciones entre cuentas, tarjetas y dispositivos se recorren en milisegundos para detectar patrones que en SQL exigirían muchos joins."
+      },
+      "url": "https://aws.amazon.com/neptune/"
+    },
+    {
+      "id": "aws-keyspaces",
+      "name": "Amazon Keyspaces",
+      "summary": "Base de datos de columnas anchas, sin servidor y compatible con Apache Cassandra (CQL).",
+      "useCases": [
+        "Migrar clústeres Cassandra",
+        "Datos de dispositivos a gran escala",
+        "Aplicaciones con latencia constante de milisegundos"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación (controlador Cassandra)",
+          "Amazon Keyspaces",
+          "Tablas replicadas en 3 AZ"
+        ],
+        "description": "Se conserva el código CQL y desaparece la operación de nodos, la compactación y las actualizaciones."
+      },
+      "url": "https://aws.amazon.com/keyspaces/"
+    },
+    {
+      "id": "aws-timestream",
+      "name": "Amazon Timestream",
+      "summary": "Base de datos de series temporales gestionada (incluida la opción para InfluxDB) para métricas y telemetría.",
+      "useCases": [
+        "Telemetría de IoT",
+        "Métricas de aplicaciones y DevOps",
+        "Análisis de datos industriales por tiempo"
+      ],
+      "architecture": {
+        "flow": [
+          "Sensores",
+          "IoT Core (regla)",
+          "Timestream",
+          "Managed Grafana"
+        ],
+        "description": "Las reglas de IoT escriben las medidas en la base de datos y los paneles consultan tendencias por ventanas de tiempo."
+      },
+      "url": "https://aws.amazon.com/timestream/"
+    },
+    {
+      "id": "aws-oracle-database-at-aws",
+      "name": "Oracle Database@AWS",
+      "summary": "Oracle Exadata y Autonomous Database ejecutándose en infraestructura de Oracle dentro de centros de datos de AWS.",
+      "useCases": [
+        "Migrar Oracle RAC y Exadata sin rediseñar",
+        "Baja latencia entre Oracle y aplicaciones en AWS",
+        "Conservar licencias y soporte de Oracle"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicaciones en la VPC",
+          "Red ODB (emparejamiento)",
+          "Exadata Database Service",
+          "Copias en S3"
+        ],
+        "description": "Las bases de datos críticas mantienen Exadata y RAC mientras las aplicaciones y la analítica usan servicios nativos de AWS."
+      },
+      "url": "https://aws.amazon.com/marketplace/featured-seller/oracle"
+    }
+  ]
+}

@@ -1,0 +1,185 @@
+{
+  "provider": "AWS",
+  "category": "Integración de aplicaciones",
+  "order": 7,
+  "cards": [
+    {
+      "id": "aws-sqs",
+      "name": "Amazon SQS",
+      "summary": "Colas de mensajes gestionadas (estándar y FIFO) para desacoplar componentes; los consumidores sondean los mensajes.",
+      "useCases": [
+        "Absorber picos entre productor y consumidor",
+        "Procesamiento asíncrono de pedidos",
+        "Reintentos con cola de mensajes fallidos"
+      ],
+      "architecture": {
+        "flow": [
+          "Frontend web",
+          "Cola SQS (+ cola de mensajes fallidos)",
+          "Trabajadores en Auto Scaling según la profundidad de la cola"
+        ],
+        "description": "El frontend responde al instante y los trabajadores procesan a su ritmo; los mensajes que fallan varias veces pasan a la cola de fallidos."
+      },
+      "url": "https://aws.amazon.com/sqs/"
+    },
+    {
+      "id": "aws-sns",
+      "name": "Amazon SNS",
+      "summary": "Mensajería de publicación y suscripción que distribuye cada mensaje a muchos suscriptores (SQS, Lambda, HTTP, correo, SMS).",
+      "useCases": [
+        "Difundir un evento a varios sistemas",
+        "Alertas operativas por correo o SMS",
+        "Notificaciones push a móviles"
+      ],
+      "architecture": {
+        "flow": [
+          "Servicio de pedidos",
+          "Tema SNS",
+          "Colas SQS de facturación, envíos y analítica"
+        ],
+        "description": "Patrón de difusión: cada sistema recibe su copia en su propia cola y los filtros de suscripción entregan solo lo relevante."
+      },
+      "url": "https://aws.amazon.com/sns/"
+    },
+    {
+      "id": "aws-eventbridge",
+      "name": "Amazon EventBridge",
+      "summary": "Bus de eventos sin servidor que enruta eventos de AWS, aplicaciones propias y SaaS mediante reglas; incluye Pipes y Scheduler.",
+      "useCases": [
+        "Arquitecturas dirigidas por eventos",
+        "Reaccionar a cambios en recursos de AWS",
+        "Tareas programadas a gran escala"
+      ],
+      "architecture": {
+        "flow": [
+          "Servicios (eventos)",
+          "Bus de EventBridge (reglas por patrón)",
+          "Lambda, Step Functions o SQS"
+        ],
+        "description": "Los productores no conocen a los consumidores: las reglas filtran por contenido y el archivo permite reproducir eventos pasados."
+      },
+      "url": "https://aws.amazon.com/eventbridge/"
+    },
+    {
+      "id": "aws-step-functions",
+      "name": "AWS Step Functions",
+      "summary": "Orquestación visual de flujos de trabajo como máquinas de estados, con reintentos, ramas y ejecución en paralelo.",
+      "useCases": [
+        "Coordinar microservicios y funciones Lambda",
+        "Procesos largos con aprobación humana",
+        "Canalizaciones de datos y ML"
+      ],
+      "architecture": {
+        "flow": [
+          "Pedido",
+          "Step Functions: validar",
+          "cobrar",
+          "reservar stock",
+          "notificar (con compensación si falla)"
+        ],
+        "description": "Cada paso llama a un servicio; si uno falla se reintenta o se ejecuta la compensación (patrón saga), con historial completo de la ejecución."
+      },
+      "url": "https://aws.amazon.com/step-functions/"
+    },
+    {
+      "id": "aws-mq",
+      "name": "Amazon MQ",
+      "summary": "Brókeres de mensajes gestionados (ActiveMQ y RabbitMQ) con protocolos estándar como JMS, AMQP o MQTT.",
+      "useCases": [
+        "Migrar aplicaciones que usan brókeres locales sin reescribirlas",
+        "Protocolos estándar de mensajería",
+        "Integración con sistemas heredados"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación heredada (JMS)",
+          "Bróker de Amazon MQ (activo/en espera en 2 AZ)",
+          "Consumidores"
+        ],
+        "description": "Se elige cuando el código depende de un protocolo estándar; para aplicaciones nuevas suelen preferirse SQS y SNS."
+      },
+      "url": "https://aws.amazon.com/amazon-mq/"
+    },
+    {
+      "id": "aws-appflow",
+      "name": "Amazon AppFlow",
+      "summary": "Transferencia de datos sin código entre aplicaciones SaaS (Salesforce, SAP, Slack…) y servicios de AWS.",
+      "useCases": [
+        "Llevar datos de un CRM al lago de datos",
+        "Sincronizar SaaS con Redshift",
+        "Flujos programados o por evento"
+      ],
+      "architecture": {
+        "flow": [
+          "Salesforce",
+          "Flujo de AppFlow (filtros, mapeo de campos)",
+          "S3",
+          "Athena"
+        ],
+        "description": "El flujo se ejecuta según un calendario o cuando cambia un registro, sin escribir conectores."
+      },
+      "url": "https://aws.amazon.com/appflow/"
+    },
+    {
+      "id": "aws-mwaa",
+      "name": "Amazon MWAA",
+      "summary": "Apache Airflow gestionado para orquestar canalizaciones de datos definidas como DAG en Python.",
+      "useCases": [
+        "Orquestar ETL complejos",
+        "Migrar Airflow autogestionado",
+        "Coordinar Glue, EMR y Redshift"
+      ],
+      "architecture": {
+        "flow": [
+          "DAG en S3",
+          "Entorno de MWAA",
+          "Trabajos de Glue y EMR",
+          "Carga en Redshift"
+        ],
+        "description": "El planificador y los trabajadores los opera AWS; los DAG lanzan y vigilan los trabajos de cada servicio."
+      },
+      "url": "https://aws.amazon.com/managed-workflows-for-apache-airflow/"
+    },
+    {
+      "id": "aws-swf",
+      "name": "Amazon SWF",
+      "summary": "Servicio clásico de coordinación de flujos de trabajo con decisores y trabajadores programados por ti.",
+      "useCases": [
+        "Flujos heredados ya construidos sobre SWF",
+        "Procesos con señales externas y lógica de decisión a medida",
+        "Tareas con intervención humana"
+      ],
+      "architecture": {
+        "flow": [
+          "Iniciador",
+          "Flujo de SWF",
+          "Decisor (lógica)",
+          "Trabajadores de actividad en EC2 o locales"
+        ],
+        "description": "Para diseños nuevos AWS recomienda Step Functions; SWF aparece sobre todo en sistemas existentes."
+      },
+      "url": "https://aws.amazon.com/swf/"
+    },
+    {
+      "id": "aws-b2b-data-interchange",
+      "name": "AWS B2B Data Interchange",
+      "summary": "Transforma y valida documentos EDI (X12, EDIFACT) hacia y desde JSON o XML a escala.",
+      "useCases": [
+        "Intercambio de pedidos y facturas con socios comerciales",
+        "Modernizar plataformas EDI",
+        "Integrar EDI con sistemas en la nube"
+      ],
+      "architecture": {
+        "flow": [
+          "Socio comercial",
+          "Transfer Family (SFTP o AS2)",
+          "B2B Data Interchange",
+          "JSON en S3",
+          "ERP"
+        ],
+        "description": "Los documentos EDI entrantes se convierten en JSON y un evento avisa a los sistemas internos para procesarlos."
+      },
+      "url": "https://aws.amazon.com/b2b-data-interchange/"
+    }
+  ]
+}

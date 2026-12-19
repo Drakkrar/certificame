@@ -77,4 +77,39 @@ const questionSets = defineCollection({
   }),
 });
 
-export const collections = { exams, questionSets };
+/**
+ * Tarjeta de estudio de un servicio: qué es, para qué se usa y un ejemplo de
+ * arquitectura donde encaja.
+ */
+const studyCard = z.object({
+  /** Identificador único en todo el repositorio, p. ej. "aws-s3". */
+  id: z.string().min(1),
+  name: z.string().min(1),
+  /** Qué es el servicio, en una frase. */
+  summary: z.string().min(1),
+  useCases: z.array(z.string().min(1)).min(2),
+  architecture: z.object({
+    /** Componentes en orden; se pintan como una cadena A → B → C. */
+    flow: z.array(z.string().min(1)).min(2),
+    description: z.string().min(1),
+  }),
+  /** Página oficial del servicio. */
+  url: z.string().url(),
+});
+
+/**
+ * Mazo de tarjetas: un fichero por categoría en
+ * `src/content/study-cards/<proveedor>/<categoria>.json`.
+ */
+const studyCards = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/study-cards' }),
+  schema: z.object({
+    provider: z.string(),
+    category: z.string(),
+    /** Orden de la categoría dentro del proveedor (menor primero). */
+    order: z.number().default(100),
+    cards: z.array(studyCard).min(1),
+  }),
+});
+
+export const collections = { exams, questionSets, studyCards };

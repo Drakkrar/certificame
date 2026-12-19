@@ -665,6 +665,101 @@ main { padding: clamp(1.75rem, 4vw, 3.25rem) 0 4rem; }
 
 .filters { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
 
+/* --------------------------------- tarjetas de estudio */
+.cards-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-bottom: 1.5rem;
+}
+
+.cards-toolbar input[type='search'],
+.cards-toolbar select {
+  padding: 0.6rem 0.7rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-soft);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.92rem;
+}
+
+.cards-toolbar input[type='search'] { flex: 1 1 240px; min-width: 0; }
+.cards-toolbar select { max-width: 100%; }
+
+.study-grid {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr));
+  align-items: start;
+}
+
+.study-card { display: grid; gap: 0.7rem; min-width: 0; scroll-margin-top: 80px; }
+.study-card:target { border-color: var(--accent); }
+.study-card .meta-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.study-card h2 { margin: 0; font-size: 1.15rem; overflow-wrap: anywhere; }
+
+.study-card h3 {
+  margin: 0.9rem 0 0.35rem;
+  font-family: var(--font);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-dim);
+}
+
+.study-card ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.25rem; font-size: 0.9rem; color: var(--text-soft); }
+.study-card .study-summary { margin: 0; font-size: 0.93rem; }
+.study-card .study-arch { margin: 0.6rem 0 0.7rem; font-size: 0.88rem; color: var(--text-soft); }
+
+/* El resumen de <details> solo hace falta en el modo repaso. */
+.study-card summary { display: none; }
+
+.study-grid.is-review .study-card summary {
+  display: block;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--accent-text);
+  list-style: none;
+}
+
+.study-grid.is-review .study-card summary::-webkit-details-marker { display: none; }
+.study-grid.is-review .study-card details[open] summary { display: none; }
+
+/* Flujo de la arquitectura: componentes encadenados con flechas. */
+.flow {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0;
+  font-size: 0.8rem;
+}
+
+.flow li {
+  display: flex;
+  align-items: center;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.flow li:not(:last-child)::after {
+  content: '→';
+  margin: 0 0.4rem;
+  color: var(--text-dim);
+}
+
+.flow li > span {
+  padding: 0.25rem 0.55rem;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface-2);
+  font-weight: 500;
+}
+
 @media (max-width: 960px) {
   .hero, .detail-grid, .quiz-shell, .score-hero { grid-template-columns: minmax(0, 1fr); }
   .score-hero { justify-items: center; text-align: center; }

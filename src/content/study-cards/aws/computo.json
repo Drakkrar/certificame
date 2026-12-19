@@ -1,0 +1,305 @@
+{
+  "provider": "AWS",
+  "category": "Cómputo",
+  "order": 1,
+  "cards": [
+    {
+      "id": "aws-ec2",
+      "name": "Amazon EC2",
+      "summary": "Máquinas virtuales (instancias) con control total del sistema operativo, el tipo de hardware y la red.",
+      "useCases": [
+        "Aplicaciones tradicionales que necesitan acceso al sistema operativo",
+        "Cargas con hardware específico (GPU, mucha memoria, almacenamiento NVMe)",
+        "Migraciones «lift and shift» desde un centro de datos"
+      ],
+      "architecture": {
+        "flow": [
+          "Route 53",
+          "Application Load Balancer",
+          "EC2 en Auto Scaling (multi-AZ)",
+          "RDS Multi-AZ"
+        ],
+        "description": "Aplicación web de tres capas: el balanceador reparte el tráfico entre instancias de varias zonas de disponibilidad y la base de datos queda en subredes privadas."
+      },
+      "url": "https://aws.amazon.com/ec2/"
+    },
+    {
+      "id": "aws-ec2-auto-scaling",
+      "name": "Amazon EC2 Auto Scaling",
+      "summary": "Añade o retira instancias EC2 automáticamente según la demanda, un calendario o predicciones, y sustituye las que fallan.",
+      "useCases": [
+        "Absorber picos de tráfico sin sobredimensionar",
+        "Mantener un número mínimo de instancias sanas",
+        "Combinar instancias bajo demanda y Spot para reducir coste"
+      ],
+      "architecture": {
+        "flow": [
+          "CloudWatch (CPU al 60 %)",
+          "Política de seguimiento de objetivo",
+          "Grupo de Auto Scaling",
+          "Instancias en 3 AZ"
+        ],
+        "description": "El grupo usa una plantilla de lanzamiento y una política de seguimiento de objetivo; las comprobaciones de estado del balanceador hacen que se reemplacen las instancias no saludables."
+      },
+      "url": "https://aws.amazon.com/ec2/autoscaling/"
+    },
+    {
+      "id": "aws-ec2-image-builder",
+      "name": "EC2 Image Builder",
+      "summary": "Automatiza la creación, el parcheo, las pruebas y la distribución de imágenes (AMI y de contenedor).",
+      "useCases": [
+        "Imágenes «doradas» corporativas siempre parcheadas",
+        "Distribuir AMI a varias cuentas y regiones",
+        "Validar imágenes con pruebas antes de publicarlas"
+      ],
+      "architecture": {
+        "flow": [
+          "Receta de imagen",
+          "Canalización programada",
+          "Pruebas",
+          "AMI distribuida a cuentas de la organización"
+        ],
+        "description": "Una canalización mensual parte de la AMI base, aplica componentes de endurecimiento, ejecuta pruebas y comparte la AMI resultante con todas las cuentas."
+      },
+      "url": "https://aws.amazon.com/image-builder/"
+    },
+    {
+      "id": "aws-lightsail",
+      "name": "Amazon Lightsail",
+      "summary": "Servidores privados virtuales, bases de datos y contenedores con precio mensual fijo y configuración simplificada.",
+      "useCases": [
+        "Sitios WordPress y webs pequeñas",
+        "Entornos de prueba o desarrollo sencillos",
+        "Proyectos que quieren coste predecible sin diseñar una VPC"
+      ],
+      "architecture": {
+        "flow": [
+          "DNS de Lightsail",
+          "IP estática",
+          "Instancia WordPress",
+          "Base de datos gestionada de Lightsail"
+        ],
+        "description": "Un blog corporativo en una instancia con plano preconfigurado, instantáneas automáticas y una base de datos gestionada, todo con cuota mensual."
+      },
+      "url": "https://aws.amazon.com/lightsail/"
+    },
+    {
+      "id": "aws-lambda",
+      "name": "AWS Lambda",
+      "summary": "Ejecuta código sin servidores en respuesta a eventos; escala solo y se paga por invocación y duración (máximo 15 minutos).",
+      "useCases": [
+        "API y backends sin servidor",
+        "Procesar ficheros o eventos de colas y flujos",
+        "Automatizar tareas operativas con cron"
+      ],
+      "architecture": {
+        "flow": [
+          "API Gateway",
+          "Lambda",
+          "DynamoDB"
+        ],
+        "description": "Backend sin servidor: API Gateway recibe las peticiones HTTP, Lambda ejecuta la lógica y DynamoDB guarda los datos; nada que parchear ni escalar a mano."
+      },
+      "url": "https://aws.amazon.com/lambda/"
+    },
+    {
+      "id": "aws-elastic-beanstalk",
+      "name": "AWS Elastic Beanstalk",
+      "summary": "PaaS que despliega aplicaciones web y aprovisiona por ti EC2, balanceador, escalado y monitorización, sin perder acceso a los recursos.",
+      "useCases": [
+        "Desplegar rápido una aplicación web estándar (Java, .NET, Node.js, Python, PHP…)",
+        "Equipos sin experiencia en infraestructura",
+        "Despliegues azul/verde intercambiando URL de entorno"
+      ],
+      "architecture": {
+        "flow": [
+          "Código (zip o Docker)",
+          "Entorno de Beanstalk",
+          "ALB + Auto Scaling",
+          "RDS externa"
+        ],
+        "description": "El equipo sube el código y Beanstalk crea el entorno; la base de datos se mantiene fuera del entorno para que sobreviva a su eliminación."
+      },
+      "url": "https://aws.amazon.com/elasticbeanstalk/"
+    },
+    {
+      "id": "aws-app-runner",
+      "name": "AWS App Runner",
+      "summary": "Despliega aplicaciones web y API en contenedores directamente desde código o una imagen, con HTTPS, balanceo y escalado gestionados.",
+      "useCases": [
+        "Publicar un contenedor web sin gestionar clústeres",
+        "API y microservicios sencillos",
+        "Prototipos que deben salir a producción rápido"
+      ],
+      "architecture": {
+        "flow": [
+          "Repositorio de código o ECR",
+          "App Runner",
+          "URL HTTPS con autoescalado",
+          "Conector de VPC",
+          "RDS"
+        ],
+        "description": "El servicio se reconstruye en cada push, escala por concurrencia y accede a la base de datos privada mediante un conector de VPC."
+      },
+      "url": "https://aws.amazon.com/apprunner/"
+    },
+    {
+      "id": "aws-batch",
+      "name": "AWS Batch",
+      "summary": "Planifica y ejecuta trabajos por lotes en contenedores sobre EC2, Spot o Fargate, gestionando colas y capacidad.",
+      "useCases": [
+        "Simulaciones y cálculo científico",
+        "Procesamiento nocturno de grandes volúmenes",
+        "Renderizado o análisis genómico con Spot"
+      ],
+      "architecture": {
+        "flow": [
+          "S3 (datos de entrada)",
+          "EventBridge",
+          "Cola de trabajos de Batch",
+          "Entorno de cómputo Spot",
+          "S3 (resultados)"
+        ],
+        "description": "Los trabajos se encolan y Batch lanza la capacidad Spot necesaria, la reduce a cero al terminar y reintenta los trabajos interrumpidos."
+      },
+      "url": "https://aws.amazon.com/batch/"
+    },
+    {
+      "id": "aws-fargate",
+      "name": "AWS Fargate",
+      "summary": "Motor de cómputo sin servidor para contenedores de ECS y EKS: no hay instancias que gestionar ni parchear.",
+      "useCases": [
+        "Microservicios en contenedores sin administrar nodos",
+        "Tareas programadas o puntuales en contenedor",
+        "Cargas que requieren aislamiento por tarea"
+      ],
+      "architecture": {
+        "flow": [
+          "Application Load Balancer",
+          "Servicio de ECS en Fargate (subredes privadas)",
+          "Aurora"
+        ],
+        "description": "Cada tarea recibe su propia interfaz de red y su rol de IAM; el servicio escala el número de tareas según CPU o peticiones."
+      },
+      "url": "https://aws.amazon.com/fargate/"
+    },
+    {
+      "id": "aws-outposts",
+      "name": "AWS Outposts",
+      "summary": "Infraestructura de AWS instalada en tu centro de datos, gestionada por AWS y conectada a una región.",
+      "useCases": [
+        "Latencia muy baja hacia sistemas locales",
+        "Residencia de datos en instalaciones propias",
+        "Procesamiento local con las mismas API de AWS"
+      ],
+      "architecture": {
+        "flow": [
+          "Sistemas de fábrica",
+          "Outposts (EC2, EBS, S3 local)",
+          "Enlace de servicio",
+          "Región de AWS"
+        ],
+        "description": "Las aplicaciones sensibles a la latencia se ejecutan en el rack local y se gestionan desde la región con las mismas herramientas."
+      },
+      "url": "https://aws.amazon.com/outposts/"
+    },
+    {
+      "id": "aws-local-zones",
+      "name": "AWS Local Zones",
+      "summary": "Extensiones de una región situadas cerca de grandes ciudades para ofrecer latencias de milisegundos de un dígito.",
+      "useCases": [
+        "Videojuegos y streaming en tiempo real",
+        "Edición de vídeo y estaciones de trabajo remotas",
+        "Requisitos de residencia de datos en una ciudad concreta"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios de la ciudad",
+          "Subred en la Local Zone (EC2)",
+          "VPC de la región principal (RDS, S3)"
+        ],
+        "description": "La VPC se extiende con una subred en la Local Zone; lo sensible a la latencia va allí y el resto permanece en la región."
+      },
+      "url": "https://aws.amazon.com/about-aws/global-infrastructure/localzones/"
+    },
+    {
+      "id": "aws-wavelength",
+      "name": "AWS Wavelength",
+      "summary": "Cómputo y almacenamiento de AWS dentro de las redes 5G de los operadores, para latencia ultrabaja en dispositivos móviles.",
+      "useCases": [
+        "Realidad aumentada y vehículos conectados",
+        "Inferencia de ML en el borde 5G",
+        "Juegos móviles en tiempo real"
+      ],
+      "architecture": {
+        "flow": [
+          "Dispositivo 5G",
+          "Red del operador",
+          "Zona Wavelength (EC2)",
+          "Región de AWS"
+        ],
+        "description": "El tráfico no sale de la red del operador hasta llegar a la aplicación, lo que evita los saltos por Internet."
+      },
+      "url": "https://aws.amazon.com/wavelength/"
+    },
+    {
+      "id": "aws-serverless-application-repository",
+      "name": "AWS Serverless Application Repository",
+      "summary": "Repositorio para publicar, compartir y desplegar aplicaciones sin servidor empaquetadas con SAM.",
+      "useCases": [
+        "Reutilizar patrones sin servidor entre equipos",
+        "Desplegar integraciones de terceros ya hechas",
+        "Catálogo interno de componentes"
+      ],
+      "architecture": {
+        "flow": [
+          "Plantilla SAM",
+          "Publicación en el repositorio",
+          "Despliegue con CloudFormation en otra cuenta"
+        ],
+        "description": "Un equipo de plataforma publica aplicaciones privadas y los demás equipos las despliegan con un clic como pilas de CloudFormation."
+      },
+      "url": "https://aws.amazon.com/serverless/serverlessrepo/"
+    },
+    {
+      "id": "aws-parallel-computing-service",
+      "name": "AWS Parallel Computing Service",
+      "summary": "Clústeres de computación de alto rendimiento (HPC) gestionados con el planificador Slurm.",
+      "useCases": [
+        "Simulaciones de ingeniería y dinámica de fluidos",
+        "Modelos meteorológicos",
+        "Migrar clústeres Slurm locales"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios (nodo de acceso)",
+          "Controlador Slurm gestionado",
+          "Nodos de cómputo EC2 elásticos",
+          "FSx for Lustre"
+        ],
+        "description": "Los investigadores envían trabajos con Slurm como siempre; el servicio escala los nodos y comparte los datos en un sistema de ficheros paralelo."
+      },
+      "url": "https://aws.amazon.com/pcs/"
+    },
+    {
+      "id": "aws-elastic-vmware-service",
+      "name": "Amazon Elastic VMware Service",
+      "summary": "Ejecuta VMware Cloud Foundation dentro de tu VPC, conservando herramientas, licencias y direcciones IP.",
+      "useCases": [
+        "Salir de un centro de datos sin rediseñar las máquinas virtuales",
+        "Ampliar capacidad de VMware en la nube",
+        "Recuperación ante desastres de entornos vSphere"
+      ],
+      "architecture": {
+        "flow": [
+          "vSphere local",
+          "Direct Connect",
+          "Entorno EVS en la VPC",
+          "Servicios nativos (S3, RDS)"
+        ],
+        "description": "Las máquinas virtuales se migran con las herramientas de VMware y después se modernizan poco a poco con servicios nativos."
+      },
+      "url": "https://aws.amazon.com/evs/"
+    }
+  ]
+}

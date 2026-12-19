@@ -1,0 +1,84 @@
+{
+  "provider": "AWS",
+  "category": "Informática de usuario final",
+  "order": 16,
+  "cards": [
+    {
+      "id": "aws-workspaces",
+      "name": "Amazon WorkSpaces",
+      "summary": "Escritorios virtuales persistentes Windows o Linux, gestionados y accesibles desde cualquier lugar.",
+      "useCases": [
+        "Teletrabajo seguro",
+        "Escritorios para personal externo",
+        "Sustituir infraestructura VDI local"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuario (cliente)",
+          "WorkSpaces en la VPC",
+          "Directory Service",
+          "Aplicaciones corporativas"
+        ],
+        "description": "Los datos no salen de la nube: el dispositivo del usuario solo recibe la imagen del escritorio."
+      },
+      "url": "https://aws.amazon.com/workspaces/"
+    },
+    {
+      "id": "aws-workspaces-applications",
+      "name": "Amazon WorkSpaces Applications (antes AppStream 2.0)",
+      "summary": "Transmite aplicaciones de escritorio a un navegador sin reescribirlas.",
+      "useCases": [
+        "Ofrecer software de escritorio como SaaS",
+        "Aplicaciones gráficas pesadas",
+        "Laboratorios de formación"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuario (navegador)",
+          "Flota de WorkSpaces Applications (autoescalado)",
+          "Aplicación de escritorio"
+        ],
+        "description": "Las sesiones no son persistentes y la flota escala según los usuarios conectados."
+      },
+      "url": "https://aws.amazon.com/workspaces/applications/"
+    },
+    {
+      "id": "aws-workspaces-secure-browser",
+      "name": "Amazon WorkSpaces Secure Browser",
+      "summary": "Navegador gestionado y aislado para acceder a webs internas y SaaS sin exponer los datos al dispositivo.",
+      "useCases": [
+        "Acceso seguro desde dispositivos no gestionados",
+        "Aislar la navegación de riesgo",
+        "Centros de contacto"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuario",
+          "Portal de Secure Browser (SSO)",
+          "Sesión aislada",
+          "Aplicaciones web internas"
+        ],
+        "description": "El contenido se ejecuta en AWS y al dispositivo solo llega la imagen."
+      },
+      "url": "https://aws.amazon.com/workspaces/secure-browser/"
+    },
+    {
+      "id": "aws-workspaces-thin-client",
+      "name": "Amazon WorkSpaces Thin Client",
+      "summary": "Dispositivo de bajo coste, gestionado de forma centralizada, para conectarse a escritorios virtuales.",
+      "useCases": [
+        "Puestos fijos en oficinas y centros de contacto",
+        "Reducir el coste de hardware",
+        "Gestión centralizada de la flota"
+      ],
+      "architecture": {
+        "flow": [
+          "Thin Client",
+          "WorkSpaces o WorkSpaces Applications"
+        ],
+        "description": "No se almacenan datos en el dispositivo y se administra desde la consola."
+      },
+      "url": "https://aws.amazon.com/workspaces/thin-client/"
+    }
+  ]
+}

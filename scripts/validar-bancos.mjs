@@ -12,6 +12,7 @@ import { join, relative, sep } from 'node:path';
 
 const EXAMS_DIR = 'src/content/exams';
 const SETS_DIR = 'src/content/question-sets';
+const CARDS_DIR = 'src/content/study-cards';
 
 const errors = [];
 const warnings = [];
@@ -111,6 +112,33 @@ for (const [slug, exam] of exams) {
   }
   console.log(`· ${slug.padEnd(16)} ${String(count).padStart(3)} preguntas`);
 }
+
+/* ------------------------------------------------- tarjetas de estudio */
+const seenCards = new Map();
+for (const file of walk(CARDS_DIR)) {
+  let deck;
+  try {
+    deck = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (error) {
+    fail(file, `JSON inválido (${error.message})`);
+    continue;
+  }
+  if (!deck.provider || !deck.category) fail(file, 'faltan "provider" o "category"');
+
+  for (const card of deck.cards ?? []) {
+    const where = `${file} [${card.id}]`;
+    if (seenCards.has(card.id)) fail(where, `identificador duplicado (ya está en ${seenCards.get(card.id)})`);
+    if (seenIds.has(card.id)) fail(where, 'el identificador coincide con el de una pregunta');
+    seenCards.set(card.id, file);
+
+    if (!card.name?.trim() || !card.summary?.trim()) fail(where, 'faltan el nombre o el resumen');
+    if ((card.useCases?.length ?? 0) < 2) fail(where, 'necesita al menos dos casos de uso');
+    if ((card.architecture?.flow?.length ?? 0) < 2) fail(where, 'el flujo de la arquitectura necesita al menos dos pasos');
+    if (!card.architecture?.description?.trim()) fail(where, 'falta la descripción de la arquitectura');
+    if (!/^https?:\/\//.test(card.url ?? '')) fail(where, `URL inválida: ${card.url}`);
+  }
+}
+console.log(`· ${'tarjetas'.padEnd(16)} ${String(seenCards.size).padStart(3)} tarjetas de estudio`);
 
 console.log();
 for (const warning of warnings) console.log(`AVISO  ${warning}`);

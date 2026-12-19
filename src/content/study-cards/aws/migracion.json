@@ -1,0 +1,145 @@
+{
+  "provider": "AWS",
+  "category": "Migración y transferencia",
+  "order": 13,
+  "cards": [
+    {
+      "id": "aws-application-migration-service",
+      "name": "AWS Application Migration Service",
+      "summary": "Realoja («lift and shift») servidores en AWS mediante replicación continua a nivel de bloque.",
+      "useCases": [
+        "Migrar servidores físicos o virtuales",
+        "Cortes de servicio mínimos en el traspaso",
+        "Probar antes de migrar"
+      ],
+      "architecture": {
+        "flow": [
+          "Servidor de origen (agente)",
+          "Replicación continua",
+          "Instancia de prueba",
+          "Traspaso a producción"
+        ],
+        "description": "Los servidores se replican sin parar el origen y el traspaso se reduce a una ventana corta."
+      },
+      "url": "https://aws.amazon.com/application-migration-service/"
+    },
+    {
+      "id": "aws-dms",
+      "name": "AWS Database Migration Service",
+      "summary": "Migra bases de datos con mínima interrupción, entre motores iguales o distintos, con replicación continua.",
+      "useCases": [
+        "Migrar Oracle a Aurora PostgreSQL",
+        "Replicar cambios hacia un lago de datos",
+        "Consolidar bases de datos"
+      ],
+      "architecture": {
+        "flow": [
+          "Base de datos de origen",
+          "Instancia de replicación de DMS (carga completa + captura de cambios)",
+          "Destino"
+        ],
+        "description": "El origen sigue operativo durante la migración; la conversión de esquemas entre motores distintos se hace con Schema Conversion."
+      },
+      "url": "https://aws.amazon.com/dms/"
+    },
+    {
+      "id": "aws-datasync",
+      "name": "AWS DataSync",
+      "summary": "Transferencia de datos en línea, automatizada y acelerada, entre almacenamiento local, otras nubes y AWS.",
+      "useCases": [
+        "Migrar servidores de ficheros a S3, EFS o FSx",
+        "Replicación periódica de datos",
+        "Archivar datos fríos"
+      ],
+      "architecture": {
+        "flow": [
+          "NAS local (agente de DataSync)",
+          "Direct Connect o Internet",
+          "S3 o EFS"
+        ],
+        "description": "Verifica la integridad, transfiere solo los cambios y se puede programar."
+      },
+      "url": "https://aws.amazon.com/datasync/"
+    },
+    {
+      "id": "aws-transfer-family",
+      "name": "AWS Transfer Family",
+      "summary": "Servidores SFTP, FTPS, FTP y AS2 gestionados que almacenan en S3 o EFS.",
+      "useCases": [
+        "Intercambio de ficheros con socios",
+        "Migrar servidores SFTP sin cambiar a los clientes",
+        "Flujos de procesamiento tras la subida"
+      ],
+      "architecture": {
+        "flow": [
+          "Socio (cliente SFTP)",
+          "Punto de enlace de Transfer Family",
+          "Bucket S3",
+          "Lambda (procesamiento)"
+        ],
+        "description": "Los socios mantienen sus clientes y credenciales, y los ficheros aterrizan directamente en S3."
+      },
+      "url": "https://aws.amazon.com/aws-transfer-family/"
+    },
+    {
+      "id": "aws-snowball-edge",
+      "name": "AWS Snowball Edge",
+      "summary": "Dispositivos físicos robustos para transferir datos sin conexión y para cómputo en el borde.",
+      "useCases": [
+        "Mover decenas de terabytes o petabytes con poco ancho de banda",
+        "Procesar en ubicaciones remotas",
+        "Vaciar un centro de datos"
+      ],
+      "architecture": {
+        "flow": [
+          "Centro de datos",
+          "Copia al dispositivo",
+          "Envío a AWS",
+          "Importación a S3"
+        ],
+        "description": "Cuando la red tardaría semanas, el dispositivo cifrado viaja físicamente y AWS carga los datos."
+      },
+      "url": "https://aws.amazon.com/snowball/"
+    },
+    {
+      "id": "aws-mainframe-modernization",
+      "name": "AWS Mainframe Modernization",
+      "summary": "Herramientas y entornos gestionados para migrar y modernizar aplicaciones de mainframe.",
+      "useCases": [
+        "Trasladar cargas COBOL a la nube",
+        "Refactorizar a Java",
+        "Reducir costes de mainframe"
+      ],
+      "architecture": {
+        "flow": [
+          "Mainframe (COBOL)",
+          "Refactorización automática",
+          "Aplicación Java en entorno gestionado",
+          "Aurora"
+        ],
+        "description": "Permite cambiar de plataforma conservando el código o refactorizarlo automáticamente."
+      },
+      "url": "https://aws.amazon.com/mainframe-modernization/"
+    },
+    {
+      "id": "aws-transform",
+      "name": "AWS Transform",
+      "summary": "Agentes de IA que aceleran la migración y modernización de cargas VMware, mainframe y .NET, e incluyen la evaluación inicial.",
+      "useCases": [
+        "Evaluar y planificar una migración",
+        "Convertir .NET Framework a .NET multiplataforma",
+        "Planificar olas de migración de VMware"
+      ],
+      "architecture": {
+        "flow": [
+          "Inventario local",
+          "AWS Transform (evaluación y plan de olas)",
+          "Application Migration Service",
+          "AWS"
+        ],
+        "description": "Los agentes analizan dependencias, proponen el plan y ejecutan gran parte de la transformación bajo supervisión."
+      },
+      "url": "https://aws.amazon.com/transform/"
+    }
+  ]
+}

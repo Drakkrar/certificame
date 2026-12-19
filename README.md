@@ -182,6 +182,38 @@ Detalles útiles:
 - El esquema está validado con Zod en `src/content.config.ts`, así que una pregunta mal formada
   rompe la compilación en lugar de publicarse rota.
 
+## Tarjetas de estudio
+
+`/tarjetas` reúne una tarjeta por servicio de AWS con tres partes: el recurso (qué es), sus casos
+de uso y un ejemplo de arquitectura. Se pueden buscar, filtrar por categoría, barajar y repasar en
+modo «tarjeta tapada».
+
+Viven en `src/content/study-cards/<proveedor>/<categoria>.json`, un fichero por categoría:
+
+```json
+{
+  "provider": "AWS",
+  "category": "Almacenamiento",
+  "order": 3,
+  "cards": [
+    {
+      "id": "aws-s3",
+      "name": "Amazon S3",
+      "summary": "Qué es el servicio, en una frase.",
+      "useCases": ["Caso de uso 1", "Caso de uso 2"],
+      "architecture": {
+        "flow": ["Usuarios", "CloudFront", "Bucket S3 privado"],
+        "description": "Cómo encajan las piezas del flujo."
+      },
+      "url": "https://aws.amazon.com/s3/"
+    }
+  ]
+}
+```
+
+`pnpm run validar` comprueba que los identificadores no se repitan y que cada tarjeta tenga al
+menos dos casos de uso, un flujo de dos pasos o más y un enlace oficial.
+
 ## Estructura
 
 ```
@@ -189,10 +221,13 @@ src/
 ├── content.config.ts          # esquema Zod de exámenes y lotes de preguntas
 ├── content/
 │   ├── exams/                 # un JSON de metadatos por certificación
-│   └── question-sets/         # bancos de preguntas, agrupados por examen
+│   ├── question-sets/         # bancos de preguntas, agrupados por examen
+│   └── study-cards/           # tarjetas de estudio, un JSON por categoría
 ├── lib/exams.ts               # lectura, validación cruzada y agregados
+├── lib/cards.ts               # lectura de las tarjetas de estudio
 ├── pages/
 │   ├── index.astro            # catálogo
+│   ├── tarjetas.astro         # tarjetas de estudio con búsqueda y modo repaso
 │   ├── 404.astro
 │   └── examenes/[exam]/
 │       ├── index.astro        # ficha del examen y configuración del intento

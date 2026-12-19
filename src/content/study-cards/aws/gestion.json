@@ -1,0 +1,418 @@
+{
+  "provider": "AWS",
+  "category": "Gestión y gobierno",
+  "order": 9,
+  "cards": [
+    {
+      "id": "aws-cloudwatch",
+      "name": "Amazon CloudWatch",
+      "summary": "Observabilidad: métricas, registros, alarmas, paneles y trazas de recursos y aplicaciones.",
+      "useCases": [
+        "Alarmas que disparan el autoescalado",
+        "Centralizar y consultar registros",
+        "Paneles operativos"
+      ],
+      "architecture": {
+        "flow": [
+          "Recursos (métricas y registros)",
+          "CloudWatch (alarma)",
+          "SNS o acción de Auto Scaling"
+        ],
+        "description": "Una alarma sobre una métrica notifica al equipo o escala el servicio; Logs Insights permite consultar los registros."
+      },
+      "url": "https://aws.amazon.com/cloudwatch/"
+    },
+    {
+      "id": "aws-cloudtrail",
+      "name": "AWS CloudTrail",
+      "summary": "Registra las llamadas a la API y la actividad de las cuentas para auditoría y gobierno.",
+      "useCases": [
+        "Saber quién hizo qué y cuándo",
+        "Investigar incidentes de seguridad",
+        "Cumplimiento y retención de auditoría"
+      ],
+      "architecture": {
+        "flow": [
+          "Todas las cuentas",
+          "Registro de seguimiento de organización",
+          "Bucket S3 central (cuenta de archivo de registros)",
+          "Athena"
+        ],
+        "description": "Un registro de organización cubre todas las cuentas y regiones; la validación de integridad detecta manipulaciones."
+      },
+      "url": "https://aws.amazon.com/cloudtrail/"
+    },
+    {
+      "id": "aws-config",
+      "name": "AWS Config",
+      "summary": "Inventario y registro de los cambios de configuración de los recursos, con reglas de conformidad.",
+      "useCases": [
+        "Detectar recursos no conformes (por ejemplo, buckets públicos)",
+        "Historial de configuración",
+        "Corrección automática"
+      ],
+      "architecture": {
+        "flow": [
+          "Cambio en un recurso",
+          "AWS Config (regla)",
+          "No conforme",
+          "Automatización de Systems Manager (corrección)"
+        ],
+        "description": "CloudTrail dice quién hizo el cambio y Config cómo quedó el recurso y si cumple las reglas."
+      },
+      "url": "https://aws.amazon.com/config/"
+    },
+    {
+      "id": "aws-cloudformation",
+      "name": "AWS CloudFormation",
+      "summary": "Infraestructura como código: plantillas declarativas que crean y actualizan pilas de recursos de forma repetible.",
+      "useCases": [
+        "Entornos reproducibles",
+        "Despliegue en muchas cuentas y regiones con StackSets",
+        "Revisar cambios antes de aplicarlos"
+      ],
+      "architecture": {
+        "flow": [
+          "Plantilla en Git",
+          "Canalización",
+          "Conjunto de cambios",
+          "Pila de CloudFormation",
+          "Recursos"
+        ],
+        "description": "Los cambios se previsualizan con un conjunto de cambios y, si la actualización falla, la pila vuelve al estado anterior."
+      },
+      "url": "https://aws.amazon.com/cloudformation/"
+    },
+    {
+      "id": "aws-systems-manager",
+      "name": "AWS Systems Manager",
+      "summary": "Operación de flotas de servidores: parches, comandos remotos, sesiones sin SSH, parámetros y automatización.",
+      "useCases": [
+        "Parchear instancias a escala",
+        "Acceso por Session Manager sin bastiones ni puertos abiertos",
+        "Guardar configuración en Parameter Store"
+      ],
+      "architecture": {
+        "flow": [
+          "Operador",
+          "Session Manager (IAM, registro en CloudTrail)",
+          "Agente de SSM",
+          "Instancia en subred privada"
+        ],
+        "description": "El acceso se controla con IAM y queda auditado; no hace falta abrir el puerto 22 ni gestionar claves SSH."
+      },
+      "url": "https://aws.amazon.com/systems-manager/"
+    },
+    {
+      "id": "aws-organizations",
+      "name": "AWS Organizations",
+      "summary": "Gestión centralizada de varias cuentas: unidades organizativas, facturación consolidada y políticas de control de servicios.",
+      "useCases": [
+        "Separar entornos y equipos por cuenta",
+        "Barreras de protección con SCP",
+        "Facturación consolidada y descuentos por volumen"
+      ],
+      "architecture": {
+        "flow": [
+          "Cuenta de administración",
+          "Unidades organizativas (Seguridad, Producción, Desarrollo)",
+          "SCP",
+          "Cuentas miembro"
+        ],
+        "description": "Las SCP fijan el máximo de permisos de cada unidad, por ejemplo impidiendo usar regiones no aprobadas."
+      },
+      "url": "https://aws.amazon.com/organizations/"
+    },
+    {
+      "id": "aws-control-tower",
+      "name": "AWS Control Tower",
+      "summary": "Configura y gobierna una zona de aterrizaje multicuenta con buenas prácticas, controles y creación automatizada de cuentas.",
+      "useCases": [
+        "Arrancar un entorno multicuenta seguro",
+        "Estandarizar cuentas nuevas con Account Factory",
+        "Aplicar controles preventivos y de detección"
+      ],
+      "architecture": {
+        "flow": [
+          "Control Tower",
+          "Zona de aterrizaje (cuentas de auditoría y archivo de registros)",
+          "Account Factory",
+          "Cuentas con controles"
+        ],
+        "description": "Orquesta Organizations, IAM Identity Center, Config y CloudTrail para que cada cuenta nazca ya gobernada."
+      },
+      "url": "https://aws.amazon.com/controltower/"
+    },
+    {
+      "id": "aws-service-catalog",
+      "name": "AWS Service Catalog",
+      "summary": "Catálogo de productos de infraestructura aprobados que los usuarios despliegan en autoservicio.",
+      "useCases": [
+        "Autoservicio con gobierno",
+        "Estandarizar arquitecturas",
+        "Permitir despliegues sin dar permisos amplios"
+      ],
+      "architecture": {
+        "flow": [
+          "Equipo de plataforma (plantillas)",
+          "Cartera de Service Catalog",
+          "Usuario lanza el producto",
+          "Pila aprovisionada"
+        ],
+        "description": "Una restricción de lanzamiento hace que el producto se despliegue con un rol propio, no con los permisos del usuario."
+      },
+      "url": "https://aws.amazon.com/servicecatalog/"
+    },
+    {
+      "id": "aws-trusted-advisor",
+      "name": "AWS Trusted Advisor",
+      "summary": "Recomendaciones automáticas sobre coste, rendimiento, seguridad, tolerancia a fallos, límites de servicio y excelencia operativa.",
+      "useCases": [
+        "Encontrar recursos infrautilizados",
+        "Detectar riesgos básicos de seguridad",
+        "Vigilar las cuotas de servicio"
+      ],
+      "architecture": {
+        "flow": [
+          "Cuenta de AWS",
+          "Comprobaciones de Trusted Advisor",
+          "EventBridge",
+          "Notificación al equipo"
+        ],
+        "description": "El conjunto completo de comprobaciones requiere un plan de soporte Business o superior."
+      },
+      "url": "https://aws.amazon.com/premiumsupport/technology/trusted-advisor/"
+    },
+    {
+      "id": "aws-well-architected-tool",
+      "name": "AWS Well-Architected Tool",
+      "summary": "Revisa cargas de trabajo frente a los seis pilares del Marco de Buena Arquitectura y genera un plan de mejora.",
+      "useCases": [
+        "Revisiones de arquitectura periódicas",
+        "Identificar riesgos altos",
+        "Aplicar lentes específicas (sin servidor, SaaS…)"
+      ],
+      "architecture": {
+        "flow": [
+          "Carga de trabajo",
+          "Cuestionario por pilares",
+          "Riesgos identificados",
+          "Plan de mejora"
+        ],
+        "description": "Los seis pilares son excelencia operativa, seguridad, fiabilidad, eficiencia del rendimiento, optimización de costes y sostenibilidad."
+      },
+      "url": "https://aws.amazon.com/well-architected-tool/"
+    },
+    {
+      "id": "aws-compute-optimizer",
+      "name": "AWS Compute Optimizer",
+      "summary": "Recomienda el tamaño adecuado de EC2, EBS, Lambda, ECS en Fargate y RDS mediante ML sobre las métricas de uso.",
+      "useCases": [
+        "Ajustar instancias sobredimensionadas",
+        "Reducir costes sin perder rendimiento",
+        "Elegir memoria de Lambda"
+      ],
+      "architecture": {
+        "flow": [
+          "Métricas de CloudWatch (14 días)",
+          "Compute Optimizer",
+          "Recomendación de tipo de instancia"
+        ],
+        "description": "Indica si cada recurso está sobredimensionado, infradimensionado u optimizado, y el ahorro estimado."
+      },
+      "url": "https://aws.amazon.com/compute-optimizer/"
+    },
+    {
+      "id": "aws-license-manager",
+      "name": "AWS License Manager",
+      "summary": "Gestiona y controla licencias de software (Microsoft, Oracle, SAP…) en AWS y en entornos locales.",
+      "useCases": [
+        "Evitar incumplimientos de licencias",
+        "Controlar licencias por núcleo o por socket",
+        "Gestionar hosts dedicados"
+      ],
+      "architecture": {
+        "flow": [
+          "Reglas de licencia",
+          "License Manager",
+          "Bloqueo del lanzamiento de EC2 si se supera el límite"
+        ],
+        "description": "Las reglas se asocian a las AMI y el servicio lleva la cuenta del consumo."
+      },
+      "url": "https://aws.amazon.com/license-manager/"
+    },
+    {
+      "id": "aws-health",
+      "name": "AWS Health",
+      "summary": "Información personalizada sobre eventos de AWS que afectan a tus recursos, como incidencias y mantenimientos programados.",
+      "useCases": [
+        "Conocer el impacto de una incidencia en tus recursos",
+        "Planificar mantenimientos",
+        "Automatizar la respuesta a eventos"
+      ],
+      "architecture": {
+        "flow": [
+          "Evento de AWS Health",
+          "EventBridge",
+          "Lambda o notificación al equipo de guardia"
+        ],
+        "description": "A diferencia de la página pública de estado, muestra solo lo que afecta a tus cuentas."
+      },
+      "url": "https://aws.amazon.com/premiumsupport/technology/aws-health/"
+    },
+    {
+      "id": "aws-managed-grafana",
+      "name": "Amazon Managed Grafana",
+      "summary": "Grafana gestionado para visualizar métricas, registros y trazas de múltiples orígenes.",
+      "useCases": [
+        "Paneles de observabilidad unificados",
+        "Visualizar métricas de Prometheus",
+        "Paneles de IoT y de negocio"
+      ],
+      "architecture": {
+        "flow": [
+          "Managed Service for Prometheus + CloudWatch + X-Ray",
+          "Managed Grafana (SSO)",
+          "Paneles"
+        ],
+        "description": "Los equipos acceden con IAM Identity Center y combinan varias fuentes en un mismo panel."
+      },
+      "url": "https://aws.amazon.com/grafana/"
+    },
+    {
+      "id": "aws-managed-prometheus",
+      "name": "Amazon Managed Service for Prometheus",
+      "summary": "Monitorización de métricas compatible con Prometheus, gestionada y escalable, pensada para contenedores.",
+      "useCases": [
+        "Monitorizar clústeres EKS",
+        "Migrar Prometheus autogestionado",
+        "Retención de métricas a gran escala"
+      ],
+      "architecture": {
+        "flow": [
+          "Pods de EKS",
+          "Recolector gestionado",
+          "Espacio de trabajo de Prometheus",
+          "Managed Grafana y alertas"
+        ],
+        "description": "Se conservan PromQL y los exportadores; el almacenamiento y la alta disponibilidad los gestiona AWS."
+      },
+      "url": "https://aws.amazon.com/prometheus/"
+    },
+    {
+      "id": "aws-auto-scaling",
+      "name": "AWS Auto Scaling",
+      "summary": "Planes de escalado unificados para varios recursos: EC2, ECS, DynamoDB y réplicas de Aurora.",
+      "useCases": [
+        "Escalar toda una aplicación desde un punto",
+        "Escalado predictivo",
+        "Equilibrar coste y disponibilidad"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación (pila)",
+          "Plan de escalado",
+          "Auto Scaling de EC2, tareas de ECS y capacidad de DynamoDB"
+        ],
+        "description": "Es la capa común de escalado, distinta de Amazon EC2 Auto Scaling, que solo gestiona grupos de instancias."
+      },
+      "url": "https://aws.amazon.com/autoscaling/"
+    },
+    {
+      "id": "aws-resilience-hub",
+      "name": "AWS Resilience Hub",
+      "summary": "Define objetivos de RTO y RPO, evalúa si la aplicación los cumple y recomienda mejoras y pruebas.",
+      "useCases": [
+        "Validar objetivos de recuperación",
+        "Encontrar puntos únicos de fallo",
+        "Preparar experimentos de caos"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación (CloudFormation)",
+          "Política de resiliencia",
+          "Evaluación",
+          "Recomendaciones y experimentos de FIS"
+        ],
+        "description": "La evaluación estima el RTO y el RPO reales ante fallos de AZ, de región o de infraestructura."
+      },
+      "url": "https://aws.amazon.com/resilience-hub/"
+    },
+    {
+      "id": "aws-launch-wizard",
+      "name": "AWS Launch Wizard",
+      "summary": "Despliegue guiado de aplicaciones empresariales (SAP, SQL Server, Active Directory) siguiendo las buenas prácticas.",
+      "useCases": [
+        "Desplegar SAP HANA en AWS",
+        "Montar SQL Server Always On",
+        "Dimensionar según los requisitos"
+      ],
+      "architecture": {
+        "flow": [
+          "Requisitos (rendimiento, alta disponibilidad)",
+          "Launch Wizard",
+          "Recursos aprovisionados y configurados"
+        ],
+        "description": "El asistente estima el coste, elige los tamaños y genera plantillas reutilizables."
+      },
+      "url": "https://aws.amazon.com/launchwizard/"
+    },
+    {
+      "id": "aws-user-notifications",
+      "name": "AWS User Notifications",
+      "summary": "Configura y centraliza las notificaciones de los servicios de AWS en la consola, el correo, la aplicación móvil y el chat.",
+      "useCases": [
+        "Unificar avisos de varias cuentas",
+        "Enviar alertas de alarmas al correo o al chat",
+        "Reducir el ruido con agregación"
+      ],
+      "architecture": {
+        "flow": [
+          "Eventos (alarmas de CloudWatch, AWS Health)",
+          "User Notifications",
+          "Correo, aplicación móvil o chat"
+        ],
+        "description": "Sustituye a muchas configuraciones dispersas de EventBridge y SNS para avisos a personas."
+      },
+      "url": "https://aws.amazon.com/notifications/"
+    },
+    {
+      "id": "aws-resource-explorer",
+      "name": "AWS Resource Explorer",
+      "summary": "Buscador de recursos de AWS entre regiones y cuentas.",
+      "useCases": [
+        "Localizar un recurso sin saber en qué región está",
+        "Inventario rápido por etiquetas",
+        "Encontrar recursos sin etiquetar"
+      ],
+      "architecture": {
+        "flow": [
+          "Índices por región",
+          "Índice agregador",
+          "Búsqueda unificada desde la consola"
+        ],
+        "description": "Una sola búsqueda devuelve recursos de todas las regiones indexadas."
+      },
+      "url": "https://aws.amazon.com/resourceexplorer/"
+    },
+    {
+      "id": "aws-service-quotas",
+      "name": "Service Quotas",
+      "summary": "Consulta y gestiona las cuotas (límites) de los servicios de AWS desde un único lugar.",
+      "useCases": [
+        "Solicitar aumentos de cuota",
+        "Alarmas al acercarse a un límite",
+        "Aplicar cuotas a cuentas nuevas"
+      ],
+      "architecture": {
+        "flow": [
+          "Uso de la cuota",
+          "Alarma de CloudWatch al 80 %",
+          "Solicitud de aumento"
+        ],
+        "description": "Las plantillas de solicitud aplican aumentos automáticamente a las cuentas nuevas de la organización."
+      },
+      "url": "https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html"
+    }
+  ]
+}

@@ -47,8 +47,10 @@ CI: si falla, el despliegue no ocurre.
 | --- | --- |
 | `src/content/exams/<slug>.json` | Metadatos del examen; el nombre del fichero es la URL (`/examenes/<slug>`) |
 | `src/content/question-sets/<slug>/<lote>.json` | Bancos de preguntas, normalmente uno por dominio |
-| `src/content.config.ts` | Esquema Zod de ambas colecciones |
+| `src/content/study-cards/<proveedor>/<categoria>.json` | Tarjetas de estudio (`/tarjetas`): recurso, casos de uso y ejemplo de arquitectura |
+| `src/content.config.ts` | Esquema Zod de las colecciones |
 | `src/lib/exams.ts` | Lectura, validación cruzada y agregados |
+| `src/lib/cards.ts` | Lectura de las tarjetas de estudio |
 | `src/scripts/quiz.ts` | Motor del simulacro, sin dependencias |
 | `src/scripts/hotkeys.ts` | Atajos de teclado de todo el sitio |
 

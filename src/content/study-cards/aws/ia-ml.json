@@ -1,0 +1,420 @@
+{
+  "provider": "AWS",
+  "category": "Inteligencia artificial y aprendizaje automático",
+  "order": 12,
+  "cards": [
+    {
+      "id": "aws-sagemaker-ai",
+      "name": "Amazon SageMaker AI",
+      "summary": "Plataforma gestionada para construir, entrenar y desplegar modelos de aprendizaje automático.",
+      "useCases": [
+        "Entrenar modelos propios a escala",
+        "Desplegar puntos de enlace de inferencia",
+        "MLOps con canalizaciones y registro de modelos"
+      ],
+      "architecture": {
+        "flow": [
+          "S3 (datos)",
+          "Trabajo de entrenamiento de SageMaker",
+          "Registro de modelos",
+          "Punto de enlace de inferencia"
+        ],
+        "description": "El entrenamiento usa instancias efímeras y el modelo aprobado se despliega tras un punto de enlace con autoescalado."
+      },
+      "url": "https://aws.amazon.com/sagemaker/ai/"
+    },
+    {
+      "id": "aws-sagemaker-unified-studio",
+      "name": "Amazon SageMaker Unified Studio",
+      "summary": "Entorno único para datos, analítica e IA que reúne SQL, ETL, entrenamiento de modelos y aplicaciones generativas.",
+      "useCases": [
+        "Trabajo conjunto de equipos de datos y ML",
+        "Acceso gobernado al lakehouse",
+        "Proyectos de analítica e IA de extremo a extremo"
+      ],
+      "architecture": {
+        "flow": [
+          "Lakehouse (S3 y Redshift)",
+          "Proyecto en Unified Studio",
+          "Cuadernos, SQL y modelos"
+        ],
+        "description": "Los equipos comparten un mismo catálogo y los mismos permisos en lugar de saltar entre consolas."
+      },
+      "url": "https://aws.amazon.com/sagemaker/unified-studio/"
+    },
+    {
+      "id": "aws-bedrock",
+      "name": "Amazon Bedrock",
+      "summary": "Acceso por API a modelos fundacionales de varios proveedores, con bases de conocimiento, agentes y barreras de protección.",
+      "useCases": [
+        "Asistentes y chatbots",
+        "Generación aumentada por recuperación (RAG)",
+        "Resumir y extraer información de texto"
+      ],
+      "architecture": {
+        "flow": [
+          "Documentos en S3",
+          "Base de conocimiento de Bedrock (almacén vectorial)",
+          "Modelo fundacional",
+          "Respuesta con citas"
+        ],
+        "description": "RAG: se recuperan los fragmentos relevantes y el modelo responde con ellos, sin reentrenar; las barreras filtran contenido no deseado."
+      },
+      "url": "https://aws.amazon.com/bedrock/"
+    },
+    {
+      "id": "aws-bedrock-agentcore",
+      "name": "Amazon Bedrock AgentCore",
+      "summary": "Servicios para desplegar y operar agentes de IA a escala: ejecución, memoria, identidad, pasarela de herramientas y observabilidad.",
+      "useCases": [
+        "Llevar agentes a producción",
+        "Conectar agentes con API y herramientas internas",
+        "Aislar sesiones y controlar identidades"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuario",
+          "Agente en AgentCore Runtime",
+          "Gateway (herramientas y API) + Memoria",
+          "Modelo fundacional"
+        ],
+        "description": "Funciona con cualquier marco de agentes y aporta la infraestructura segura que falta para pasar del prototipo a producción."
+      },
+      "url": "https://aws.amazon.com/bedrock/agentcore/"
+    },
+    {
+      "id": "aws-q-business",
+      "name": "Amazon Q Business",
+      "summary": "Asistente de IA generativa que responde con los datos de la empresa, respetando los permisos de cada usuario.",
+      "useCases": [
+        "Buscar en la documentación interna",
+        "Resumir informes y generar contenido",
+        "Automatizar tareas en aplicaciones corporativas"
+      ],
+      "architecture": {
+        "flow": [
+          "SharePoint, Confluence y S3 (conectores)",
+          "Índice de Q Business",
+          "Asistente con SSO"
+        ],
+        "description": "Cada usuario solo recibe respuestas basadas en los documentos a los que tiene acceso."
+      },
+      "url": "https://aws.amazon.com/q/business/"
+    },
+    {
+      "id": "aws-comprehend",
+      "name": "Amazon Comprehend",
+      "summary": "Procesamiento de lenguaje natural: sentimiento, entidades, frases clave, idioma y datos personales.",
+      "useCases": [
+        "Analizar opiniones de clientes",
+        "Clasificar documentos y tickets",
+        "Detectar y ocultar datos personales"
+      ],
+      "architecture": {
+        "flow": [
+          "Reseñas en S3",
+          "Comprehend (sentimiento y entidades)",
+          "Resultados en S3",
+          "Amazon Quick"
+        ],
+        "description": "El texto se analiza sin entrenar modelos y los resultados alimentan un panel de satisfacción."
+      },
+      "url": "https://aws.amazon.com/comprehend/"
+    },
+    {
+      "id": "aws-comprehend-medical",
+      "name": "Amazon Comprehend Medical",
+      "summary": "Extrae información clínica (diagnósticos, medicación, dosis) de texto médico no estructurado.",
+      "useCases": [
+        "Estructurar notas clínicas",
+        "Codificación médica (ICD-10, RxNorm)",
+        "Seleccionar pacientes para ensayos"
+      ],
+      "architecture": {
+        "flow": [
+          "Notas clínicas",
+          "Comprehend Medical",
+          "Entidades médicas estructuradas",
+          "Almacén de datos"
+        ],
+        "description": "Convierte texto libre en datos consultables y es apto para cargas HIPAA."
+      },
+      "url": "https://aws.amazon.com/comprehend/medical/"
+    },
+    {
+      "id": "aws-rekognition",
+      "name": "Amazon Rekognition",
+      "summary": "Análisis de imágenes y vídeo: objetos, texto, rostros y moderación de contenido.",
+      "useCases": [
+        "Moderar contenido subido por usuarios",
+        "Verificación de identidad facial",
+        "Etiquetar bibliotecas multimedia"
+      ],
+      "architecture": {
+        "flow": [
+          "Imagen subida a S3",
+          "Lambda",
+          "Rekognition (moderación)",
+          "Publicar o enviar a revisión"
+        ],
+        "description": "Cada imagen se analiza al subirse; las dudosas pasan a revisión humana."
+      },
+      "url": "https://aws.amazon.com/rekognition/"
+    },
+    {
+      "id": "aws-textract",
+      "name": "Amazon Textract",
+      "summary": "Extrae texto, formularios y tablas de documentos escaneados, más allá del OCR simple.",
+      "useCases": [
+        "Procesar facturas y recibos",
+        "Digitalizar formularios",
+        "Extraer datos de documentos de identidad"
+      ],
+      "architecture": {
+        "flow": [
+          "PDF en S3",
+          "Textract (análisis asíncrono)",
+          "SNS",
+          "Lambda",
+          "Datos en DynamoDB"
+        ],
+        "description": "El análisis conserva la relación clave-valor de los formularios y la estructura de las tablas."
+      },
+      "url": "https://aws.amazon.com/textract/"
+    },
+    {
+      "id": "aws-transcribe",
+      "name": "Amazon Transcribe",
+      "summary": "Conversión de voz a texto por lotes o en tiempo real, con identificación de hablantes.",
+      "useCases": [
+        "Subtitular vídeo",
+        "Transcribir llamadas del centro de contacto",
+        "Actas de reuniones"
+      ],
+      "architecture": {
+        "flow": [
+          "Audio en S3",
+          "Transcribe",
+          "Texto",
+          "Comprehend (sentimiento)"
+        ],
+        "description": "Las llamadas grabadas se transcriben y se analizan para medir la calidad de la atención."
+      },
+      "url": "https://aws.amazon.com/transcribe/"
+    },
+    {
+      "id": "aws-translate",
+      "name": "Amazon Translate",
+      "summary": "Traducción automática neuronal entre idiomas, en tiempo real o por lotes.",
+      "useCases": [
+        "Localizar contenido web",
+        "Atención al cliente multilingüe",
+        "Traducir documentos en masa"
+      ],
+      "architecture": {
+        "flow": [
+          "Contenido en español",
+          "Translate (terminología personalizada)",
+          "Contenido en otros idiomas"
+        ],
+        "description": "Los glosarios de terminología mantienen los nombres de marca y los términos propios."
+      },
+      "url": "https://aws.amazon.com/translate/"
+    },
+    {
+      "id": "aws-polly",
+      "name": "Amazon Polly",
+      "summary": "Conversión de texto en voz natural en decenas de idiomas.",
+      "useCases": [
+        "Lectura en voz alta de artículos",
+        "Respuestas habladas en sistemas IVR",
+        "Accesibilidad"
+      ],
+      "architecture": {
+        "flow": [
+          "Texto del artículo",
+          "Polly (voz neuronal)",
+          "MP3 en S3",
+          "CloudFront"
+        ],
+        "description": "El audio se genera una vez, se guarda y se distribuye por la CDN."
+      },
+      "url": "https://aws.amazon.com/polly/"
+    },
+    {
+      "id": "aws-lex",
+      "name": "Amazon Lex",
+      "summary": "Construcción de interfaces conversacionales de voz y texto (chatbots), con la tecnología de Alexa.",
+      "useCases": [
+        "Bots de atención al cliente",
+        "Autoservicio en centros de contacto",
+        "Asistentes para reservas o consultas"
+      ],
+      "architecture": {
+        "flow": [
+          "Cliente",
+          "Amazon Connect",
+          "Bot de Lex (intenciones)",
+          "Lambda (cumplimiento)",
+          "Sistema interno"
+        ],
+        "description": "El bot identifica la intención y los datos necesarios, y una función ejecuta la gestión."
+      },
+      "url": "https://aws.amazon.com/lex/"
+    },
+    {
+      "id": "aws-kendra",
+      "name": "Amazon Kendra",
+      "summary": "Búsqueda empresarial inteligente sobre documentos y repositorios, con comprensión del lenguaje natural.",
+      "useCases": [
+        "Buscador interno de documentación",
+        "Respuestas a preguntas frecuentes",
+        "Recuperación para aplicaciones RAG"
+      ],
+      "architecture": {
+        "flow": [
+          "Repositorios (conectores)",
+          "Índice de Kendra",
+          "Búsqueda en lenguaje natural"
+        ],
+        "description": "Devuelve el fragmento que responde a la pregunta, no solo una lista de documentos."
+      },
+      "url": "https://aws.amazon.com/kendra/"
+    },
+    {
+      "id": "aws-personalize",
+      "name": "Amazon Personalize",
+      "summary": "Recomendaciones personalizadas en tiempo real sin necesidad de experiencia en ML.",
+      "useCases": [
+        "Recomendar productos en comercio electrónico",
+        "Personalizar contenido multimedia",
+        "Segmentar campañas"
+      ],
+      "architecture": {
+        "flow": [
+          "Interacciones de usuarios (eventos)",
+          "Personalize (modelo entrenado)",
+          "API de recomendaciones",
+          "Sitio web"
+        ],
+        "description": "El modelo se actualiza con la actividad reciente y devuelve recomendaciones por usuario."
+      },
+      "url": "https://aws.amazon.com/personalize/"
+    },
+    {
+      "id": "aws-fraud-detector",
+      "name": "Amazon Fraud Detector",
+      "summary": "Detección de fraude en línea con modelos de ML entrenados con tus datos históricos.",
+      "useCases": [
+        "Fraude en pagos en línea",
+        "Detectar altas de cuentas falsas",
+        "Prevenir el robo de cuentas"
+      ],
+      "architecture": {
+        "flow": [
+          "Evento de pago",
+          "Fraud Detector (puntuación + reglas)",
+          "Aprobar, revisar o bloquear"
+        ],
+        "description": "Cada evento recibe una puntuación de riesgo y las reglas deciden la acción."
+      },
+      "url": "https://aws.amazon.com/fraud-detector/"
+    },
+    {
+      "id": "aws-a2i",
+      "name": "Amazon Augmented AI",
+      "summary": "Añade revisión humana a las predicciones de ML cuando la confianza es baja.",
+      "useCases": [
+        "Revisar extracciones dudosas de documentos",
+        "Validar la moderación de contenido",
+        "Auditar muestras de predicciones"
+      ],
+      "architecture": {
+        "flow": [
+          "Textract (confianza baja)",
+          "Flujo de revisión humana de A2I",
+          "Revisor",
+          "Resultado corregido"
+        ],
+        "description": "Solo los casos dudosos llegan a una persona y el resto se procesa automáticamente."
+      },
+      "url": "https://aws.amazon.com/augmented-ai/"
+    },
+    {
+      "id": "aws-devops-guru",
+      "name": "Amazon DevOps Guru",
+      "summary": "Detecta con ML comportamientos operativos anómalos y recomienda cómo corregirlos.",
+      "useCases": [
+        "Anticipar incidentes",
+        "Reducir el tiempo de diagnóstico",
+        "Detectar problemas de rendimiento en RDS"
+      ],
+      "architecture": {
+        "flow": [
+          "Métricas, registros y eventos",
+          "DevOps Guru (hallazgo)",
+          "SNS u OpsCenter"
+        ],
+        "description": "Agrupa las anomalías relacionadas en un único hallazgo con su causa probable."
+      },
+      "url": "https://aws.amazon.com/devops-guru/"
+    },
+    {
+      "id": "aws-healthlake",
+      "name": "AWS HealthLake",
+      "summary": "Almacén de datos sanitarios en formato FHIR, apto para HIPAA, con consulta y análisis.",
+      "useCases": [
+        "Unificar historias clínicas",
+        "Interoperabilidad entre sistemas sanitarios",
+        "Analítica de salud poblacional"
+      ],
+      "architecture": {
+        "flow": [
+          "Sistemas clínicos",
+          "HealthLake (FHIR)",
+          "Athena y SageMaker AI"
+        ],
+        "description": "Los datos se normalizan a FHIR y quedan listos para el análisis."
+      },
+      "url": "https://aws.amazon.com/healthlake/"
+    },
+    {
+      "id": "aws-healthscribe",
+      "name": "AWS HealthScribe",
+      "summary": "Genera notas clínicas a partir de las conversaciones entre médico y paciente.",
+      "useCases": [
+        "Documentación clínica automática",
+        "Reducir la carga administrativa",
+        "Integración en aplicaciones sanitarias"
+      ],
+      "architecture": {
+        "flow": [
+          "Audio de la consulta",
+          "HealthScribe",
+          "Transcripción + nota clínica con referencias"
+        ],
+        "description": "Cada frase de la nota enlaza con el fragmento de la conversación que la respalda."
+      },
+      "url": "https://aws.amazon.com/healthscribe/"
+    },
+    {
+      "id": "aws-deep-learning-amis",
+      "name": "AWS Deep Learning AMIs y Containers",
+      "summary": "Imágenes de máquina y de contenedor con marcos de aprendizaje profundo (PyTorch, TensorFlow) y controladores de GPU preinstalados.",
+      "useCases": [
+        "Entrenar en EC2 con control total",
+        "Entornos de investigación",
+        "Base para contenedores de ML en ECS, EKS o SageMaker"
+      ],
+      "architecture": {
+        "flow": [
+          "Deep Learning AMI",
+          "Instancia EC2 con GPU",
+          "Entrenamiento con datos de S3"
+        ],
+        "description": "Evita instalar y compatibilizar controladores, CUDA y bibliotecas."
+      },
+      "url": "https://aws.amazon.com/ai/machine-learning/amis/"
+    }
+  ]
+}

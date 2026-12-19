@@ -1,0 +1,155 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getStudyDecks } from '../lib/cards';
+
+const decks = await getStudyDecks();
+const total = decks.reduce((sum, deck) => sum + deck.cards.length, 0);
+
+/** Texto de búsqueda de una tarjeta: minúsculas y sin tildes. */
+const normalize = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '');
+---
+
+<Layout
+  title="Tarjetas de estudio · Certifícame"
+  description="Tarjetas de estudio de los servicios de AWS: qué es cada uno, sus casos de uso y un ejemplo de arquitectura."
+  backHref="/"
+  shortcuts={[
+    { keys: ['b'], label: 'Buscar un servicio' },
+    { keys: ['c'], label: 'Elegir la categoría' },
+    { keys: ['r'], label: 'Activar o desactivar el modo repaso' },
+    { keys: ['m'], label: 'Barajar las tarjetas' },
+  ]}
+>
+  <p class="small"><a href="/">← Todos los exámenes</a></p>
+
+  <header style="margin-bottom:1.5rem;max-width:70ch">
+    <h1 style="margin-bottom:0.5rem">Tarjetas de estudio</h1>
+    <p class="muted" style="margin:0">
+      {total} servicios de AWS en {decks.length} categorías. Cada tarjeta resume el recurso, sus casos
+      de uso y un ejemplo de arquitectura. En el modo repaso solo se ve el nombre: intenta recordar el
+      resto antes de destapar la tarjeta.
+    </p>
+  </header>
+
+  <div class="cards-toolbar">
+    <input
+      id="card-search"
+      type="search"
+      placeholder="Buscar: S3, colas, caché, DDoS…"
+      aria-label="Buscar en las tarjetas"
+      autocomplete="off"
+      data-hotkey="b"
+    />
+    <select id="card-category" aria-label="Categoría" data-hotkey="c">
+      <option value="">Todas las categorías</option>
+      {decks.map((deck) => <option value={deck.category}>{deck.category} ({deck.cards.length})</option>)}
+    </select>
+    <button class="btn" id="card-review" type="button" aria-pressed="false" data-hotkey="r">
+      Modo repaso <kbd aria-hidden="true">r</kbd>
+    </button>
+    <button class="btn btn--ghost" id="card-shuffle" type="button" data-hotkey="m">
+      Barajar <kbd aria-hidden="true">m</kbd>
+    </button>
+    <span class="small dim" id="card-count" aria-live="polite">{total} tarjetas</span>
+  </div>
+
+  <div class="study-grid" id="study-grid">
+    {
+      decks.flatMap((deck) =>
+        deck.cards.map((card) => (
+          <article
+            class="card study-card"
+            id={card.id}
+            data-category={deck.category}
+            data-search={normalize(
+              [card.name, card.summary, deck.category, ...card.useCases, ...card.architecture.flow].join(' '),
+            )}
+          >
+            <div class="meta-row">
+              <span class="chip">{deck.provider}</span>
+              <span class="chip chip--accent">{deck.category}</span>
+            </div>
+            <h2>{card.name}</h2>
+            <details open>
+              <summary>Destapar la tarjeta</summary>
+              <p class="study-summary">{card.summary}</p>
+              <h3>Casos de uso</h3>
+              <ul>
+                {card.useCases.map((useCase) => <li>{useCase}</li>)}
+              </ul>
+              <h3>Ejemplo de arquitectura</h3>
+              <ol class="flow" aria-label="Flujo de la arquitectura">
+                {card.architecture.flow.map((step) => <li><span>{step}</span></li>)}
+              </ol>
+              <p class="study-arch">{card.architecture.description}</p>
+              <p class="small" style="margin:0">
+                <a href={card.url} target="_blank" rel="noreferrer noopener">Página oficial ↗</a>
+              </p>
+            </details>
+          </article>
+        )),
+      )
+    }
+  </div>
+
+  <p class="muted" id="card-empty" hidden>Ninguna tarjeta coincide con la búsqueda.</p>
+
+  <script>
+    const grid = document.getElementById('study-grid')!;
+    const search = document.getElementById('card-search') as HTMLInputElement;
+    const category = document.getElementById('card-category') as HTMLSelectElement;
+    const review = document.getElementById('card-review')!;
+    const shuffle = document.getElementById('card-shuffle')!;
+    const count = document.getElementById('card-count')!;
+    const empty = document.getElementById('card-empty')!;
+    const cards = [...grid.querySelectorAll<HTMLElement>('.study-card')];
+
+    const normalize = (text: string) =>
+      text
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '');
+
+    function filter() {
+      const words = normalize(search.value).split(/\s+/).filter(Boolean);
+      let visible = 0;
+      for (const card of cards) {
+        const matches =
+          (!category.value || card.dataset.category === category.value) &&
+          words.every((word) => card.dataset.search!.includes(word));
+        card.hidden = !matches;
+        if (matches) visible += 1;
+      }
+      count.textContent = `${visible} ${visible === 1 ? 'tarjeta' : 'tarjetas'}`;
+      empty.hidden = visible > 0;
+    }
+
+    /** Modo repaso: todas las tarjetas tapadas; se destapan una a una. */
+    function setReview(on: boolean) {
+      grid.classList.toggle('is-review', on);
+      review.setAttribute('aria-pressed', String(on));
+      review.classList.toggle('btn--primary', on);
+      for (const card of cards) card.querySelector('details')!.open = !on;
+    }
+
+    search.addEventListener('input', filter);
+    category.addEventListener('change', filter);
+    review.addEventListener('click', () => setReview(!grid.classList.contains('is-review')));
+    shuffle.addEventListener('click', () => {
+      for (let i = cards.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [cards[i], cards[j]] = [cards[j]!, cards[i]!];
+      }
+      grid.append(...cards);
+    });
+
+    // Enlace directo a una categoría: /tarjetas?categoria=Almacenamiento
+    const params = new URLSearchParams(location.search);
+    if (params.get('categoria')) category.value = params.get('categoria')!;
+    filter();
+  </script>
+</Layout>

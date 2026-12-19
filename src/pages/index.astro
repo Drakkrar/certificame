@@ -9,6 +9,7 @@ const exams = await getExams();
   title="Certifícame"
   shortcuts={[
     { keys: [`1…${Math.min(exams.length, 9)}`], label: 'Abrir el examen de ese número en la lista' },
+    { keys: ['e'], label: 'Abrir las tarjetas de estudio' },
   ]}
 >
   <header style="margin-bottom:2.25rem;max-width:62ch">
@@ -44,4 +45,13 @@ const exams = await getExams();
       ))
     }
   </div>
+
+  <section style="margin-top:2.5rem;max-width:62ch">
+    <h2 style="margin-bottom:0.4rem">Tarjetas de estudio</h2>
+    <p class="muted">
+      Repasa los servicios de AWS uno a uno: qué es cada recurso, sus casos de uso y un ejemplo de
+      arquitectura.
+    </p>
+    <a class="btn" href="/tarjetas" data-hotkey="e">Abrir las tarjetas <kbd aria-hidden="true">e</kbd></a>
+  </section>
 </Layout>

@@ -1,0 +1,162 @@
+{
+  "provider": "AWS",
+  "category": "Juegos, cuántica, satélites y otros",
+  "order": 19,
+  "cards": [
+    {
+      "id": "aws-gamelift-servers",
+      "name": "Amazon GameLift Servers",
+      "summary": "Alojamiento gestionado de servidores dedicados de juegos multijugador, con emparejamiento y autoescalado.",
+      "useCases": [
+        "Juegos multijugador basados en sesiones",
+        "Emparejamiento por habilidad y latencia",
+        "Flotas globales con Spot"
+      ],
+      "architecture": {
+        "flow": [
+          "Jugador",
+          "Backend del juego",
+          "FlexMatch (emparejamiento)",
+          "Flota de GameLift (sesión)"
+        ],
+        "description": "Los jugadores se emparejan y se sitúan en la región con menor latencia."
+      },
+      "url": "https://aws.amazon.com/gamelift/servers/"
+    },
+    {
+      "id": "aws-gamelift-streams",
+      "name": "Amazon GameLift Streams",
+      "summary": "Transmite juegos desde la nube a cualquier dispositivo con navegador.",
+      "useCases": [
+        "Juego en la nube sin descargas",
+        "Demos jugables instantáneas",
+        "Llegar a dispositivos de gama baja"
+      ],
+      "architecture": {
+        "flow": [
+          "Jugador (navegador, WebRTC)",
+          "Grupo de transmisión de GameLift Streams (GPU)",
+          "Juego"
+        ],
+        "description": "El juego se ejecuta en GPU en la nube y llega al jugador como vídeo de baja latencia."
+      },
+      "url": "https://aws.amazon.com/gamelift/streams/"
+    },
+    {
+      "id": "aws-braket",
+      "name": "Amazon Braket",
+      "summary": "Acceso a ordenadores cuánticos de varios fabricantes y a simuladores para experimentar con algoritmos.",
+      "useCases": [
+        "Investigación en computación cuántica",
+        "Probar algoritmos en simuladores",
+        "Algoritmos híbridos cuántico-clásicos"
+      ],
+      "architecture": {
+        "flow": [
+          "Cuaderno (SDK de Braket)",
+          "Simulador o procesador cuántico",
+          "Resultados en S3"
+        ],
+        "description": "El mismo código se prueba en un simulador y después en hardware cuántico real."
+      },
+      "url": "https://aws.amazon.com/braket/"
+    },
+    {
+      "id": "aws-ground-station",
+      "name": "AWS Ground Station",
+      "summary": "Estaciones terrestres gestionadas para comunicarse con satélites y recibir sus datos, con pago por minuto.",
+      "useCases": [
+        "Descargar imágenes de observación terrestre",
+        "Operar satélites sin antenas propias",
+        "Procesar datos espaciales en la nube"
+      ],
+      "architecture": {
+        "flow": [
+          "Satélite",
+          "Antena de Ground Station (contacto reservado)",
+          "VPC (EC2)",
+          "S3"
+        ],
+        "description": "Los datos bajan directamente a la región de AWS para procesarse."
+      },
+      "url": "https://aws.amazon.com/ground-station/"
+    },
+    {
+      "id": "aws-managed-blockchain",
+      "name": "Amazon Managed Blockchain",
+      "summary": "Crea y gestiona redes blockchain privadas y da acceso a redes públicas.",
+      "useCases": [
+        "Trazabilidad entre varias empresas",
+        "Redes de consorcio con Hyperledger Fabric",
+        "Consultar datos de cadenas públicas"
+      ],
+      "architecture": {
+        "flow": [
+          "Miembros del consorcio",
+          "Nodos en Managed Blockchain (Hyperledger Fabric)",
+          "Libro mayor compartido"
+        ],
+        "description": "Cada organización opera sus nodos y ninguna controla en solitario el registro."
+      },
+      "url": "https://aws.amazon.com/managed-blockchain/"
+    },
+    {
+      "id": "aws-managed-services",
+      "name": "AWS Managed Services",
+      "summary": "AWS opera tu infraestructura por ti: monitorización, parches, copias, seguridad y gestión de incidentes.",
+      "useCases": [
+        "Externalizar las operaciones",
+        "Acelerar la migración con un modelo operativo ya hecho",
+        "Cumplimiento operativo"
+      ],
+      "architecture": {
+        "flow": [
+          "Cargas en AWS",
+          "AWS Managed Services (operaciones)",
+          "Informes y solicitudes de cambio"
+        ],
+        "description": "Complementa o sustituye al equipo de operaciones propio."
+      },
+      "url": "https://aws.amazon.com/managed-services/"
+    },
+    {
+      "id": "aws-repost-private",
+      "name": "AWS re:Post Private",
+      "summary": "Comunidad privada de preguntas y respuestas sobre la nube para tu organización.",
+      "useCases": [
+        "Base de conocimiento interna de AWS",
+        "Resolver dudas entre equipos",
+        "Formación de la comunidad interna"
+      ],
+      "architecture": {
+        "flow": [
+          "Empleado (SSO)",
+          "re:Post Private",
+          "Respuestas internas y contenido seleccionado de AWS"
+        ],
+        "description": "Combina el conocimiento propio de la empresa con el contenido técnico de AWS."
+      },
+      "url": "https://aws.amazon.com/repost-private/"
+    },
+    {
+      "id": "aws-marketplace",
+      "name": "AWS Marketplace",
+      "summary": "Catálogo digital para buscar, comprar y desplegar software, datos y servicios de terceros, facturados por AWS.",
+      "useCases": [
+        "Comprar software con facturación consolidada",
+        "Desplegar AMI y contenedores de terceros",
+        "Ofertas privadas"
+      ],
+      "architecture": {
+        "flow": [
+          "Comprador",
+          "Suscripción en Marketplace",
+          "Despliegue (AMI, SaaS o contenedor)",
+          "Factura de AWS"
+        ],
+        "description": "Un Marketplace privado limita lo que los usuarios pueden adquirir al catálogo aprobado."
+      },
+      "url": "https://aws.amazon.com/marketplace/"
+    }
+  ]
+}

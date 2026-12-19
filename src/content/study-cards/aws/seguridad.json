@@ -1,0 +1,495 @@
+{
+  "provider": "AWS",
+  "category": "Seguridad, identidad y cumplimiento",
+  "order": 8,
+  "cards": [
+    {
+      "id": "aws-iam",
+      "name": "AWS IAM",
+      "summary": "Controla quién (usuarios, roles) puede hacer qué (políticas) sobre qué recursos de AWS.",
+      "useCases": [
+        "Aplicar privilegio mínimo",
+        "Dar permisos a servicios mediante roles",
+        "Acceso entre cuentas sin credenciales permanentes"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuario federado",
+          "sts:AssumeRole",
+          "Rol con política de privilegio mínimo",
+          "Recursos"
+        ],
+        "description": "Las aplicaciones y las personas asumen roles con credenciales temporales en lugar de usar claves de acceso de larga duración."
+      },
+      "url": "https://aws.amazon.com/iam/"
+    },
+    {
+      "id": "aws-iam-identity-center",
+      "name": "AWS IAM Identity Center",
+      "summary": "Inicio de sesión único y gestión centralizada del acceso de las personas a varias cuentas y aplicaciones.",
+      "useCases": [
+        "SSO a todas las cuentas de la organización",
+        "Conectar un proveedor de identidad externo",
+        "Permisos coherentes mediante conjuntos de permisos"
+      ],
+      "architecture": {
+        "flow": [
+          "Proveedor de identidad (Entra ID, Okta)",
+          "IAM Identity Center",
+          "Conjuntos de permisos",
+          "Cuentas de la organización"
+        ],
+        "description": "Los grupos del directorio corporativo se asignan a conjuntos de permisos y los usuarios entran con credenciales temporales."
+      },
+      "url": "https://aws.amazon.com/iam/identity-center/"
+    },
+    {
+      "id": "aws-cognito",
+      "name": "Amazon Cognito",
+      "summary": "Identidad para aplicaciones web y móviles: registro e inicio de sesión de clientes y credenciales temporales de AWS.",
+      "useCases": [
+        "Autenticar usuarios finales de una aplicación",
+        "Inicio de sesión social o SAML",
+        "Dar a los usuarios acceso limitado a recursos de AWS"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación",
+          "Grupo de usuarios de Cognito (JWT)",
+          "API Gateway (autorizador)",
+          "Lambda"
+        ],
+        "description": "El grupo de usuarios emite los tokens y la API los valida; un grupo de identidades puede cambiarlos por credenciales de AWS."
+      },
+      "url": "https://aws.amazon.com/cognito/"
+    },
+    {
+      "id": "aws-kms",
+      "name": "AWS KMS",
+      "summary": "Creación y control de claves de cifrado, integrado con la mayoría de servicios y auditado en CloudTrail.",
+      "useCases": [
+        "Cifrar en reposo S3, EBS y RDS",
+        "Controlar quién puede descifrar con políticas de clave",
+        "Rotación automática de claves"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación",
+          "GenerateDataKey en KMS",
+          "Datos cifrados con la clave de datos",
+          "Clave KMS protege la clave de datos"
+        ],
+        "description": "Cifrado de sobre: la clave KMS nunca sale del servicio y cada uso queda registrado en CloudTrail."
+      },
+      "url": "https://aws.amazon.com/kms/"
+    },
+    {
+      "id": "aws-cloudhsm",
+      "name": "AWS CloudHSM",
+      "summary": "Módulos de seguridad de hardware dedicados (FIPS 140-3 nivel 3) de un solo inquilino, bajo tu control exclusivo.",
+      "useCases": [
+        "Requisitos normativos de HSM dedicado",
+        "Descarga de TLS y firma de código",
+        "Almacén de claves personalizado para KMS"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación (PKCS#11)",
+          "Clúster de CloudHSM en 2 AZ",
+          "Claves bajo control exclusivo del cliente"
+        ],
+        "description": "AWS no tiene acceso a las claves; el clúster se reparte entre zonas para la alta disponibilidad."
+      },
+      "url": "https://aws.amazon.com/cloudhsm/"
+    },
+    {
+      "id": "aws-secrets-manager",
+      "name": "AWS Secrets Manager",
+      "summary": "Almacena, recupera y rota automáticamente secretos como contraseñas de bases de datos y claves de API.",
+      "useCases": [
+        "Eliminar credenciales del código",
+        "Rotación automática de contraseñas de RDS",
+        "Compartir secretos entre cuentas"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación (rol de IAM)",
+          "Secrets Manager",
+          "Credencial vigente",
+          "RDS (rotación con Lambda)"
+        ],
+        "description": "La aplicación pide el secreto en tiempo de ejecución; la rotación cambia la contraseña sin tocar el código."
+      },
+      "url": "https://aws.amazon.com/secrets-manager/"
+    },
+    {
+      "id": "aws-acm",
+      "name": "AWS Certificate Manager",
+      "summary": "Emite, despliega y renueva certificados TLS públicos y privados para servicios de AWS.",
+      "useCases": [
+        "HTTPS en CloudFront, ALB y API Gateway",
+        "Renovación automática de certificados",
+        "Certificados privados internos"
+      ],
+      "architecture": {
+        "flow": [
+          "Dominio en Route 53 (validación DNS)",
+          "Certificado de ACM",
+          "ALB o CloudFront"
+        ],
+        "description": "El certificado público es gratuito y se renueva solo; para CloudFront debe solicitarse en us-east-1."
+      },
+      "url": "https://aws.amazon.com/certificate-manager/"
+    },
+    {
+      "id": "aws-private-ca",
+      "name": "AWS Private CA",
+      "summary": "Autoridad de certificación privada gestionada para emitir certificados internos.",
+      "useCases": [
+        "TLS mutuo entre microservicios",
+        "Identidad de dispositivos IoT",
+        "Sustituir una PKI local"
+      ],
+      "architecture": {
+        "flow": [
+          "CA raíz (desconectada)",
+          "CA subordinada de Private CA",
+          "Certificados para servicios internos"
+        ],
+        "description": "La jerarquía de CA se gestiona sin operar HSM propios y los certificados se emiten por API o a través de ACM."
+      },
+      "url": "https://aws.amazon.com/private-ca/"
+    },
+    {
+      "id": "aws-waf",
+      "name": "AWS WAF",
+      "summary": "Cortafuegos de aplicaciones web que filtra peticiones HTTP con reglas propias y gestionadas.",
+      "useCases": [
+        "Bloquear inyección SQL y XSS",
+        "Limitar la tasa de peticiones por IP",
+        "Controlar bots y filtrar por país"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios",
+          "CloudFront + ACL web de WAF (reglas gestionadas, límite de tasa)",
+          "ALB"
+        ],
+        "description": "Las reglas se evalúan en el borde antes de llegar al origen; se asocia a CloudFront, ALB, API Gateway o AppSync."
+      },
+      "url": "https://aws.amazon.com/waf/"
+    },
+    {
+      "id": "aws-shield",
+      "name": "AWS Shield",
+      "summary": "Protección frente a ataques DDoS: Standard (gratuita y automática) y Advanced (detección avanzada, equipo de respuesta y protección de costes).",
+      "useCases": [
+        "Proteger aplicaciones expuestas a Internet",
+        "Mitigar ataques volumétricos y de capa 7",
+        "Cobertura de costes por escalado durante un ataque"
+      ],
+      "architecture": {
+        "flow": [
+          "Atacantes y usuarios",
+          "Route 53 + CloudFront (Shield Advanced)",
+          "WAF",
+          "Origen"
+        ],
+        "description": "El ataque se absorbe en el borde de AWS; con Advanced, el equipo de respuesta ayuda a crear reglas de mitigación."
+      },
+      "url": "https://aws.amazon.com/shield/"
+    },
+    {
+      "id": "aws-firewall-manager",
+      "name": "AWS Firewall Manager",
+      "summary": "Administra de forma centralizada reglas de WAF, Shield, grupos de seguridad y Network Firewall en toda la organización.",
+      "useCases": [
+        "Imponer WAF en todos los balanceadores",
+        "Auditar grupos de seguridad demasiado abiertos",
+        "Proteger automáticamente las cuentas nuevas"
+      ],
+      "architecture": {
+        "flow": [
+          "Cuenta de administración de seguridad",
+          "Política de Firewall Manager",
+          "Todas las cuentas de la organización"
+        ],
+        "description": "La política se aplica sola a los recursos existentes y a los que se creen después."
+      },
+      "url": "https://aws.amazon.com/firewall-manager/"
+    },
+    {
+      "id": "aws-network-firewall",
+      "name": "AWS Network Firewall",
+      "summary": "Cortafuegos de red gestionado, con estado e inspección profunda, para el tráfico de las VPC.",
+      "useCases": [
+        "Filtrar el tráfico de salida por dominio",
+        "Prevención de intrusiones con reglas compatibles con Suricata",
+        "Inspección centralizada entre VPC"
+      ],
+      "architecture": {
+        "flow": [
+          "VPC de aplicaciones",
+          "Transit Gateway",
+          "VPC de inspección (Network Firewall)",
+          "NAT Gateway",
+          "Internet"
+        ],
+        "description": "Todo el tráfico de salida pasa por el cortafuegos, que solo permite los dominios autorizados."
+      },
+      "url": "https://aws.amazon.com/network-firewall/"
+    },
+    {
+      "id": "aws-guardduty",
+      "name": "Amazon GuardDuty",
+      "summary": "Detección inteligente de amenazas que analiza CloudTrail, registros de flujo de VPC, DNS y otros orígenes.",
+      "useCases": [
+        "Detectar credenciales comprometidas",
+        "Identificar minería de criptomonedas o malware",
+        "Supervisión continua de toda la organización"
+      ],
+      "architecture": {
+        "flow": [
+          "CloudTrail, VPC Flow Logs y DNS",
+          "GuardDuty (hallazgo)",
+          "EventBridge",
+          "Lambda (aislar la instancia)"
+        ],
+        "description": "Se activa sin agentes; un hallazgo grave dispara una respuesta automática, como cambiar el grupo de seguridad de la instancia."
+      },
+      "url": "https://aws.amazon.com/guardduty/"
+    },
+    {
+      "id": "aws-inspector",
+      "name": "Amazon Inspector",
+      "summary": "Análisis continuo de vulnerabilidades de software y exposición de red en EC2, imágenes de ECR y funciones Lambda.",
+      "useCases": [
+        "Encontrar CVE en instancias y contenedores",
+        "Priorizar parches según el riesgo",
+        "Analizar imágenes en la canalización"
+      ],
+      "architecture": {
+        "flow": [
+          "EC2 (agente de SSM) + ECR + Lambda",
+          "Inspector (puntuación de riesgo)",
+          "Security Hub"
+        ],
+        "description": "Los recursos se vuelven a analizar cuando se publica una CVE nueva y los hallazgos se priorizan según su exposición real."
+      },
+      "url": "https://aws.amazon.com/inspector/"
+    },
+    {
+      "id": "aws-macie",
+      "name": "Amazon Macie",
+      "summary": "Descubre y clasifica datos sensibles (como datos personales) en S3 con ML y coincidencia de patrones.",
+      "useCases": [
+        "Localizar datos personales en buckets",
+        "Cumplimiento del RGPD",
+        "Detectar buckets públicos o sin cifrar"
+      ],
+      "architecture": {
+        "flow": [
+          "Buckets S3",
+          "Macie (descubrimiento automatizado)",
+          "Hallazgos",
+          "Security Hub y EventBridge"
+        ],
+        "description": "Macie hace inventario de los buckets, muestrea los objetos y avisa de dónde hay datos sensibles expuestos."
+      },
+      "url": "https://aws.amazon.com/macie/"
+    },
+    {
+      "id": "aws-detective",
+      "name": "Amazon Detective",
+      "summary": "Investiga la causa raíz de incidentes de seguridad mediante un grafo de comportamiento.",
+      "useCases": [
+        "Investigar un hallazgo de GuardDuty",
+        "Reconstruir la actividad de un rol o una IP",
+        "Acelerar el análisis forense"
+      ],
+      "architecture": {
+        "flow": [
+          "Hallazgo de GuardDuty",
+          "Detective (grafo de CloudTrail y registros de flujo)",
+          "Cronología de la actividad"
+        ],
+        "description": "Desde el hallazgo se salta a las visualizaciones que muestran qué hizo la entidad comprometida."
+      },
+      "url": "https://aws.amazon.com/detective/"
+    },
+    {
+      "id": "aws-security-hub",
+      "name": "AWS Security Hub",
+      "summary": "Vista unificada de la postura de seguridad: agrega hallazgos y comprueba estándares como CIS o las buenas prácticas de AWS.",
+      "useCases": [
+        "Panel central de seguridad multicuenta",
+        "Comprobaciones automáticas de cumplimiento",
+        "Priorizar y automatizar la respuesta"
+      ],
+      "architecture": {
+        "flow": [
+          "GuardDuty, Inspector, Macie y Config",
+          "Security Hub (cuenta delegada)",
+          "EventBridge",
+          "Sistema de incidencias"
+        ],
+        "description": "Los hallazgos de todas las cuentas y regiones llegan normalizados a un solo lugar."
+      },
+      "url": "https://aws.amazon.com/security-hub/"
+    },
+    {
+      "id": "aws-security-lake",
+      "name": "Amazon Security Lake",
+      "summary": "Centraliza registros de seguridad de AWS y de terceros en un lago de datos con el formato abierto OCSF.",
+      "useCases": [
+        "Análisis de seguridad a largo plazo",
+        "Alimentar un SIEM",
+        "Caza de amenazas con SQL"
+      ],
+      "architecture": {
+        "flow": [
+          "CloudTrail, VPC Flow Logs y Route 53 (todas las cuentas)",
+          "Security Lake (S3, Parquet OCSF)",
+          "Athena o SIEM"
+        ],
+        "description": "Los registros se normalizan y se guardan en tu cuenta; los suscriptores los consultan sin canalizaciones propias."
+      },
+      "url": "https://aws.amazon.com/security-lake/"
+    },
+    {
+      "id": "aws-artifact",
+      "name": "AWS Artifact",
+      "summary": "Portal de autoservicio con los informes de cumplimiento de AWS (SOC, ISO, PCI) y la gestión de acuerdos.",
+      "useCases": [
+        "Entregar pruebas a los auditores",
+        "Aceptar acuerdos como el BAA",
+        "Revisar certificaciones de AWS"
+      ],
+      "architecture": {
+        "flow": [
+          "Auditor solicita evidencias",
+          "AWS Artifact",
+          "Descarga del informe SOC 2"
+        ],
+        "description": "Cubre la parte de AWS del modelo de responsabilidad compartida; no evalúa tu propia configuración."
+      },
+      "url": "https://aws.amazon.com/artifact/"
+    },
+    {
+      "id": "aws-audit-manager",
+      "name": "AWS Audit Manager",
+      "summary": "Recopila automáticamente evidencias del uso de AWS para auditorías frente a marcos como el RGPD, PCI DSS o HIPAA.",
+      "useCases": [
+        "Preparar auditorías de forma continua",
+        "Asignar controles a evidencias",
+        "Generar informes de evaluación"
+      ],
+      "architecture": {
+        "flow": [
+          "Config, CloudTrail y Security Hub",
+          "Audit Manager (marco PCI DSS)",
+          "Informe de evaluación"
+        ],
+        "description": "Las evidencias se recogen a diario y se asocian a cada control, evitando las capturas manuales."
+      },
+      "url": "https://aws.amazon.com/audit-manager/"
+    },
+    {
+      "id": "aws-directory-service",
+      "name": "AWS Directory Service",
+      "summary": "Microsoft Active Directory gestionado, además de AD Connector y Simple AD.",
+      "useCases": [
+        "Unir instancias Windows a un dominio",
+        "Dar servicio a cargas que dependen de AD (FSx, WorkSpaces, RDS SQL Server)",
+        "Confianza con el AD local"
+      ],
+      "architecture": {
+        "flow": [
+          "AD local",
+          "Relación de confianza",
+          "AWS Managed Microsoft AD (2 AZ)",
+          "EC2 Windows, FSx y WorkSpaces"
+        ],
+        "description": "Los usuarios siguen con sus credenciales corporativas y los controladores de dominio los opera AWS."
+      },
+      "url": "https://aws.amazon.com/directoryservice/"
+    },
+    {
+      "id": "aws-ram",
+      "name": "AWS Resource Access Manager",
+      "summary": "Comparte recursos (subredes, Transit Gateway, reglas de Resolver…) entre cuentas u organizaciones.",
+      "useCases": [
+        "Subredes de VPC compartidas",
+        "Un Transit Gateway central para todas las cuentas",
+        "Evitar duplicar recursos"
+      ],
+      "architecture": {
+        "flow": [
+          "Cuenta de red (VPC)",
+          "Recurso compartido de RAM",
+          "Cuentas de aplicación lanzan recursos en las subredes compartidas"
+        ],
+        "description": "La red se gestiona en una cuenta y los equipos despliegan en ella sin crear su propia VPC."
+      },
+      "url": "https://aws.amazon.com/ram/"
+    },
+    {
+      "id": "aws-verified-permissions",
+      "name": "Amazon Verified Permissions",
+      "summary": "Autorización detallada para tus propias aplicaciones, con políticas en el lenguaje Cedar.",
+      "useCases": [
+        "Permisos por rol y por atributo dentro de una aplicación",
+        "Sacar la lógica de autorización del código",
+        "Auditar decisiones de acceso"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación",
+          "IsAuthorized (usuario, acción, recurso)",
+          "Almacén de políticas Cedar",
+          "Permitir o denegar"
+        ],
+        "description": "Cognito identifica al usuario y Verified Permissions decide qué puede hacer dentro de la aplicación."
+      },
+      "url": "https://aws.amazon.com/verified-permissions/"
+    },
+    {
+      "id": "aws-payment-cryptography",
+      "name": "AWS Payment Cryptography",
+      "summary": "Operaciones criptográficas y gestión de claves para el procesamiento de pagos con tarjeta, conforme a PCI.",
+      "useCases": [
+        "Sustituir HSM de pagos locales",
+        "Validar PIN y generar criptogramas",
+        "Intercambiar claves con redes de pago"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación de pagos",
+          "API de Payment Cryptography",
+          "Operaciones con claves que cumplen PCI"
+        ],
+        "description": "Las operaciones se hacen por API y sin operar HSM de pagos dedicados."
+      },
+      "url": "https://aws.amazon.com/payment-cryptography/"
+    },
+    {
+      "id": "aws-security-incident-response",
+      "name": "AWS Security Incident Response",
+      "summary": "Ayuda a prepararse, responder y recuperarse de incidentes de seguridad, con triaje automatizado y acceso a expertos de AWS.",
+      "useCases": [
+        "Triaje de hallazgos de seguridad",
+        "Coordinar la respuesta a un incidente",
+        "Soporte permanente de especialistas"
+      ],
+      "architecture": {
+        "flow": [
+          "GuardDuty y Security Hub",
+          "Security Incident Response (triaje)",
+          "Caso con el equipo de respuesta de AWS"
+        ],
+        "description": "Los hallazgos se filtran automáticamente y los incidentes reales se gestionan en un caso compartido con los especialistas."
+      },
+      "url": "https://aws.amazon.com/security-incident-response/"
+    }
+  ]
+}

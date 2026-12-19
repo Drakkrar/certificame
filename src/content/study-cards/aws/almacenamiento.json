@@ -1,0 +1,241 @@
+{
+  "provider": "AWS",
+  "category": "Almacenamiento",
+  "order": 3,
+  "cards": [
+    {
+      "id": "aws-s3",
+      "name": "Amazon S3",
+      "summary": "Almacenamiento de objetos prácticamente ilimitado, con 11 nueves de durabilidad y clases de almacenamiento según la frecuencia de acceso.",
+      "useCases": [
+        "Lagos de datos y copias de seguridad",
+        "Sitios web estáticos y contenido multimedia",
+        "Archivo a bajo coste con reglas de ciclo de vida"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios",
+          "CloudFront (control de acceso de origen)",
+          "Bucket S3 privado"
+        ],
+        "description": "Sitio estático: el bucket no es público y solo CloudFront puede leerlo; las reglas de ciclo de vida mueven los objetos antiguos a clases más baratas."
+      },
+      "url": "https://aws.amazon.com/s3/"
+    },
+    {
+      "id": "aws-s3-glacier",
+      "name": "Amazon S3 Glacier",
+      "summary": "Clases de almacenamiento de S3 para archivo a muy bajo coste: Instant Retrieval, Flexible Retrieval y Deep Archive.",
+      "useCases": [
+        "Retención legal durante años",
+        "Copias de seguridad que casi nunca se restauran",
+        "Archivo de material audiovisual original"
+      ],
+      "architecture": {
+        "flow": [
+          "S3 Standard",
+          "Regla de ciclo de vida (90 días)",
+          "Glacier Flexible Retrieval",
+          "Deep Archive (1 año)"
+        ],
+        "description": "Los datos pasan solos a clases más frías; recuperar desde Deep Archive tarda horas, así que se usa solo para lo que casi nunca se lee."
+      },
+      "url": "https://aws.amazon.com/s3/storage-classes/glacier/"
+    },
+    {
+      "id": "aws-ebs",
+      "name": "Amazon EBS",
+      "summary": "Volúmenes de bloque persistentes para instancias EC2, ligados a una zona de disponibilidad, con instantáneas incrementales en S3.",
+      "useCases": [
+        "Disco de arranque y datos de instancias EC2",
+        "Bases de datos autogestionadas que necesitan IOPS garantizadas (io2)",
+        "Cargas secuenciales de gran volumen (st1)"
+      ],
+      "architecture": {
+        "flow": [
+          "EC2",
+          "Volumen gp3 cifrado",
+          "Instantáneas (Data Lifecycle Manager)",
+          "Copia a otra región"
+        ],
+        "description": "Los volúmenes se cifran con KMS y una política automatiza las instantáneas y su copia entre regiones para recuperación ante desastres."
+      },
+      "url": "https://aws.amazon.com/ebs/"
+    },
+    {
+      "id": "aws-efs",
+      "name": "Amazon EFS",
+      "summary": "Sistema de ficheros NFS elástico y compartido, accesible a la vez desde miles de instancias, contenedores y funciones Lambda en varias AZ.",
+      "useCases": [
+        "Contenido compartido entre servidores web Linux",
+        "Directorios personales y repositorios de código",
+        "Almacenamiento persistente para contenedores"
+      ],
+      "architecture": {
+        "flow": [
+          "Instancias EC2 en 3 AZ",
+          "Destinos de montaje (uno por AZ)",
+          "Sistema de ficheros EFS"
+        ],
+        "description": "Todas las instancias del grupo de Auto Scaling montan el mismo sistema de ficheros; el ciclo de vida mueve a acceso infrecuente lo que no se usa."
+      },
+      "url": "https://aws.amazon.com/efs/"
+    },
+    {
+      "id": "aws-fsx-windows",
+      "name": "Amazon FSx for Windows File Server",
+      "summary": "Recursos compartidos SMB gestionados sobre Windows Server, integrados con Active Directory.",
+      "useCases": [
+        "Carpetas compartidas de Windows",
+        "Aplicaciones .NET y SQL Server que usan SMB",
+        "Sustituir servidores de ficheros locales"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios y EC2 Windows",
+          "FSx Multi-AZ (SMB)",
+          "AWS Managed Microsoft AD"
+        ],
+        "description": "El sistema de ficheros se une al dominio, respeta las ACL de NTFS y conmuta a otra zona de disponibilidad si falla la principal."
+      },
+      "url": "https://aws.amazon.com/fsx/windows/"
+    },
+    {
+      "id": "aws-fsx-lustre",
+      "name": "Amazon FSx for Lustre",
+      "summary": "Sistema de ficheros paralelo de alto rendimiento para HPC y aprendizaje automático, enlazable con S3.",
+      "useCases": [
+        "Entrenamiento de modelos con grandes conjuntos de datos",
+        "Simulación y cálculo científico",
+        "Procesamiento de vídeo"
+      ],
+      "architecture": {
+        "flow": [
+          "Bucket S3",
+          "FSx for Lustre (repositorio enlazado)",
+          "Clúster de cómputo",
+          "Resultados exportados a S3"
+        ],
+        "description": "Los objetos de S3 aparecen como ficheros, el clúster los procesa con latencias de submilisegundo y los resultados vuelven al bucket."
+      },
+      "url": "https://aws.amazon.com/fsx/lustre/"
+    },
+    {
+      "id": "aws-fsx-ontap",
+      "name": "Amazon FSx for NetApp ONTAP",
+      "summary": "Almacenamiento NetApp ONTAP gestionado, con acceso NFS, SMB e iSCSI y funciones como SnapMirror.",
+      "useCases": [
+        "Migrar cabinas NetApp locales",
+        "Acceso multiprotocolo desde Linux y Windows",
+        "Recuperación ante desastres con SnapMirror"
+      ],
+      "architecture": {
+        "flow": [
+          "NetApp local",
+          "SnapMirror",
+          "FSx for ONTAP Multi-AZ",
+          "Clientes NFS y SMB"
+        ],
+        "description": "Los volúmenes se replican desde el centro de datos sin cambiar procedimientos; los datos fríos pasan solos a un nivel de capacidad más barato."
+      },
+      "url": "https://aws.amazon.com/fsx/netapp-ontap/"
+    },
+    {
+      "id": "aws-fsx-openzfs",
+      "name": "Amazon FSx for OpenZFS",
+      "summary": "Sistema de ficheros NFS gestionado sobre OpenZFS, con instantáneas, clones y latencias muy bajas.",
+      "useCases": [
+        "Migrar servidores ZFS o NFS Linux",
+        "Entornos de desarrollo que clonan datos al instante",
+        "Cargas sensibles a la latencia"
+      ],
+      "architecture": {
+        "flow": [
+          "Servidor ZFS local",
+          "DataSync",
+          "FSx for OpenZFS",
+          "Instancias EC2 (NFS)"
+        ],
+        "description": "Los datos se migran con DataSync y los equipos crean clones instantáneos para pruebas sin duplicar almacenamiento."
+      },
+      "url": "https://aws.amazon.com/fsx/openzfs/"
+    },
+    {
+      "id": "aws-storage-gateway",
+      "name": "AWS Storage Gateway",
+      "summary": "Puente híbrido que presenta almacenamiento de AWS a las aplicaciones locales mediante NFS, SMB, iSCSI o cinta virtual.",
+      "useCases": [
+        "Sustituir librerías de cintas por cintas virtuales",
+        "Ampliar un servidor de ficheros local con S3",
+        "Copias de volúmenes locales en la nube"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicaciones locales (NFS/SMB)",
+          "S3 File Gateway con caché local",
+          "Bucket S3"
+        ],
+        "description": "Las aplicaciones siguen escribiendo en un recurso compartido; la puerta de enlace sube los ficheros a S3 como objetos y mantiene en caché los recientes."
+      },
+      "url": "https://aws.amazon.com/storagegateway/"
+    },
+    {
+      "id": "aws-backup",
+      "name": "AWS Backup",
+      "summary": "Servicio centralizado para definir, automatizar y auditar copias de seguridad de muchos servicios de AWS.",
+      "useCases": [
+        "Política única de copias para toda la organización",
+        "Copias entre regiones y cuentas",
+        "Copias inmutables frente a ransomware (Vault Lock)"
+      ],
+      "architecture": {
+        "flow": [
+          "Plan de copias (por etiquetas)",
+          "Almacén de copias",
+          "Copia a otra cuenta y región con Vault Lock"
+        ],
+        "description": "Las políticas se aplican desde Organizations; los recursos etiquetados se copian solos y una copia aislada queda bloqueada contra borrado."
+      },
+      "url": "https://aws.amazon.com/backup/"
+    },
+    {
+      "id": "aws-elastic-disaster-recovery",
+      "name": "AWS Elastic Disaster Recovery",
+      "summary": "Replica continuamente servidores físicos, virtuales o de otra nube hacia AWS para recuperarlos en minutos.",
+      "useCases": [
+        "Recuperación ante desastres con RPO de segundos",
+        "Sustituir un centro de datos secundario",
+        "Simulacros de recuperación sin interrumpir producción"
+      ],
+      "architecture": {
+        "flow": [
+          "Servidores de origen (agente)",
+          "Replicación continua",
+          "Área de preparación de bajo coste",
+          "Instancias de recuperación"
+        ],
+        "description": "Solo se paga un área de preparación mínima; ante un desastre se lanzan las instancias completas y después se hace la conmutación de vuelta."
+      },
+      "url": "https://aws.amazon.com/disaster-recovery/"
+    },
+    {
+      "id": "aws-file-cache",
+      "name": "Amazon File Cache",
+      "summary": "Caché de alta velocidad en AWS para datos que viven en sistemas de ficheros locales o en S3.",
+      "useCases": [
+        "Ráfagas de cómputo en la nube con datos locales",
+        "Procesamiento multimedia híbrido",
+        "Acelerar el acceso a varios orígenes a la vez"
+      ],
+      "architecture": {
+        "flow": [
+          "NFS local + S3",
+          "Amazon File Cache",
+          "Instancias de cómputo en AWS"
+        ],
+        "description": "El cómputo en la nube ve un único espacio de nombres y la caché carga los datos bajo demanda desde los orígenes."
+      },
+      "url": "https://aws.amazon.com/filecache/"
+    }
+  ]
+}

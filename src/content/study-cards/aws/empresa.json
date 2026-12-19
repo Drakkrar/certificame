@@ -1,0 +1,125 @@
+{
+  "provider": "AWS",
+  "category": "Aplicaciones empresariales",
+  "order": 15,
+  "cards": [
+    {
+      "id": "aws-connect",
+      "name": "Amazon Connect",
+      "summary": "Centro de contacto omnicanal en la nube, con pago por uso e IA integrada.",
+      "useCases": [
+        "Atención al cliente por voz y chat",
+        "Centros de contacto con agentes remotos",
+        "Autoservicio con bots"
+      ],
+      "architecture": {
+        "flow": [
+          "Cliente (llamada)",
+          "Flujo de Amazon Connect",
+          "Bot de Lex",
+          "Agente (con datos del CRM)"
+        ],
+        "description": "El flujo de contacto resuelve lo sencillo con un bot y deriva el resto al agente adecuado."
+      },
+      "url": "https://aws.amazon.com/connect/"
+    },
+    {
+      "id": "aws-ses",
+      "name": "Amazon SES",
+      "summary": "Envío y recepción de correo electrónico transaccional y de marketing a gran escala.",
+      "useCases": [
+        "Correos transaccionales (confirmaciones, restablecimiento de contraseña)",
+        "Campañas masivas",
+        "Procesar correo entrante"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación",
+          "SES (dominio verificado con DKIM)",
+          "Destinatario; rebotes",
+          "SNS",
+          "Lambda"
+        ],
+        "description": "Los rebotes y las quejas se procesan para proteger la reputación del remitente."
+      },
+      "url": "https://aws.amazon.com/ses/"
+    },
+    {
+      "id": "aws-end-user-messaging",
+      "name": "AWS End User Messaging",
+      "summary": "Envío de SMS, mensajes de voz, notificaciones push y WhatsApp a los usuarios finales.",
+      "useCases": [
+        "Códigos de un solo uso por SMS",
+        "Alertas y recordatorios",
+        "Notificaciones push de aplicaciones móviles"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación",
+          "End User Messaging (número de origen registrado)",
+          "SMS al usuario"
+        ],
+        "description": "Gestiona los números, el registro ante los operadores y la entrega."
+      },
+      "url": "https://aws.amazon.com/end-user-messaging/"
+    },
+    {
+      "id": "aws-chime-sdk",
+      "name": "Amazon Chime SDK",
+      "summary": "Componentes para integrar audio, vídeo, pantalla compartida y mensajería en tiempo real en tus aplicaciones.",
+      "useCases": [
+        "Videollamadas en una aplicación de telemedicina",
+        "Formación en línea",
+        "Analítica de llamadas"
+      ],
+      "architecture": {
+        "flow": [
+          "Aplicación web (SDK)",
+          "Servicios multimedia de Chime SDK",
+          "Participantes"
+        ],
+        "description": "La infraestructura multimedia la opera AWS y la aplicación solo integra el SDK."
+      },
+      "url": "https://aws.amazon.com/chime/chime-sdk/"
+    },
+    {
+      "id": "aws-appfabric",
+      "name": "AWS AppFabric",
+      "summary": "Conecta aplicaciones SaaS y normaliza sus registros de auditoría para las herramientas de seguridad.",
+      "useCases": [
+        "Visibilidad de seguridad sobre aplicaciones SaaS",
+        "Normalizar registros a OCSF",
+        "Alimentar un SIEM"
+      ],
+      "architecture": {
+        "flow": [
+          "Slack, Zoom y Salesforce",
+          "AppFabric (normalización OCSF)",
+          "S3 o Firehose",
+          "SIEM"
+        ],
+        "description": "Sustituye las integraciones punto a punto con cada aplicación SaaS."
+      },
+      "url": "https://aws.amazon.com/appfabric/"
+    },
+    {
+      "id": "aws-wickr",
+      "name": "AWS Wickr",
+      "summary": "Mensajería y colaboración con cifrado de extremo a extremo y controles administrativos.",
+      "useCases": [
+        "Comunicaciones sensibles",
+        "Canal alternativo durante incidentes",
+        "Retención de datos para cumplimiento"
+      ],
+      "architecture": {
+        "flow": [
+          "Usuarios (clientes de Wickr)",
+          "Red de Wickr (cifrado de extremo a extremo)",
+          "Retención opcional"
+        ],
+        "description": "Solo los participantes pueden leer los mensajes; ni siquiera AWS tiene acceso."
+      },
+      "url": "https://aws.amazon.com/wickr/"
+    }
+  ]
+}

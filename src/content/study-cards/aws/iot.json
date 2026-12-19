@@ -1,0 +1,143 @@
+{
+  "provider": "AWS",
+  "category": "Internet de las cosas",
+  "order": 17,
+  "cards": [
+    {
+      "id": "aws-iot-core",
+      "name": "AWS IoT Core",
+      "summary": "Conecta de forma segura miles de millones de dispositivos mediante MQTT y enruta sus mensajes con reglas.",
+      "useCases": [
+        "Telemetría de sensores",
+        "Control remoto de dispositivos",
+        "Estado sincronizado con sombras de dispositivo"
+      ],
+      "architecture": {
+        "flow": [
+          "Dispositivos (MQTT + certificados X.509)",
+          "IoT Core",
+          "Motor de reglas",
+          "Lambda, Firehose o DynamoDB"
+        ],
+        "description": "Las reglas con sintaxis SQL filtran los mensajes y los envían a otros servicios sin servidores intermedios."
+      },
+      "url": "https://aws.amazon.com/iot-core/"
+    },
+    {
+      "id": "aws-iot-greengrass",
+      "name": "AWS IoT Greengrass",
+      "summary": "Entorno de ejecución en el borde para ejecutar código, mensajería e inferencia localmente en los dispositivos.",
+      "useCases": [
+        "Procesar en local con conectividad intermitente",
+        "Inferencia de ML en el borde",
+        "Desplegar software en puertas de enlace"
+      ],
+      "architecture": {
+        "flow": [
+          "Sensores",
+          "Puerta de enlace con Greengrass (componentes locales)",
+          "IoT Core"
+        ],
+        "description": "El dispositivo sigue funcionando sin conexión y sincroniza cuando la recupera."
+      },
+      "url": "https://aws.amazon.com/greengrass/"
+    },
+    {
+      "id": "aws-iot-device-defender",
+      "name": "AWS IoT Device Defender",
+      "summary": "Audita la configuración de seguridad de la flota de IoT y detecta comportamientos anómalos.",
+      "useCases": [
+        "Detectar certificados compartidos o políticas permisivas",
+        "Vigilar el tráfico anómalo de dispositivos",
+        "Mitigar incidencias"
+      ],
+      "architecture": {
+        "flow": [
+          "Flota de IoT",
+          "Device Defender (auditoría y detección)",
+          "SNS",
+          "Poner el dispositivo en cuarentena"
+        ],
+        "description": "Una desviación del comportamiento esperado genera una alarma y una acción de mitigación."
+      },
+      "url": "https://aws.amazon.com/iot-device-defender/"
+    },
+    {
+      "id": "aws-iot-device-management",
+      "name": "AWS IoT Device Management",
+      "summary": "Alta, organización, supervisión y actualización remota de flotas de dispositivos.",
+      "useCases": [
+        "Actualizaciones inalámbricas (OTA)",
+        "Aprovisionamiento masivo",
+        "Agrupar y buscar dispositivos"
+      ],
+      "architecture": {
+        "flow": [
+          "Firmware en S3",
+          "Trabajo de IoT (despliegue gradual)",
+          "Grupo de dispositivos"
+        ],
+        "description": "Las actualizaciones se despliegan por fases y se detienen si aumenta la tasa de fallos."
+      },
+      "url": "https://aws.amazon.com/iot-device-management/"
+    },
+    {
+      "id": "aws-iot-sitewise",
+      "name": "AWS IoT SiteWise",
+      "summary": "Recoge, modela y analiza datos de equipos industriales a escala.",
+      "useCases": [
+        "Monitorizar el rendimiento de plantas",
+        "Calcular métricas como la eficiencia global de los equipos",
+        "Datos industriales en la nube"
+      ],
+      "architecture": {
+        "flow": [
+          "PLC (OPC UA)",
+          "Puerta de enlace de SiteWise Edge",
+          "Modelos de activos de SiteWise",
+          "Paneles"
+        ],
+        "description": "Los datos de las máquinas se organizan en una jerarquía de activos con métricas calculadas."
+      },
+      "url": "https://aws.amazon.com/iot-sitewise/"
+    },
+    {
+      "id": "aws-iot-twinmaker",
+      "name": "AWS IoT TwinMaker",
+      "summary": "Crea gemelos digitales de sistemas físicos como fábricas o edificios.",
+      "useCases": [
+        "Visualizar una planta en 3D con datos en vivo",
+        "Diagnóstico de operaciones",
+        "Optimizar edificios"
+      ],
+      "architecture": {
+        "flow": [
+          "SiteWise + vídeo + modelos 3D",
+          "Gemelo en TwinMaker",
+          "Panel en Grafana"
+        ],
+        "description": "Un grafo de conocimiento une las fuentes de datos con la representación 3D."
+      },
+      "url": "https://aws.amazon.com/iot-twinmaker/"
+    },
+    {
+      "id": "aws-freertos",
+      "name": "FreeRTOS",
+      "summary": "Sistema operativo de tiempo real de código abierto para microcontroladores, con bibliotecas de conectividad con AWS.",
+      "useCases": [
+        "Dispositivos de bajo consumo",
+        "Sensores con microcontrolador",
+        "Actualizaciones OTA seguras"
+      ],
+      "architecture": {
+        "flow": [
+          "Microcontrolador (FreeRTOS)",
+          "MQTT sobre TLS",
+          "IoT Core o Greengrass"
+        ],
+        "description": "Las bibliotecas incluidas gestionan la conexión segura y las actualizaciones."
+      },
+      "url": "https://aws.amazon.com/freertos/"
+    }
+  ]
+}

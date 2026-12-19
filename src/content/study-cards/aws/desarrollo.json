@@ -1,0 +1,265 @@
+{
+  "provider": "AWS",
+  "category": "Herramientas para desarrolladores",
+  "order": 11,
+  "cards": [
+    {
+      "id": "aws-codecommit",
+      "name": "AWS CodeCommit",
+      "summary": "Repositorios Git privados y gestionados, integrados con IAM.",
+      "useCases": [
+        "Código fuente dentro de AWS",
+        "Control de acceso con IAM",
+        "Origen de canalizaciones"
+      ],
+      "architecture": {
+        "flow": [
+          "Desarrollador (git push)",
+          "CodeCommit",
+          "EventBridge",
+          "CodePipeline"
+        ],
+        "description": "Cada push dispara la canalización y los permisos por rama se controlan con políticas de IAM."
+      },
+      "url": "https://aws.amazon.com/codecommit/"
+    },
+    {
+      "id": "aws-codebuild",
+      "name": "AWS CodeBuild",
+      "summary": "Compilación y pruebas gestionadas en contenedores efímeros, con pago por minuto.",
+      "useCases": [
+        "Compilar y probar sin servidores de CI",
+        "Construir imágenes Docker",
+        "Ejecutar pruebas en paralelo"
+      ],
+      "architecture": {
+        "flow": [
+          "Código fuente",
+          "CodeBuild (buildspec.yml)",
+          "Artefacto en S3 o imagen en ECR"
+        ],
+        "description": "Cada compilación arranca en un contenedor limpio y escala sin colas ni agentes que mantener."
+      },
+      "url": "https://aws.amazon.com/codebuild/"
+    },
+    {
+      "id": "aws-codedeploy",
+      "name": "AWS CodeDeploy",
+      "summary": "Automatiza despliegues en EC2, servidores locales, Lambda y ECS, con estrategias progresivas y vuelta atrás.",
+      "useCases": [
+        "Despliegues azul/verde en ECS",
+        "Despliegues canario en Lambda",
+        "Actualizaciones graduales de flotas EC2"
+      ],
+      "architecture": {
+        "flow": [
+          "Artefacto",
+          "CodeDeploy (canario al 10 %)",
+          "Alarma de CloudWatch",
+          "Avance o reversión automática"
+        ],
+        "description": "Si la alarma salta durante el despliegue, el tráfico vuelve solo a la versión anterior."
+      },
+      "url": "https://aws.amazon.com/codedeploy/"
+    },
+    {
+      "id": "aws-codepipeline",
+      "name": "AWS CodePipeline",
+      "summary": "Entrega continua: orquesta las fases de origen, compilación, pruebas y despliegue.",
+      "useCases": [
+        "Automatizar la publicación de versiones",
+        "Aprobaciones manuales antes de producción",
+        "Despliegues entre cuentas"
+      ],
+      "architecture": {
+        "flow": [
+          "Origen (Git)",
+          "CodeBuild",
+          "Aprobación manual",
+          "CloudFormation o CodeDeploy (producción)"
+        ],
+        "description": "La canalización modela el flujo de publicación completo y se detiene en cuanto falla una fase."
+      },
+      "url": "https://aws.amazon.com/codepipeline/"
+    },
+    {
+      "id": "aws-codeartifact",
+      "name": "AWS CodeArtifact",
+      "summary": "Repositorio gestionado de paquetes de software (npm, Maven, PyPI, NuGet…).",
+      "useCases": [
+        "Paquetes internos privados",
+        "Proxy y caché de repositorios públicos",
+        "Controlar las dependencias aprobadas"
+      ],
+      "architecture": {
+        "flow": [
+          "npm install",
+          "CodeArtifact (repositorio de la organización)",
+          "Repositorio público ascendente"
+        ],
+        "description": "Las compilaciones tiran de un único origen controlado, también para las dependencias públicas."
+      },
+      "url": "https://aws.amazon.com/codeartifact/"
+    },
+    {
+      "id": "aws-cloudshell",
+      "name": "AWS CloudShell",
+      "summary": "Terminal en el navegador, ya autenticada, con la CLI y herramientas habituales preinstaladas.",
+      "useCases": [
+        "Ejecutar comandos de la CLI sin instalar nada",
+        "Scripts de administración puntuales",
+        "Acceso rápido desde la consola"
+      ],
+      "architecture": {
+        "flow": [
+          "Consola de AWS",
+          "CloudShell (credenciales de la sesión)",
+          "Comandos de la CLI"
+        ],
+        "description": "Hereda los permisos del usuario que ha iniciado sesión y ofrece 1 GB de almacenamiento persistente por región."
+      },
+      "url": "https://aws.amazon.com/cloudshell/"
+    },
+    {
+      "id": "aws-cdk",
+      "name": "AWS CDK",
+      "summary": "Marco para definir infraestructura con lenguajes de programación (TypeScript, Python, Java…) que se sintetiza a CloudFormation.",
+      "useCases": [
+        "Infraestructura como código con abstracciones reutilizables",
+        "Compartir constructos entre equipos",
+        "Probar la infraestructura con tests unitarios"
+      ],
+      "architecture": {
+        "flow": [
+          "Código CDK",
+          "cdk synth",
+          "Plantilla de CloudFormation",
+          "cdk deploy",
+          "Pila"
+        ],
+        "description": "Los constructos de alto nivel generan muchos recursos con valores seguros por defecto."
+      },
+      "url": "https://aws.amazon.com/cdk/"
+    },
+    {
+      "id": "aws-sam",
+      "name": "AWS SAM",
+      "summary": "Marco de código abierto para definir, probar en local y desplegar aplicaciones sin servidor con una sintaxis abreviada.",
+      "useCases": [
+        "Definir Lambda, API y tablas en pocas líneas",
+        "Probar funciones en local",
+        "Canalizaciones de aplicaciones sin servidor"
+      ],
+      "architecture": {
+        "flow": [
+          "template.yaml (SAM)",
+          "sam build",
+          "sam deploy",
+          "CloudFormation",
+          "Lambda + API Gateway"
+        ],
+        "description": "La plantilla SAM es una extensión de CloudFormation que se transforma al desplegar."
+      },
+      "url": "https://aws.amazon.com/serverless/sam/"
+    },
+    {
+      "id": "aws-x-ray",
+      "name": "AWS X-Ray",
+      "summary": "Trazas distribuidas para analizar y depurar aplicaciones, con mapa de servicios y latencias.",
+      "useCases": [
+        "Encontrar cuellos de botella entre microservicios",
+        "Depurar errores en arquitecturas sin servidor",
+        "Ver dependencias entre servicios"
+      ],
+      "architecture": {
+        "flow": [
+          "Petición",
+          "API Gateway",
+          "Lambda",
+          "DynamoDB (segmentos de traza)",
+          "Mapa de servicios de X-Ray"
+        ],
+        "description": "Cada petición se sigue de extremo a extremo y se ve qué salto introduce la latencia o el error."
+      },
+      "url": "https://aws.amazon.com/xray/"
+    },
+    {
+      "id": "aws-fis",
+      "name": "AWS Fault Injection Service",
+      "summary": "Experimentos controlados de ingeniería del caos sobre recursos de AWS.",
+      "useCases": [
+        "Validar la tolerancia a fallos de una AZ",
+        "Probar alarmas y autoescalado",
+        "Días de simulacro de resiliencia"
+      ],
+      "architecture": {
+        "flow": [
+          "Plantilla de experimento",
+          "FIS (detener instancias de una AZ)",
+          "Condición de parada (alarma)",
+          "Observación"
+        ],
+        "description": "El experimento se detiene solo si salta la alarma definida como condición de parada."
+      },
+      "url": "https://aws.amazon.com/fis/"
+    },
+    {
+      "id": "aws-infrastructure-composer",
+      "name": "AWS Infrastructure Composer",
+      "summary": "Diseñador visual para componer arquitecturas arrastrando recursos y generar la infraestructura como código.",
+      "useCases": [
+        "Diseñar aplicaciones sin servidor visualmente",
+        "Entender plantillas existentes",
+        "Prototipar arquitecturas"
+      ],
+      "architecture": {
+        "flow": [
+          "Lienzo visual",
+          "Plantilla SAM o CloudFormation",
+          "Despliegue"
+        ],
+        "description": "El diagrama y la plantilla se mantienen sincronizados en ambos sentidos."
+      },
+      "url": "https://aws.amazon.com/infrastructure-composer/"
+    },
+    {
+      "id": "aws-q-developer",
+      "name": "Amazon Q Developer",
+      "summary": "Asistente de IA generativa para desarrollar y operar en AWS: código, pruebas, revisiones y diagnóstico en la consola.",
+      "useCases": [
+        "Generar y explicar código en el IDE",
+        "Modernizar aplicaciones Java o .NET",
+        "Diagnosticar errores en la consola de AWS"
+      ],
+      "architecture": {
+        "flow": [
+          "Desarrollador (IDE o CLI)",
+          "Amazon Q Developer",
+          "Sugerencias, pruebas y análisis de seguridad"
+        ],
+        "description": "El asistente trabaja con el contexto del proyecto y propone cambios que el desarrollador revisa."
+      },
+      "url": "https://aws.amazon.com/q/developer/"
+    },
+    {
+      "id": "aws-kiro",
+      "name": "Kiro",
+      "summary": "Entorno de desarrollo con agentes de IA que parte de especificaciones para generar diseño, tareas y código.",
+      "useCases": [
+        "Desarrollo guiado por especificaciones",
+        "Automatizar tareas repetitivas con agentes",
+        "Pasar de prototipo a producción"
+      ],
+      "architecture": {
+        "flow": [
+          "Requisitos",
+          "Especificación en Kiro",
+          "Diseño y lista de tareas",
+          "Código implementado por agentes"
+        ],
+        "description": "Los requisitos quedan documentados como especificación y los agentes implementan las tareas bajo revisión."
+      },
+      "url": "https://kiro.dev/"
+    }
+  ]
+}
