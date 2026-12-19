@@ -189,6 +189,9 @@ function consume(event: KeyboardEvent) {
 function onKeyDown(event: KeyboardEvent) {
   if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
 
+  // El aviso legal es bloqueante: ningún atajo actúa mientras está abierto.
+  if (document.getElementById('notice-dialog')?.hasAttribute('open')) return;
+
   if (event.key === 'Escape') {
     clearChord();
     // El diálogo se cierra solo; en un campo, Escape devuelve el foco al documento

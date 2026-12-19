@@ -116,4 +116,27 @@ const studyCards = defineCollection({
   }),
 });
 
-export const collections = { exams, questionSets, studyCards };
+/**
+ * Glosario: siglas y conceptos que aparecen en las tarjetas. Un fichero por
+ * tema en `src/content/glossary/`. Las tarjetas resaltan cada término y
+ * muestran su definición en una ventana emergente.
+ */
+const glossary = defineCollection({
+  loader: glob({ pattern: '**/*.json', base: './src/content/glossary' }),
+  schema: z.object({
+    title: z.string(),
+    terms: z
+      .array(
+        z.object({
+          /** Tal como se escribe en las tarjetas. Las siglas distinguen mayúsculas. */
+          term: z.string().min(1),
+          /** Otras formas que llevan a la misma definición: plurales, sinónimos. */
+          aliases: z.array(z.string().min(1)).default([]),
+          definition: z.string().min(1),
+        }),
+      )
+      .min(1),
+  }),
+});
+
+export const collections = { exams, questionSets, studyCards, glossary };

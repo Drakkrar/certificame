@@ -7,12 +7,13 @@
  *
  *   node scripts/validar-bancos.mjs
  */
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 
 const EXAMS_DIR = 'src/content/exams';
 const SETS_DIR = 'src/content/question-sets';
 const CARDS_DIR = 'src/content/study-cards';
+const GLOSSARY_DIR = 'src/content/glossary';
 
 const errors = [];
 const warnings = [];
@@ -162,6 +163,32 @@ for (const file of walk(CARDS_DIR)) {
   }
 }
 console.log(`· ${'tarjetas'.padEnd(16)} ${String(seenCards.size).padStart(3)} tarjetas de estudio`);
+
+/* ------------------------------------------------------------- glosario */
+const seenForms = new Map();
+let termCount = 0;
+for (const file of existsSync(GLOSSARY_DIR) ? walk(GLOSSARY_DIR) : []) {
+  let glossary;
+  try {
+    glossary = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (error) {
+    fail(file, `JSON inválido (${error.message})`);
+    continue;
+  }
+  if (!glossary.title?.trim()) fail(file, 'falta "title"');
+  for (const entry of glossary.terms ?? []) {
+    const where = `${file} [${entry.term}]`;
+    termCount += 1;
+    if (!entry.term?.trim()) fail(file, 'hay un término sin nombre');
+    if (!entry.definition?.trim()) fail(where, 'falta la definición');
+    // Cada forma (término o alias) lleva a una sola definición.
+    for (const form of [entry.term, ...(entry.aliases ?? [])]) {
+      if (seenForms.has(form)) fail(where, `"${form}" ya está definido en ${seenForms.get(form)}`);
+      seenForms.set(form, file);
+    }
+  }
+}
+console.log(`· ${'glosario'.padEnd(16)} ${String(termCount).padStart(3)} términos`);
 
 console.log();
 for (const warning of warnings) console.log(`AVISO  ${warning}`);

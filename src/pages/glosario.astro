@@ -1,0 +1,57 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { getGlossary, type GlossaryEntry } from '../lib/glossary';
+
+const { entries } = await getGlossary();
+
+/** Inicial sin tilde, para agrupar ("réplicas" va en la R). */
+const initial = (term: string) =>
+  term[0]!
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toUpperCase();
+
+const groups = new Map<string, GlossaryEntry[]>();
+for (const entry of entries) {
+  const letter = initial(entry.term);
+  groups.set(letter, [...(groups.get(letter) ?? []), entry]);
+}
+---
+
+<Layout
+  title="Glosario · Certifícame"
+  description="Glosario de siglas y conceptos de la nube que aparecen en las tarjetas de estudio."
+  backHref="/tarjetas"
+>
+  <p class="small"><a href="/tarjetas">← Tarjetas de estudio</a></p>
+
+  <header style="margin-bottom:1.5rem;max-width:70ch">
+    <h1 style="margin-bottom:0.5rem">Glosario</h1>
+    <p class="muted" style="margin:0">
+      {entries.length} siglas y conceptos que aparecen en las tarjetas de estudio. En las tarjetas están
+      resaltados y muestran esta misma definición sin salir de la página.
+    </p>
+  </header>
+
+  <nav class="glossary-index" aria-label="Índice alfabético">
+    {[...groups.keys()].map((letter) => <a class="chip" href={`#letra-${letter}`}>{letter}</a>)}
+  </nav>
+
+  {
+    [...groups].map(([letter, items]) => (
+      <section>
+        <h2 class="glossary-letter" id={`letra-${letter}`}>
+          {letter}
+        </h2>
+        <dl class="glossary-list">
+          {items.map((entry) => (
+            <div class="card" id={entry.id}>
+              <dt>{entry.term}</dt>
+              <dd>{entry.definition}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    ))
+  }
+</Layout>

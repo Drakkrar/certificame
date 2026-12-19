@@ -29,7 +29,7 @@
       "summary": "Transmite juegos desde la nube a cualquier dispositivo con navegador.",
       "useCases": [
         "Juego en la nube sin descargas",
-        "Demos jugables instantáneas",
+        "Demos jugables al instante",
         "Llegar a dispositivos de gama baja"
       ],
       "architecture": {

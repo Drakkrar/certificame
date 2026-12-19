@@ -227,6 +227,33 @@ del tema:
 `pnpm run validar` comprueba que los identificadores no se repitan y que cada tarjeta tenga al
 menos dos casos de uso, un flujo de dos etapas o más y un enlace oficial.
 
+## Glosario
+
+Las tarjetas resaltan las siglas y los conceptos que tienen entrada en el glosario; al pasar el
+ratón, enfocarlos con el teclado o pulsarlos aparece la definición justo debajo del término.
+`/glosario` los lista todos por orden alfabético.
+
+Los términos viven en `src/content/glossary/<tema>.json`:
+
+```json
+{
+  "title": "Conceptos generales",
+  "terms": [
+    { "term": "CDN", "definition": "Red de entrega de contenido: …" },
+    { "term": "cola", "aliases": ["colas"], "definition": "Almacén intermedio de mensajes: …" }
+  ]
+}
+```
+
+- `term` se busca en las tarjetas como palabra completa. Las siglas distinguen mayúsculas; un
+  término en minúsculas también se reconoce a principio de frase.
+- `aliases` son otras formas que llevan a la misma definición (plurales, sinónimos).
+- En cada tarjeta se resalta solo la primera aparición de cada término, y nunca los que forman
+  parte del nombre del servicio. El diagrama no se marca.
+
+Añadir un término no requiere tocar código. `pnpm run validar` comprueba que ninguna forma esté
+definida dos veces y que todas tengan definición.
+
 ## Estructura
 
 ```
@@ -235,7 +262,8 @@ src/
 ├── content/
 │   ├── exams/                 # un JSON de metadatos por certificación
 │   ├── question-sets/         # bancos de preguntas, agrupados por examen
-│   └── study-cards/           # tarjetas de estudio: <proveedor>/<categoria>.json
+│   ├── study-cards/           # tarjetas de estudio: <proveedor>/<categoria>.json
+│   └── glossary/              # glosario: <tema>.json
 ├── lib/exams.ts               # lectura, validación cruzada y agregados
 ├── components/ArchDiagram.astro  # diagrama de arquitectura de una tarjeta (SVG)
 ├── lib/cards.ts               # lectura de las tarjetas de estudio

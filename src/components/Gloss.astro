@@ -1,0 +1,12 @@
+---
+import type { GlossSegment } from '../lib/glossary';
+
+interface Props {
+  /** Texto ya troceado por `annotate()` de `src/lib/glossary.ts`. */
+  segments: GlossSegment[];
+}
+
+const { segments } = Astro.props;
+---
+
+{segments.map((segment) => typeof segment === 'string' ? segment : <button type="button" class="gloss" data-gloss={segment.entry.id}>{segment.text}</button>)}

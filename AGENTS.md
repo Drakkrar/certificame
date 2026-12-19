@@ -48,9 +48,11 @@ CI: si falla, el despliegue no ocurre.
 | `src/content/exams/<slug>.json` | Metadatos del examen; el nombre del fichero es la URL (`/examenes/<slug>`) |
 | `src/content/question-sets/<slug>/<lote>.json` | Bancos de preguntas, normalmente uno por dominio |
 | `src/content/study-cards/<proveedor>/<categoria>.json` | Tarjetas de estudio: recurso, casos de uso y ejemplo de arquitectura. La carpeta es la URL (`/tarjetas/<proveedor>`); una carpeta nueva crea su página sin tocar código |
+| `src/content/glossary/<tema>.json` | Glosario: siglas y conceptos (`term`, `aliases`, `definition`). Las tarjetas resaltan la primera aparición de cada término y muestran la definición en una ventana emergente; `/glosario` los lista todos |
 | `src/content.config.ts` | Esquema Zod de las colecciones |
 | `src/lib/exams.ts` | Lectura, validación cruzada y agregados |
 | `src/lib/cards.ts` | Lectura de las tarjetas de estudio |
+| `src/lib/glossary.ts` | Lectura del glosario y marcado de los términos en un texto al compilar (los pinta `src/components/Gloss.astro`; la ventana emergente es `src/scripts/glossary.ts`) |
 | `src/lib/diagram.ts` | Diagrama de arquitectura de cada tarjeta: convierte `architecture.flow` en un SVG al compilar (lo pinta `src/components/ArchDiagram.astro`). Sin Mermaid ni otras librerías |
 | `src/scripts/quiz.ts` | Motor del simulacro, sin dependencias |
 | `src/scripts/hotkeys.ts` | Atajos de teclado de todo el sitio |

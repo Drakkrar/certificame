@@ -1,7 +1,9 @@
 ---
 import ArchDiagram from '../../components/ArchDiagram.astro';
+import Gloss from '../../components/Gloss.astro';
 import Layout from '../../layouts/Layout.astro';
 import { getStudyProviders, type StudyProvider } from '../../lib/cards';
+import { getGlossary } from '../../lib/glossary';
 
 export async function getStaticPaths() {
   const providers = await getStudyProviders();
@@ -14,6 +16,34 @@ interface Props {
 
 const { provider } = Astro.props;
 const { decks, total } = provider;
+
+// Términos del glosario: se marca la primera aparición en cada tarjeta, salvo
+// los que ya están en el nombre del servicio (la tarjeta entera los explica).
+const glossary = await getGlossary();
+const usedTerms = new Set<string>();
+const glossed = new Map(
+  decks.flatMap((deck) =>
+    deck.cards.map((card) => {
+      const seen = new Set<string>();
+      const skip = glossary.termsIn(card.name);
+      const texts = {
+        summary: glossary.annotate(card.summary, seen, skip),
+        useCases: card.useCases.map((useCase) => glossary.annotate(useCase, seen, skip)),
+        description: glossary.annotate(card.architecture.description, seen, skip),
+      };
+      for (const id of seen) usedTerms.add(id);
+      return [card.id, texts] as const;
+    }),
+  ),
+);
+// Solo viajan a la página las definiciones que se usan en ella.
+const glossaryData = JSON.stringify(
+  Object.fromEntries(
+    glossary.entries
+      .filter((entry) => usedTerms.has(entry.id))
+      .map((entry) => [entry.id, { term: entry.term, definition: entry.definition }]),
+  ),
+).replace(/</g, '\\u003c');
 
 /** Texto de búsqueda de una tarjeta: minúsculas y sin tildes. */
 const normalize = (text: string) =>
@@ -46,7 +76,8 @@ const normalize = (text: string) =>
     <p class="muted" style="margin:0">
       {total} servicios de {provider.name} en {decks.length} categorías. Cada tarjeta resume el recurso, sus casos
       de uso y un ejemplo de arquitectura. En el modo repaso solo se ve el nombre: intenta recordar el
-      resto antes de destapar la tarjeta.
+      resto antes de destapar la tarjeta. Las siglas y los conceptos resaltados muestran su definición al
+      pasar el ratón o pulsarlos; están todos en el <a href="/glosario">glosario</a>.
     </p>
   </header>
 
@@ -115,14 +146,14 @@ const normalize = (text: string) =>
             <h2>{card.name}</h2>
             <details open>
               <summary>Destapar la tarjeta</summary>
-              <p class="study-summary">{card.summary}</p>
+              <p class="study-summary"><Gloss segments={glossed.get(card.id)!.summary} /></p>
               <h3>Casos de uso</h3>
               <ul>
-                {card.useCases.map((useCase) => <li>{useCase}</li>)}
+                {glossed.get(card.id)!.useCases.map((useCase) => <li><Gloss segments={useCase} /></li>)}
               </ul>
               <h3>Ejemplo de arquitectura</h3>
               <ArchDiagram flow={card.architecture.flow} />
-              <p class="study-arch">{card.architecture.description}</p>
+              <p class="study-arch"><Gloss segments={glossed.get(card.id)!.description} /></p>
               <p class="small" style="margin:0">
                 <a href={card.url} target="_blank" rel="noreferrer noopener">Página oficial ↗</a>
               </p>
@@ -135,7 +166,11 @@ const normalize = (text: string) =>
 
   <p class="muted" id="card-empty" hidden>Ninguna tarjeta coincide con la búsqueda.</p>
 
+  <script type="application/json" id="glossary-data" is:inline set:html={glossaryData} />
+
   <script>
+    import '../../scripts/glossary';
+
     const grid = document.getElementById('study-grid')!;
     const search = document.getElementById('card-search') as HTMLInputElement;
     const category = document.getElementById('card-category') as HTMLSelectElement;
